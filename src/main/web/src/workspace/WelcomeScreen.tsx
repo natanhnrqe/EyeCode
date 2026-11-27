@@ -436,6 +436,8 @@ export function WelcomeScreen({
         ) : (
           <ChevronUp size={15} aria-hidden="true" />
         )}
+
+
       </button>
     </section>
   );
