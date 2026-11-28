@@ -7,7 +7,8 @@ import { DockPane } from './DockPane';
 import { LearnContextPanel } from '../lessons/LearnContextPanel';
 import { LearningPanel } from '../lessons/LearningPanel';
 import { ChallengeRightPanel } from '../challenge/ChallengeRightPanel';
-import { ChallengeProvider } from '../challenge/useChallenge';
+import { useChallenge } from '../challenge/useChallenge';
+import type { ChallengeWorkspaceData } from '../challenge/types';
 import type { LessonSession } from '../lessons/protocol';
 import type { DiagnosticsViewState } from '../diagnostics/protocol';
 import type { RunState, TerminalState } from './protocol';
@@ -135,26 +136,36 @@ test('LearningPanel tabs wire each tab to its own panel and keep inactive panels
   expect(conceptsPanel.hasAttribute('hidden')).toBe(false);
 });
 
-test('ChallengeRightPanel tabs behave as a tablist with per-tab panels over the hidden attribute', () => {
-  const view = render(createElement(ChallengeProvider, {
-    challengeId: 'ano-bissexto',
-    children: createElement(ChallengeRightPanel, {
-      onExit: () => {}, onCollapse: () => {}, onOpenDocumentation: () => {}
-    })
-  }));
+const challengeWorkspace: ChallengeWorkspaceData = {
+  path: '/challenges/ano-bissexto',
+  mainFilePath: '/challenges/ano-bissexto/src/AnoBissexto.java',
+  challenge: { id: 'ano-bissexto', title: 'Verificador de Ano Bissexto', descriptionMarkdown: '' },
+  fresh: false,
+  javaRelease: 21,
+  tests: [{ id: 'AnoBissextoTest#divisibleByFour', name: 'Divisível por quatro' }]
+};
 
-  const list = view.querySelector('.challenge-tabs')!;
+function ChallengePanelHarness() {
+  const controller = useChallenge(challengeWorkspace, async () => true)!;
+  return <ChallengeRightPanel controller={controller} onCollapse={() => {}} onOpenDocumentation={() => {}}
+    onRun={() => {}} runBlocked={false} />;
+}
+
+test('ChallengeRightPanel tabs behave as a tablist with per-tab panels over the hidden attribute', () => {
+  const view = render(createElement(ChallengePanelHarness));
+
+  const list = view.querySelector('.challenge-tabs [role="tablist"]')!;
   expect(list.getAttribute('role')).toBe('tablist');
   expect(list.getAttribute('aria-label')).toBe('Seções do desafio');
   const tabs = [...list.querySelectorAll<HTMLElement>('[role="tab"]')];
-  expect(tabs.map(tab => tab.textContent)).toEqual(['Enunciado', 'Testes']);
+  expect(tabs.map(tab => tab.textContent)).toEqual(['Enunciado', 'Testes 1']);
 
   const statementTab = tabs[0];
   const testsTab = tabs[1];
   const statementPanel = document.getElementById(statementTab.getAttribute('aria-controls')!)!;
   const testsPanel = document.getElementById(testsTab.getAttribute('aria-controls')!)!;
-  expect(statementPanel.className).toBe('challenge-statement');
-  expect(testsPanel.className).toBe('challenge-tests');
+  expect(statementPanel.classList.contains('challenge-statement')).toBe(true);
+  expect(testsPanel.classList.contains('challenge-tests')).toBe(true);
   expect(statementPanel.hasAttribute('hidden')).toBe(false);
   expect(testsPanel.hasAttribute('hidden')).toBe(true);
   expect(statementTab.tabIndex).toBe(0);

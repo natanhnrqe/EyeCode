@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { ProblemsPanel } from '../diagnostics/ProblemsPanel';
 import type { DiagnosticsViewState, WebDiagnostic } from '../diagnostics/protocol';
 import { DockPane } from './DockPane';
@@ -27,6 +28,9 @@ type Props = {
   onRestartTerminal(): void;
   onStopTerminal(): void;
   onClearRunOutput(): void;
+  toolbarStatus?: ReactNode;
+  terminalDetails?: ReactNode;
+  runContent?: ReactNode;
 };
 
 const panels: Array<{ id: BottomPanelId; label: string }> = [
@@ -64,7 +68,7 @@ function RunConsole({ output, outputDropped, runState }: Pick<Props, 'output' | 
   </div>;
 }
 
-export function BottomPanel({ active, output, outputDropped, runState, terminalState, terminalEnabled = true, diagnostics, documents, onSelect, onNavigateProblem, onNewTerminal, onRestartTerminal, onStopTerminal, onClearRunOutput }: Props) {
+export function BottomPanel({ active, output, outputDropped, runState, terminalState, terminalEnabled = true, diagnostics, documents, onSelect, onNavigateProblem, onNewTerminal, onRestartTerminal, onStopTerminal, onClearRunOutput, toolbarStatus, terminalDetails, runContent }: Props) {
   const problemCount = diagnostics?.results.reduce((total, result) => total + result.diagnostics.length, 0) ?? 0;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -78,7 +82,7 @@ export function BottomPanel({ active, output, outputDropped, runState, terminalS
   }, [menuOpen]);
   const menuActions: Array<{ label: string; run(): void }> = active === 'terminal'
     ? [{ label: 'Reiniciar Terminal', run: onRestartTerminal }, { label: 'Parar Terminal', run: onStopTerminal }]
-    : active === 'run' ? [{ label: 'Limpar saída', run: onClearRunOutput }] : [];
+    : active === 'run' && !runContent ? [{ label: 'Limpar saída', run: onClearRunOutput }] : [];
   const tabs = useAriaTabs<BottomPanelId>({
     listId: 'bottom-tools',
     label: 'Janelas de ferramentas',
@@ -95,8 +99,9 @@ export function BottomPanel({ active, output, outputDropped, runState, terminalS
         </button>)}
       </div>
       <span className="bottom-actions">
+        {toolbarStatus}
         <button type="button" className="bottom-action" onClick={onNewTerminal} aria-label="Novo terminal" title="Novo terminal"><EyeCodeIcon name="plus" /></button>
-        {active === 'run' && <button type="button" className="bottom-action" onClick={onClearRunOutput} aria-label="Limpar saída" title="Limpar saída"><EyeCodeIcon name="clear" /></button>}
+        {active === 'run' && !runContent && <button type="button" className="bottom-action" onClick={onClearRunOutput} aria-label="Limpar saída" title="Limpar saída"><EyeCodeIcon name="clear" /></button>}
         {menuActions.length > 0 && <div className="bottom-actions-menu-wrap" ref={menuRef}>
           <button type="button" className={`bottom-action${menuOpen ? ' is-open' : ''}`} onClick={() => setMenuOpen(value => !value)} aria-label="Opções do painel" aria-expanded={menuOpen} title="Opções do painel"><EyeCodeIcon name="kebab" /></button>
           {menuOpen && <div className="bottom-actions-menu" role="menu">
@@ -104,10 +109,10 @@ export function BottomPanel({ active, output, outputDropped, runState, terminalS
           </div>}
         </div>}
       </span>
-    </>} bodyClassName="bottom-panel-content">
+    </>} bodyClassName={`bottom-panel-content${active === 'terminal' && terminalDetails ? ' has-challenge-run-details' : ''}`}>
       {active === 'problems' ? <ProblemsPanel state={diagnostics} documents={documents} onNavigate={onNavigateProblem} />
-      : active === 'run' ? <RunConsole output={output} outputDropped={outputDropped} runState={runState} /> : active === 'terminal' ? terminalEnabled
-        ? <Suspense fallback={<div className="terminal-pending" aria-hidden="true" />}><TerminalPanel state={terminalState} /></Suspense>
+      : active === 'run' ? runContent ?? <RunConsole output={output} outputDropped={outputDropped} runState={runState} /> : active === 'terminal' ? terminalEnabled
+        ? <><Suspense fallback={<div className="terminal-pending" aria-hidden="true" />}><TerminalPanel state={terminalState} /></Suspense>{terminalDetails}</>
         : <div className="terminal-pending" aria-hidden="true" />
       : <PanelEmptyState layout="row" icon="git" title="Controle de versão"
         description="Aqui você vai acompanhar alterações, commits e o histórico do projeto. Esta visão ainda está sendo construída."

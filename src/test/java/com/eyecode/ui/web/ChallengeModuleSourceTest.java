@@ -56,8 +56,8 @@ class ChallengeModuleSourceTest {
                 "leaving the challenge must keep the same Workspace instance with the challenge context cleared");
         assertTrue(arena.contains("onLeave: () => setLeft(true)"),
                 "the challenge context must expose onLeave so openProject/createProject can clear it");
-        assertTrue(arena.contains("mainFilePath"),
-                "the arena must carry the main file path for auto-open");
+        assertTrue(arena.contains("...environment"),
+                "the arena must pass the Java workspace data through to Workspace");
         assertTrue(arena.contains("challenge-spinner"),
                 "the arena loading gate must render an isolated spinner");
         assertFalse(arena.contains("ChallengeExplorer"));
@@ -79,15 +79,15 @@ class ChallengeModuleSourceTest {
         assertTrue(workspace.contains("is-challenge-panel-collapsed"),
                 "collapse must drive the dock layout class, not global CSS columns");
         assertTrue(workspace.contains("ChallengeRightPanel"));
-        assertTrue(workspace.contains("ChallengeProvider challengeId={challenge.id}"));
+        assertTrue(workspace.contains("useChallenge(challenge, () => service.saveWorkspaceDocuments())"));
         assertTrue(workspace.contains("learnMode ? 'LEARN' : challenge ? 'CHALLENGE'"),
                 "Learn mode must take precedence over the challenge layout");
-        assertTrue(workspace.contains("if (challenge && (!workspace.project || mode === 'WELCOME'))"),
+        assertTrue(workspace.contains("if (challenge && (!workspace.project || !isSameProjectPath"),
                 "the challenge gate must hold the shell until the project loads and the mode leaves WELCOME");
-        assertTrue(workspace.contains("challenge.onExit() : void leaveProject()"),
+        assertTrue(workspace.contains("void exitChallenge() : void leaveProject()"),
                 "the toolbar welcome action must exit the arena instead of flashing the Welcome mode");
-        assertTrue(workspace.contains("void openFile(challenge.mainFilePath)"),
-                "the Workspace must auto-open the challenge main file");
+        assertTrue(workspace.contains("challenge.mainFilePath : undefined"),
+                "the Workspace must ask Java to reveal the challenge main file");
         assertFalse(workspace.contains("' is-challenge'"),
                 "the global shell grid must stay untouched by challenge styling");
         assertFalse(workspace.contains("ChallengeStatementPane"));
@@ -172,7 +172,8 @@ class ChallengeModuleSourceTest {
         String controller = Files.readString(Path.of("src/main/java/com/eyecode/ui/web/WebShellChallengesController.java"));
         String projectService = Files.readString(Path.of("src/main/java/com/eyecode/project/ProjectService.java"));
 
-        assertTrue(hook.contains("'challenges', 'state'"));
+        assertTrue(hook.contains("'challenges', 'run'"));
+        assertTrue(hook.contains("'challenges', 'stop'"));
         assertTrue(hook.contains("'challenges', 'reset'"));
         assertTrue(hook.contains("window.location.reload()"));
         assertTrue(controller.contains("mainFilePath"));

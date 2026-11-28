@@ -208,6 +208,7 @@
                         <include>com/eyecode/ui/web/LocalWebShellSurface.java</include>
                         <include>com/eyecode/ui/web/WebDocumentSnapshot.java</include>
                         <include>com/eyecode/ui/web/WebShellAssetServer.java</include>
+                        <include>com/eyecode/ui/web/WebShellChallengeCatalog.java</include>
                         <include>com/eyecode/ui/web/WebShellChallengesController.java</include>
                         <include>com/eyecode/ui/web/WebShellCompletionController.java</include>
                         <include>com/eyecode/ui/web/WebShellDiagnosticsController.java</include>

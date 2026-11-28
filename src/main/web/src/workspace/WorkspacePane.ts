@@ -93,12 +93,12 @@ export const theoryDockTree: DockNode = {
 };
 
 export const challengeDockTree: DockNode = {
-  type: 'split', orientation: 'vertical', ratio: 0.7,
+  type: 'split', orientation: 'vertical', ratio: 0.656,
   first: {
-    type: 'split', orientation: 'horizontal', ratio: 0.28,
+    type: 'split', orientation: 'horizontal', ratio: 0.155,
     first: { type: 'pane', paneId: 'explorer' },
     second: {
-      type: 'split', orientation: 'horizontal', ratio: 0.62,
+      type: 'split', orientation: 'horizontal', ratio: 0.68,
       first: { type: 'pane', paneId: 'editor' },
       second: { type: 'pane', paneId: 'lesson' }
     }

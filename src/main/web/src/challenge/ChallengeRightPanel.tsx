@@ -1,174 +1,110 @@
-import type React from 'react';
-import { EyeCodeIcon } from '../workspace/EyeCodeIcon';
+import { ChevronDown, ChevronRight, Circle, CircleCheck, CircleMinus, CircleX, LoaderCircle, Play } from 'lucide-react';
 import { panelIdFor, tabIdFor, useAriaTabs } from '../workspace/ariaTabs';
 import { ChallengeStatement } from './ChallengeStatement';
-import type { TestResult } from './types';
-import { useChallenge } from './useChallenge';
+import type { ChallengeController, ChallengeTab, TestResult } from './types';
 
 type Props = {
-  onExit(): void;
+  controller: ChallengeController;
   onCollapse(): void;
+  onRun(): void;
+  runBlocked: boolean;
   onOpenDocumentation(id: string): void;
 };
 
-const CHALLENGE_PANEL_LIST_ID = 'challenge-panel-tabs';
+const TAB_LIST_ID = 'challenge-panel-tabs';
+const TAB_IDS: ChallengeTab[] = ['statement', 'tests'];
 
-export function ChallengeRightPanel({
-  onExit,
-  onCollapse,
-  onOpenDocumentation
-}: Props): React.ReactElement {
-  const controller = useChallenge();
-  const tabs = useAriaTabs<'statement' | 'tests'>({
-    listId: CHALLENGE_PANEL_LIST_ID,
+export function ChallengeRightPanel({ controller, onCollapse, onRun, runBlocked, onOpenDocumentation }: Props) {
+  const { challenge, activeTab, error, operation, run, selectTab, summary, tests } = controller;
+  const tabs = useAriaTabs<ChallengeTab>({
+    listId: TAB_LIST_ID,
     label: 'Seções do desafio',
-    tabIds: ['statement', 'tests'],
-    activeId: controller.activeTab,
-    onSelect: controller.selectTab,
+    tabIds: TAB_IDS,
+    activeId: activeTab,
+    onSelect: selectTab
   });
 
-  return (
-    <aside className="challenge-panel" aria-label="Painel do desafio">
-      <nav
-        className="challenge-tabs"
-        {...tabs.tabListProps}
-      >
-        <button
-          type="button"
-          {...tabs.tabProps('statement')}
-          className={`challenge-tab${
-            controller.activeTab === 'statement' ? ' is-active' : ''
-          }`}
-          onClick={() => controller.selectTab('statement')}
-        >
+  return <aside className="challenge-panel" aria-label="Painel do desafio" data-pane-id="lesson">
+    <header className="challenge-tabs" data-dock-handle>
+      <nav {...tabs.tabListProps}>
+        <button type="button" {...tabs.tabProps('statement')}
+          className={`challenge-tab${activeTab === 'statement' ? ' is-active' : ''}`} onClick={() => selectTab('statement')}>
           Enunciado
         </button>
-
-        <button
-          type="button"
-          {...tabs.tabProps('tests')}
-          className={`challenge-tab${
-            controller.activeTab === 'tests' ? ' is-active' : ''
-          }`}
-          onClick={() => controller.selectTab('tests')}
-        >
-          Testes
-        </button>
-
-        <button
-          type="button"
-          className="challenge-collapse-button"
-          onClick={onCollapse}
-          aria-label="Recolher painel do desafio"
-          title="Recolher painel do desafio"
-        >
-          <span aria-hidden="true">❯</span>
+        <button type="button" {...tabs.tabProps('tests')}
+          className={`challenge-tab${activeTab === 'tests' ? ' is-active' : ''}`} onClick={() => selectTab('tests')}>
+          Testes <span className="challenge-badge">{summary.total}</span>
         </button>
       </nav>
+      <button type="button" className="challenge-collapse-button" onClick={onCollapse}
+        aria-label="Recolher painel do desafio" title="Recolher painel do desafio">
+        <ChevronRight size={14} aria-hidden />
+      </button>
+    </header>
 
-      {/* ENUNCIADO */}
-      <div
-        className="challenge-statement"
-        role="tabpanel"
-        id={panelIdFor(CHALLENGE_PANEL_LIST_ID, 'statement')}
-        aria-labelledby={tabIdFor(CHALLENGE_PANEL_LIST_ID, 'statement')}
-        hidden={controller.activeTab !== 'statement'}
-      >
-        {/* Somente este conteúdo rola */}
-        <div className="challenge-statement-scroll">
-          <div className="challenge-statement-meta">
-            <h2>{controller.challenge.title}</h2>
-          </div>
+    <div className="challenge-statement challenge-panel-scroll" role="tabpanel"
+      id={panelIdFor(TAB_LIST_ID, 'statement')} aria-labelledby={tabIdFor(TAB_LIST_ID, 'statement')}
+      hidden={activeTab !== 'statement'}>
+      <h2 className="challenge-statement-meta">{challenge.title}</h2>
+      <ChallengeStatement challenge={challenge} onOpenDocumentation={onOpenDocumentation}
+        testCases={tests.length > 0 && <details className="challenge-case-preview" open>
+          <summary>
+            <span>Casos de teste</span>
+            <span className="challenge-case-count">{summary.passed} / {summary.total}</span>
+            <ChevronDown size={12} aria-hidden />
+          </summary>
+          <ul>{tests.map(test => <li key={test.id} title={test.name}>
+            <ChallengeTestStatus status={test.status} />
+            <span>{test.input && test.expectedOutput ? `${test.input} → ${test.expectedOutput}` : test.name}</span>
+          </li>)}</ul>
+        </details>} />
+    </div>
 
-          <ChallengeStatement challenge={controller.challenge} onOpenDocumentation={onOpenDocumentation} />
-        </div>
-
-        {/* RODAPÉ FIXO DO ENUNCIADO */}
-        <footer
-          className="challenge-panel-actions"
-          aria-label="Ações do enunciado"
-        >
-          <button
-            type="button"
-            className="challenge-panel-back"
-            onClick={onExit}
-          >
-            <span aria-hidden="true">←</span>
-            Voltar para o Catálogo
-          </button>
-
-          <button
-            type="button"
-            className="challenge-panel-restore"
-            onClick={() => void controller.restoreStarter()}
-            disabled={controller.restoring}
-          >
-            {controller.restoring
-              ? 'Restaurando...'
-              : 'Restaurar Código Inicial'}
-          </button>
-        </footer>
+    <div className="challenge-tests challenge-panel-scroll" role="tabpanel"
+      id={panelIdFor(TAB_LIST_ID, 'tests')} aria-labelledby={tabIdFor(TAB_LIST_ID, 'tests')}
+      hidden={activeTab !== 'tests'}>
+      <div className="challenge-tests-toolbar">
+        <button type="button" className="challenge-run-button" disabled={runBlocked || !!operation || !tests.length}
+          onClick={onRun}>
+          <Play size={13} aria-hidden />
+          Executar testes
+        </button>
+        <p className="challenge-summary">{summary.passed} de {summary.total} aprovados</p>
       </div>
-
-      {/* TESTES — comportamento preservado */}
-      <div
-        className="challenge-tests"
-        role="tabpanel"
-        id={panelIdFor(CHALLENGE_PANEL_LIST_ID, 'tests')}
-        aria-labelledby={tabIdFor(CHALLENGE_PANEL_LIST_ID, 'tests')}
-        hidden={controller.activeTab !== 'tests'}
-      >
-        <div className="challenge-tests-toolbar">
-          <button
-            type="button"
-            className="challenge-run-button"
-            onClick={() => void controller.submitChallenge()}
-            disabled={controller.running}
-          >
-            <EyeCodeIcon name="run" />
-            <span>
-              {controller.running ? 'Executando...' : 'Executar'}
-            </span>
-          </button>
-
-          <p className="challenge-summary">
-            Aprovados: {controller.summary.passed} · Falhas:{' '}
-            {controller.summary.failed} · Total: {controller.summary.total}
-          </p>
-        </div>
-
-        <div className="challenge-test-list">
-          {controller.tests.map(test => (
-            <ChallengeTestRow key={test.id} test={test} />
-          ))}
-        </div>
-      </div>
-    </aside>
-  );
+      {tests.length === 0 && <p className="challenge-summary">A suíte JUnit deste desafio ainda está em preparação.</p>}
+      {(error || run?.errorMessage) && <p className="challenge-test-error" role="alert">{error || run?.errorMessage}</p>}
+      <ul className="challenge-test-list">
+        {tests.map(test => <ChallengeTestRow key={test.id} test={test} />)}
+      </ul>
+    </div>
+  </aside>;
 }
 
-function ChallengeTestRow({ test }: { test: TestResult }): React.ReactElement {
-  return <div className="challenge-test-row">
+function ChallengeTestRow({ test }: { test: TestResult }) {
+  return <li className="challenge-test-row">
     <ChallengeTestStatus status={test.status} />
-    <span className="challenge-test-name">{test.name}</span>
-    {test.status === 'failure' && (test.errorMessage || test.stackTrace) && (
-      <details className="challenge-stacktrace">
-        <summary>{test.errorMessage ? `Detalhes do erro: ${test.errorMessage}` : 'Detalhes do erro'}</summary>
-        <pre>{test.stackTrace || test.errorMessage}</pre>
-      </details>
-    )}
-  </div>;
+    <div className="challenge-test-copy">
+      <span className="challenge-test-name">{test.name}</span>
+      {test.input && test.expectedOutput && <code>{test.input} → {test.expectedOutput}</code>}
+      {test.status === 'failure' && (test.errorMessage || test.stackTrace) && <details className="challenge-stacktrace">
+        <summary>{test.errorMessage || 'Detalhes da falha'}</summary>
+        {test.stackTrace && <pre>{test.stackTrace}</pre>}
+      </details>}
+    </div>
+  </li>;
 }
 
-function ChallengeTestStatus({ status }: { status: TestResult['status'] }): React.ReactElement {
-  if (status === 'success') {
-    return <span className="challenge-test-status is-success" aria-label="Sucesso"><EyeCodeIcon name="successDialog" /></span>;
-  }
-  if (status === 'failure') {
-    return <span className="challenge-test-status is-failure" aria-label="Falha"><EyeCodeIcon name="errorDialog" /></span>;
-  }
-  if (status === 'running') {
-    return <span className="challenge-test-status is-running" aria-label="Executando"><EyeCodeIcon name="reload" className="is-spinning" /></span>;
-  }
-  return <span className="challenge-test-status is-pending" aria-label="Pendente" aria-hidden="true">•</span>;
+function ChallengeTestStatus({ status }: { status: TestResult['status'] }) {
+  const { icon: Icon, label } = testStatuses[status];
+  return <span className={`challenge-test-status is-${status}`} role="img" aria-label={label} title={label}>
+    <Icon size={13} aria-hidden />
+  </span>;
 }
+
+const testStatuses = {
+  pending: { icon: Circle, label: 'Pendente' },
+  running: { icon: LoaderCircle, label: 'Executando' },
+  success: { icon: CircleCheck, label: 'Aprovado' },
+  failure: { icon: CircleX, label: 'Falhou' },
+  skipped: { icon: CircleMinus, label: 'Ignorado' }
+};

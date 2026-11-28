@@ -13,6 +13,15 @@ const harness = vi.hoisted(() => ({
   pendingRequests: [] as Array<{ args: unknown[]; resolve: (value: unknown) => void; reject: (reason: unknown) => void }>
 }));
 
+const environment = {
+  path: 'C:\\Users\\dev\\.eyecode\\challenges\\cnpj-validator',
+  mainFilePath: 'C:\\Users\\dev\\.eyecode\\challenges\\cnpj-validator\\src\\CnpjValidator.java',
+  fresh: false,
+  challenge: { id: 'cnpj-validator', title: 'Validador de CNPJ', descriptionMarkdown: '' },
+  javaRelease: 21,
+  tests: []
+};
+
 vi.mock('../bridge/EyeCodeBridge', () => ({
   bridge: {
     request: (...args: unknown[]) => new Promise((resolve, reject) => {
@@ -67,7 +76,7 @@ test('workspace receives the challenge context once the environment is ready', a
   const onBack = vi.fn();
   renderArena(onBack);
   await act(async () => {
-    harness.pendingRequests[0].resolve({ path: 'C:\\Users\\dev\\.eyecode\\challenges\\cnpj-validator', fresh: false });
+    harness.pendingRequests[0].resolve(environment);
   });
   expect(harness.workspaceProps).toHaveLength(1);
   const props = harness.workspaceProps[0];
@@ -81,7 +90,7 @@ test('workspace receives the challenge context once the environment is ready', a
 test('onLeave keeps the workspace mounted with a null challenge context', async () => {
   renderArena(() => {});
   await act(async () => {
-    harness.pendingRequests[0].resolve({ path: 'C:\\Users\\dev\\.eyecode\\challenges\\cnpj-validator', fresh: false });
+    harness.pendingRequests[0].resolve(environment);
   });
   await act(async () => {
     harness.workspaceProps[harness.workspaceProps.length - 1].challenge?.onLeave();

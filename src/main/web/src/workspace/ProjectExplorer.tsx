@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type MutableRefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type MutableRefObject, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronRight, File, Folder, FolderOpen, FolderPlus, RefreshCw } from 'lucide-react';
 import type { ProjectNode, ProjectSnapshot, TreeReveal } from './protocol';
@@ -17,6 +17,7 @@ type Props = {
   onOperation(operation: ExplorerOperation, target: string, name?: string): Promise<ExplorerOperationResult>;
   onOpenProject(): void;
   onNewFile(): void;
+  challengeRuntime?: ReactNode;
 };
 
 type ExplorerOperation = 'createFile' | 'createDirectory' | 'createJavaClass' | 'createPackage' | 'rename' | 'delete' | 'duplicate';
@@ -24,7 +25,7 @@ type ExplorerOperationResult = { path?: string; parent?: string; openFile?: bool
 type ContextMenuState = { node: ProjectNode; x: number; y: number };
 type DialogState = { operation: ExplorerOperation; node: ProjectNode };
 
-export function ProjectExplorer({ project, childrenByPath, reveal, treeChangedPath, treeRefreshRevision, onLoadChildren, onOpenFile, onRefresh, onOperation, onOpenProject, onNewFile }: Props) {
+export function ProjectExplorer({ project, childrenByPath, reveal, treeChangedPath, treeRefreshRevision, onLoadChildren, onOpenFile, onRefresh, onOperation, onOpenProject, onNewFile, challengeRuntime }: Props) {
   const [expandedPaths, setExpandedPaths] = useState<Set<string>>(() => new Set());
   const [loadingPaths, setLoadingPaths] = useState<Set<string>>(() => new Set());
   const [failedPaths, setFailedPaths] = useState<Set<string>>(() => new Set());
@@ -135,10 +136,11 @@ export function ProjectExplorer({ project, childrenByPath, reveal, treeChangedPa
   return <DockPane paneId="explorer" className="project-explorer" label="Projeto" headerClassName="panel-heading" header={<>
       <span>Projeto</span>
       <div className="panel-heading-actions">
-        <button type="button" onClick={onNewFile} aria-label="Novo arquivo"><FolderPlus size={16} aria-hidden /></button>
+        <button type="button" onClick={challengeRuntime ? () => openDialog('createDirectory', project.root) : onNewFile}
+          aria-label={challengeRuntime ? 'Nova pasta' : 'Novo arquivo'}><FolderPlus size={16} aria-hidden /></button>
         <button type="button" onClick={() => void refreshExpandedPaths()} aria-label="Atualizar projeto"><RefreshCw size={16} aria-hidden /></button>
       </div>
-    </>} bodyClassName="project-explorer-body">
+    </>} bodyClassName="project-explorer-body" footer={challengeRuntime} footerClassName="challenge-project-runtime">
     <div className="project-tree" role="tree">
       <TreeNode node={project.root} depth={0} childrenByPath={childrenByPath} expandedPaths={expandedPaths}
         loadingPaths={loadingPaths} failedPaths={failedPaths} selectedPath={selectedPath} onToggle={toggle} onContextMenu={showContextMenu} nodeRefs={nodeRefs} />

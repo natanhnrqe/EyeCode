@@ -2,8 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type React from 'react';
 import { bridge } from '../bridge/EyeCodeBridge';
 import { Workspace, type WorkspaceChallengeContext } from '../workspace/Workspace';
-
-type EnsureResponse = { path: string; mainFilePath?: string; fresh: boolean };
+import type { ChallengeWorkspaceData } from './types';
 
 type Props = {
   challengeId: string;
@@ -11,18 +10,20 @@ type Props = {
 };
 
 export function ChallengeArena({ challengeId, onBack }: Props): React.ReactElement {
-  const [environment, setEnvironment] = useState<EnsureResponse | null>(null);
+  const [environment, setEnvironment] = useState<ChallengeWorkspaceData | null>(null);
   const [error, setError] = useState('');
   const [left, setLeft] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     setEnvironment(null);
     setError('');
     setLeft(false);
-    bridge.request<EnsureResponse>('challenges', 'ensure', { id: challengeId }, { timeoutMs: 30000 })
+    bridge.request<ChallengeWorkspaceData>('challenges', 'ensure', { id: challengeId }, { timeoutMs: 30000 })
       .then(result => {
-        if (!cancelled && result?.path) setEnvironment(result);
+        if (!result?.path || result.challenge?.id !== challengeId) throw new Error('O Java não retornou os dados do desafio.');
+        if (!cancelled) setEnvironment(result);
       })
       .catch(reason => {
         if (!cancelled) setError(reason instanceof Error ? reason.message : 'Não foi possível preparar o ambiente do desafio.');
@@ -30,19 +31,22 @@ export function ChallengeArena({ challengeId, onBack }: Props): React.ReactEleme
     return () => {
       cancelled = true;
     };
-  }, [challengeId]);
+  }, [challengeId, attempt]);
 
   const context = useMemo<WorkspaceChallengeContext | null>(
     () => (environment ? {
+      ...environment,
       id: challengeId,
-      path: environment.path,
-      mainFilePath: environment.mainFilePath,
       onExit: onBack,
       onLeave: () => setLeft(true)
     } : null),
     [challengeId, environment, onBack]);
 
-  if (error) return <main className="challenge-arena-gate" role="alert"><p>{error}</p></main>;
+  if (error) return <main className="challenge-arena-gate">
+    <p role="alert">{error}</p>
+    <button type="button" className="quiet-action" onClick={() => setAttempt(value => value + 1)}>Tentar novamente</button>
+    <button type="button" className="quiet-action" onClick={onBack}>Voltar aos desafios</button>
+  </main>;
   if (left) return <Workspace key={challengeId} challenge={null} onOpenChallenges={onBack} />;
   if (!context) return <main className="challenge-arena-gate" aria-busy="true">
     <span className="challenge-spinner" aria-hidden="true" />

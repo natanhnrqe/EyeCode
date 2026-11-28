@@ -8,12 +8,13 @@ type Props = {
   caret: { line: number; column: number };
   message?: string;
   breadcrumbs?: StatusBreadcrumb[];
+  javaRelease?: number;
   runState: RunState;
 };
 
 export type StatusBreadcrumb = { label: string; onClick?(): void };
 
-export function StatusBar({ activeUri, displayName, projectRoot, projectName, caret, message, breadcrumbs: suppliedBreadcrumbs, runState }: Props) {
+export function StatusBar({ activeUri, displayName, projectRoot, projectName, caret, message, breadcrumbs: suppliedBreadcrumbs, javaRelease = 21, runState }: Props) {
   const breadcrumbs: StatusBreadcrumb[] = suppliedBreadcrumbs ?? documentBreadcrumbs(activeUri, displayName, projectRoot, projectName).map(label => ({ label }));
   const selected = runState.configurations.find(configuration => configuration.id === runState.selectedConfigurationId);
   const mainName = selected?.mainClass?.split('.').pop() || selected?.name || '';
@@ -31,7 +32,7 @@ export function StatusBar({ activeUri, displayName, projectRoot, projectName, ca
       <span>{phaseLabel}</span><span className="status-progress-track" aria-hidden="true"><span /></span>
     </div>}
     <div className="status-editor-meta">
-      <span>Ln {caret.line}, Col {caret.column}</span><span>LF</span><span>UTF-8</span><span>4 espaços</span><span>Java 21</span>
+      <span>Ln {caret.line}, Col {caret.column}</span><span>LF</span><span>UTF-8</span><span>4 espaços</span><span>Java {javaRelease}</span>
     </div>
   </footer>;
 }

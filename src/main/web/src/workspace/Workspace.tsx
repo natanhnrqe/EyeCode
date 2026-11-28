@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import type { MotionValue } from 'motion/react';
-import { BookOpen, Files, Search } from 'lucide-react';
+import { BookOpen, Coffee, Files, GraduationCap, Search, Settings, Trophy } from 'lucide-react';
 import { bridge, WebShellRequestError } from '../bridge/EyeCodeBridge';
 import type { ShellBootstrap, WebShellEnvelope } from '../bridge/protocol';
 import type { CompletionPopupState } from '../completion/protocol';
@@ -21,8 +21,10 @@ import { LessonEditorController } from '../lessons/LessonEditorController';
 import { LearningPanel } from '../lessons/LearningPanel';
 import { LearnContextPanel, type LearnContextTab } from '../lessons/LearnContextPanel';
 import type { LessonDescriptor, LessonFile, LessonsCatalog, LessonSession, LessonTracePayload, LessonVerificationResponse, PracticeVerificationResult } from '../lessons/protocol';
-import { ChallengeProvider } from '../challenge/useChallenge';
+import { useChallenge } from '../challenge/useChallenge';
 import { ChallengeRightPanel } from '../challenge/ChallengeRightPanel';
+import { ChallengeRunDetails, ChallengeTestProgress } from '../challenge/ChallengeRunFeedback';
+import type { ChallengeWorkspaceData } from '../challenge/types';
 import { MonacoWorkspaceService } from '../monaco/MonacoWorkspaceService';
 import { SignaturePopup } from '../signature/SignaturePopup';
 import type { SignaturePopupState } from '../signature/protocol';
@@ -45,7 +47,7 @@ import { StatusBar } from './StatusBar';
 import { TopToolbar } from './TopToolbar';
 import { WelcomeScreen } from './WelcomeScreen';
 import { challengeDockRules, challengeDockTree, learnPracticeDockRules, learnPracticeDockTree, moveDockPane, projectDockRules, projectDockTree, theoryDockTree, updateDockSplitRatio, type DockNode, type DockRules, type WorkspacePaneId } from './WorkspacePane';
-import type { ProjectNode, RunState, TerminalState, WorkspaceSnapshot } from './protocol';
+import type { ProjectNode, RunState, TerminalState, TreeReveal, WorkspaceSnapshot } from './protocol';
 import { appendRunOutput, emptyRunOutput, type RunOutputState } from './runOutputModel';
 
 type DocumentTab = Omit<DocumentSnapshot, 'content'>;
@@ -59,10 +61,11 @@ type EditorSurfaceBounds = { key: string; left: number; top: number; width: numb
 const emptyRunState: RunState = { running: false, phase: 'IDLE', finished: false, exitCode: null, stopped: false, rerunAvailable: false, configurations: [], selectedConfigurationId: '' };
 const emptyTerminalState: TerminalState = { requested: false, running: false, workingDirectory: '' };
 
-export type WorkspaceChallengeContext = { id: string; path: string; mainFilePath?: string; onExit(): void; onLeave(): void };
+export type WorkspaceChallengeContext = ChallengeWorkspaceData & { id: string; onExit(): void; onLeave(): void };
 
 export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: () => void; challenge?: WorkspaceChallengeContext | null } = {}) {
   const service = useRef(new MonacoWorkspaceService()).current;
+  const challengeController = useChallenge(challenge, () => service.saveWorkspaceDocuments());
   const lessonEditor = useRef(new LessonEditorController(service)).current;
   const selectCompletion = useRef((index: number) => service.selectCompletion(index)).current;
   const acceptCompletion = useRef(() => service.acceptSelectedCompletion()).current;
@@ -87,6 +90,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   const expectedTraceIdRef = useRef(0);
   const [terminalState, setTerminalState] = useState<TerminalState>(emptyTerminalState);
   const [bottomPanel, setBottomPanel] = useState<BottomPanelId>('terminal');
+  const [challengeOutputVisible, setChallengeOutputVisible] = useState(false);
   const [learnContextTab, setLearnContextTab] = useState<LearnContextTab>('problems');
   const [sidePanel, setSidePanel] = useState<SidePanelId>('project');
   const [sidePanelCollapsed, setSidePanelCollapsed] = useState(false);
@@ -115,6 +119,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   const [documents, setDocuments] = useState<DocumentTab[]>([]);
   const [activeUri, setActiveUri] = useState<string | null>(null);
   const [workspace, setWorkspace] = useState<WorkspaceSnapshot>({ recentProjects: [] });
+  const [challengeReveal, setChallengeReveal] = useState<TreeReveal>();
   const [childrenByPath, setChildrenByPath] = useState<Record<string, ProjectNode[]>>({});
   const [mode, setMode] = useState<AppMode>('WELCOME');
   const [challengePanelCollapsed, setChallengePanelCollapsed] = useState(false);
@@ -350,8 +355,10 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
 
   async function openProject(path?: string) {
     try {
-      const snapshot = await bridge.request<WorkspaceSnapshot>('workspace', 'openProject', path ? { path } : {}, { timeoutMs: null });
+      const revealPath = challenge && path && isSameProjectPath(challenge.path, path) ? challenge.mainFilePath : undefined;
+      const snapshot = await bridge.request<WorkspaceSnapshot>('workspace', 'openProject', path ? { path, revealPath } : {}, { timeoutMs: null });
       if (snapshot.project) {
+        setChallengeReveal(revealPath ? snapshot.reveal : undefined);
         setWorkspace(snapshot);
         childrenCache.current = {};
         pendingChildren.current.clear();
@@ -387,13 +394,6 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
       void bridge.request('workspace', 'closeProject', { path: challengePath }).catch(() => undefined);
     };
   }, [challenge?.path]);
-
-  const challengeEntryOpened = useRef(false);
-  useEffect(() => {
-    if (!challenge || !workspace.project || challengeEntryOpened.current) return;
-    challengeEntryOpened.current = true;
-    if (challenge.mainFilePath) void openFile(challenge.mainFilePath);
-  }, [challenge, workspace.project]);
 
   async function chooseProjectLocation(): Promise<string | undefined> {
     const response = await bridge.request<{ path?: string; cancelled?: boolean }>('workspace', 'chooseDirectory', {}, { timeoutMs: null });
@@ -438,7 +438,11 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   }
 
   async function openFile(path: string) {
-    try { await bridge.request('workspace', 'openFile', { path }); setMessage(''); }
+    try {
+      await bridge.request('workspace', 'openFile', { path });
+      setChallengeReveal(current => current?.targetPath === path ? undefined : current);
+      setMessage('');
+    }
     catch (error) { setMessage(formatError(error)); }
   }
 
@@ -583,6 +587,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   }
 
   async function run(name: 'run' | 'rerun' | 'stop') {
+    if (challenge && name !== 'stop') setChallengeOutputVisible(false);
     const lessonRunnable = mode === 'LEARN' && lessonSession?.phase === 'PRACTICE'
       && lessonSession.workspace && lessonEditor.lessonUri() && lessonEditor.executionFiles().length > 0;
     const payload = lessonRunnable ? {
@@ -619,6 +624,33 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   function selectBottomPanel(id: BottomPanelId) {
     setBottomPanel(id);
     if (id === 'terminal' && !terminalState.running) void terminal('show');
+  }
+
+  const challengeTerminalPath = useRef<string | undefined>(undefined);
+  const challengePath = challenge?.path;
+  const currentProjectPath = workspace.project?.root.path;
+  useEffect(() => {
+    if (!challengePath || !currentProjectPath || mode !== 'PROJECT' || challengeTerminalPath.current === challengePath
+      || !isSameProjectPath(challengePath, currentProjectPath)) return;
+    challengeTerminalPath.current = challengePath;
+    if (!terminalState.requested) void terminal('show');
+  }, [challengePath, currentProjectPath, mode, terminalState.requested]);
+
+  async function exitChallenge() {
+    if (!challenge || challengeController?.operation === 'restoring' || challengeController?.operation === 'saving') return;
+    if (!await service.saveWorkspaceDocuments()) {
+      setMessage('Não foi possível salvar os arquivos do desafio.');
+      return;
+    }
+    await challengeController?.stopChallenge();
+    if (lessonSessionRef.current) await closeLesson();
+    challenge.onExit();
+  }
+
+  function verifyChallenge() {
+    if (runState.running) return;
+    setChallengeOutputVisible(true);
+    void challengeController?.submitChallenge();
   }
 
   function selectLearnContextTab(id: LearnContextTab) {
@@ -750,7 +782,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
 
   async function leaveLearn() {
     await closeLesson();
-    setMode('WELCOME');
+    setMode(challenge ? 'PROJECT' : 'WELCOME');
   }
 
   async function returnToLearnTopic() {
@@ -821,24 +853,61 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
       onToggleFullscreen={() => setDocsFullscreen(value => !value)} />
   ) : null;
   const learnMode = mode === 'LEARN';
+  const layoutKind = learnMode && lessonSession?.kind === 'THEORY' ? 'THEORY' : learnMode ? 'LEARN' : challenge ? 'CHALLENGE' : 'PROJECT';
+  const challengeMode = layoutKind === 'CHALLENGE' && challenge && challengeController
+    && workspace.project && isSameProjectPath(challenge.path, workspace.project.root.path);
   const learnNavigationVisible = learnMode && learnNavigation.screen !== 'LESSON';
   const editorVisible = (projectMode && activeDocument?.kind !== 'documentation' && activeDocument?.kind !== 'guide')
     || (learnMode && !learnNavigationVisible && lessonSession?.kind !== 'THEORY');
   const lessonRunAvailable = learnMode && lessonSession?.phase === 'PRACTICE' && !!lessonSession.workspace && !!lessonEditor.lessonUri();
   const runAvailable = projectMode ? runState.configurations.length > 0 : lessonRunAvailable;
-  const toolbar = <TopToolbar learnMode={learnMode} projectName={projectMode ? workspace.project?.name : undefined} projectPath={projectMode ? workspace.project?.path : undefined} recentProjects={workspace.recentProjects} runState={runState} runAvailable={runAvailable}
+  useEffect(() => {
+    if (!challengeMode || !challengeController?.tests.length) return;
+    const runShortcut = (event: KeyboardEvent) => {
+      if (event.key !== 'F10' || !event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat && !challengeController.operation && !runState.running) verifyChallenge();
+    };
+    window.addEventListener('keydown', runShortcut, true);
+    return () => window.removeEventListener('keydown', runShortcut, true);
+  }, [challengeMode, challengeController, runState.running]);
+
+  const toolbar = <TopToolbar learnMode={learnMode} projectName={projectMode || challenge ? workspace.project?.name : undefined} projectPath={projectMode ? workspace.project?.path : undefined} recentProjects={workspace.recentProjects} runState={runState} runAvailable={runAvailable}
     onNewProject={() => setNewProjectOpen(true)} onOpenProject={() => void openProject()} onNewFile={() => void newDocument()}
-    onOpenRecentProject={path => void openProject(path)} onRemoveRecentProject={path => void removeRecentProject(path)} onWelcome={() => challenge ? challenge.onExit() : void leaveProject()} onRun={() => void run('run')} onRerun={() => void run('rerun')}
+    onOpenRecentProject={path => void openProject(path)} onRemoveRecentProject={path => void removeRecentProject(path)} onWelcome={() => challenge ? learnMode ? void leaveLearn() : void exitChallenge() : void leaveProject()} onRun={() => void run('run')} onRerun={() => void run('rerun')}
     onStop={() => void run('stop')} onSelectConfiguration={id => void selectConfiguration(id)}
     onOpenSearch={() => setSidePanel('search')} onOpenSettings={() => setSidePanel('settings')}
-    onWindowAction={action => void windowAction(action)} />;
+    onWindowAction={action => void windowAction(action)}
+    challenge={challengeMode && challenge && challengeController ? {
+      className: challenge.mainFilePath.split(/[/\\]/).pop()?.replace(/\.java$/, '') ?? challengeController.challenge.title,
+      operation: challengeController.operation,
+      canRun: challengeController.tests.length > 0,
+      saved: !documents.some(document => document.dirty),
+      onRun: verifyChallenge,
+      onStop: () => void challengeController.stopChallenge(),
+      onRestore: () => void challengeController.restoreStarter(),
+      onBack: () => void exitChallenge()
+    } : undefined} />;
+  const challengeFeedback = challengeMode && challenge && challengeController ? {
+    progress: <ChallengeTestProgress controller={challengeController} />,
+    details: challengeController.run || challengeController.error
+      ? <ChallengeRunDetails controller={challengeController} javaRelease={challenge.javaRelease}
+        onOpenOutput={() => { setChallengeOutputVisible(true); setBottomPanel('run'); }} /> : undefined,
+    console: challengeOutputVisible
+      ? <div className="challenge-run-console">
+        <pre className="run-output" aria-label="Saída do Maven">{challengeController.run?.output
+          || challengeController.error || challengeController.run?.message || 'Aguardando a saída do Maven…'}</pre>
+      </div> : undefined
+  } : undefined;
   const renderPane = (paneId: WorkspacePaneId) => {
     if (paneId === 'explorer') return <aside className="side-panel">
       {learnMode ? (!learnNavigationVisible ? <LearnExplorer activeTrackId={activeLearnTrackId} catalog={lessonsCatalog} selectedLessonId={lessonSession?.lessonId ?? selectedLearnLesson?.id ?? null} completedLessonId={lessonSession?.practiceCompleted ? lessonSession.lessonId : null}
         files={lessonSession?.kind === 'PRACTICE' ? lessonEditor.lessonFiles() : []} activeFileId={activeLessonFileId}
         onOpenFile={fileId => { const uri = lessonEditor.lessonUriFor(fileId); if (uri) activateLessonFile(uri); }} onOpenLesson={openLearnLesson} /> : null) : sidePanel === 'project' ? <ProjectExplorer project={workspace.project} childrenByPath={childrenByPath}
-        reveal={workspace.reveal} treeChangedPath={treeChangedPath} treeRefreshRevision={treeRefreshRevision} onLoadChildren={loadChildren} onOpenFile={openFile}
-        onRefresh={refreshProject} onOperation={operateProject} onOpenProject={() => void openProject()} onNewFile={() => void newDocument()} /> : sidePanel === 'documentation' ? <DocumentationExplorer
+        reveal={challengeMode ? challengeReveal : workspace.reveal} treeChangedPath={treeChangedPath} treeRefreshRevision={treeRefreshRevision} onLoadChildren={loadChildren} onOpenFile={openFile}
+        onRefresh={refreshProject} onOperation={operateProject} onOpenProject={() => void openProject()} onNewFile={() => void newDocument()}
+        challengeRuntime={challengeMode && challenge ? <><span><Coffee size={13} aria-hidden /> Java {challenge.javaRelease} · Maven</span><small>Alterações salvas automaticamente</small></> : undefined} /> : sidePanel === 'documentation' ? <DocumentationExplorer
         activeId={activeDocument?.kind === 'guide' && activeUri ? activeUri.slice('guide://'.length) : null}
         onOpen={id => void openDocumentationPage(id)} /> : <section className="auxiliary-panel">
         <header className="panel-heading"><span>{sideTitle(sidePanel)}</span></header>
@@ -886,7 +955,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
         <div className="editor-stack">
           {projectMode ? <EditorTabs documents={documents} activeUri={activeUri} onActivate={uri => void activate(uri)} onClose={uri => void close(uri)}
             onSplitRight={uri => splitEditorTab(uri, 'RIGHT')} onSplitDown={uri => splitEditorTab(uri, 'BOTTOM')}
-            onTabSplitDrop={handleTabSplitDrop} /> : lessonSession?.kind === 'PRACTICE' && lessonSession.workspace ? <>
+            onTabSplitDrop={handleTabSplitDrop} toolbarActions={!!challengeMode} /> : lessonSession?.kind === 'PRACTICE' && lessonSession.workspace ? <>
             <EditorTabs documents={lessonDocuments} activeUri={activeUri} onActivate={uri => void activate(uri)} onClose={() => undefined} closable={false} />
           </> : <header className="learn-editor-tabs" data-dock-handle>{learnPath.join(' / ')}</header>}
           <div className="editor-groups" id={EDITOR_TABS_PANEL_ID}
@@ -906,18 +975,17 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
       onNewTerminal={() => { setBottomPanel('terminal'); void terminal('show'); }}
       onRestartTerminal={() => void terminal('restart')}
       onStopTerminal={() => void terminal('stop')}
-      onClearRunOutput={() => setRunOutputState(emptyRunOutput())} />;
+      onClearRunOutput={() => setRunOutputState(emptyRunOutput())}
+      toolbarStatus={challengeFeedback?.progress} terminalDetails={challengeFeedback?.details} runContent={challengeFeedback?.console} />;
     if (paneId === 'lesson') {
-      if (challenge && layoutKind === 'CHALLENGE') {
-        return <ChallengeProvider challengeId={challenge.id} beforeRun={() => service.saveWorkspaceDocuments()}>
-          {challengePanelCollapsed
+      if (challenge && layoutKind === 'CHALLENGE' && challengeController) {
+        return challengePanelCollapsed
             ? <nav className="challenge-rail" aria-label="Painel do desafio recolhido">
                 <button type="button" className="challenge-rail-expand" onClick={() => setChallengePanelCollapsed(false)}
                   aria-label="Mostrar painel do desafio" title="Mostrar painel do desafio"><span aria-hidden="true">❮</span></button>
               </nav>
-            : <ChallengeRightPanel onExit={challenge.onExit} onCollapse={() => setChallengePanelCollapsed(true)}
-                onOpenDocumentation={id => { void openDocumentationPage(id); }} />}
-        </ChallengeProvider>;
+            : <ChallengeRightPanel controller={challengeController} onCollapse={() => setChallengePanelCollapsed(true)}
+                onRun={verifyChallenge} runBlocked={runState.running} onOpenDocumentation={id => { void openDocumentationPage(id); }} />;
       }
       return lessonSession ? <LearningPanel session={lessonSession} verification={practiceVerification} verifying={practiceVerifying} onVerify={() => void verifyPractice()} onPrevious={() => void changeLessonStep('previous')}
         onNext={() => void changeLessonStep('next')} onExit={() => void returnToLearnTopic()} hasDiagnostics={(diagnostics?.results ?? []).some(result => result.diagnostics.length > 0)}
@@ -926,7 +994,6 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
     }
     return null;
   };
-  const layoutKind = learnMode && lessonSession?.kind === 'THEORY' ? 'THEORY' : learnMode ? 'LEARN' : challenge ? 'CHALLENGE' : 'PROJECT';
   const dockTree = layoutKind === 'CHALLENGE' ? challengeDockLayout : layoutKind === 'THEORY' ? theoryDockTree : layoutKind === 'LEARN' ? learnPracticeDockLayout : projectDockLayout;
   const dockRules: DockRules | null = layoutKind === 'CHALLENGE' ? challengeDockRules : layoutKind === 'LEARN' ? learnPracticeDockRules : layoutKind === 'PROJECT' ? projectDockRules : null;
   const updateDockRatio = (splitId: string, ratio: number) => {
@@ -1009,13 +1076,15 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
       observer.disconnect();
     };
   }, [dockTree, editorSurfaceKey, editorVisible, service, editorGroupTree]);
-  if (challenge && (!workspace.project || mode === 'WELCOME')) {
+  if (challenge && (!workspace.project || !isSameProjectPath(challenge.path, workspace.project.root.path) || mode === 'WELCOME')) {
     return <main className="challenge-arena-gate" role={message ? 'alert' : undefined} aria-busy={!message}>
       {!message && <span className="challenge-spinner" aria-hidden="true" />}
       <p>{message || 'Preparando o ambiente do desafio...'}</p>
+      {message && <button type="button" className="quiet-action" onClick={() => void openProject(challenge.path)}>Tentar novamente</button>}
+      <button type="button" className="quiet-action" onClick={challenge.onExit}>Voltar aos desafios</button>
     </main>;
   }
-  return <main className="app-shell">
+  return <main className={`app-shell${challengeMode ? ' is-challenge-workspace' : ''}`}>
     <AppBackdrop scale={backdropScale} />
     {toolbar}
     <span className="visually-hidden" aria-live="polite">{projectMode ? `Painel ${sideTitle(sidePanel)} aberto` : ''}</span>
@@ -1027,6 +1096,18 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
           {activityIcon(id)}
           <span className="activity-label">{activityLabel(id)}</span>
         </button>)}
+        {challengeMode && <>
+          <span className="challenge-activity-divider" aria-hidden />
+          <button type="button" onClick={() => { if (!challengeController?.operation) openLessons(); }}>
+            <GraduationCap size={17} aria-hidden /><span className="activity-label">Aulas</span>
+          </button>
+          <button type="button" onClick={() => void exitChallenge()}>
+            <Trophy size={17} aria-hidden /><span className="activity-label">Desafios</span>
+          </button>
+          <button type="button" className="challenge-activity-settings" onClick={() => selectSidePanel('settings')} aria-label="Configurações" title="Configurações">
+            <Settings size={16} aria-hidden />
+          </button>
+        </>}
       </nav> : !learnNavigationVisible && <nav className="activity-bar learn-activity-bar" aria-label="Navegação da aula"><button type="button" className={!learnExplorerCollapsed ? 'is-active' : ''} onClick={() => setLearnExplorerCollapsed(value => !value)} aria-label={learnExplorerCollapsed ? 'Mostrar aulas' : 'Ocultar aulas'} aria-expanded={!learnExplorerCollapsed}><EyeCodeIcon name="learn" /><span className="activity-label">Aulas</span></button></nav>}
       {learnNavigationVisible && <LearnWorkspace navigation={learnNavigation} catalog={lessonsCatalog} error={lessonsError}
         onHome={() => { setActiveLearnTrackId(null); setLearnNavigation({ screen: 'HOME' }); }}
@@ -1048,7 +1129,13 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
       </section>
     </div>
     {projectMode ? <StatusBar activeUri={activeEditorDocument?.uri} displayName={activeEditorDocument?.displayName}
-      projectRoot={workspace.project?.root.path} projectName={workspace.project?.name} caret={caret} message={message} runState={runState} />
+      projectRoot={workspace.project?.root.path} projectName={workspace.project?.name} caret={caret} message={message} runState={runState}
+      javaRelease={challengeMode && challenge ? challenge.javaRelease : undefined}
+      breadcrumbs={challengeMode && challengeController ? [
+        { label: 'Aprender', onClick: () => { if (!challengeController.operation) openLessons(); } },
+        { label: 'Desafios', onClick: () => void exitChallenge() },
+        ...(challengeController.challenge.metadata?.track ? [{ label: challengeController.challenge.metadata.track }] : [])
+      ] : undefined} />
       : learnMode && lessonSession ? <StatusBar breadcrumbs={learnStatusBreadcrumbs} caret={caret} message={message} runState={runState} /> : <div className="shell-status-spacer" />}
     {mode === 'WELCOME' && <section className="welcome-mode"><WelcomeScreen recentProjects={workspace.recentProjects} onNewProject={() => setNewProjectOpen(true)} onOpenProject={() => void openProject()}
       onOpenRecentProject={path => void openProject(path)} onRemoveRecentProject={path => void removeRecentProject(path)} onLessons={openLessons}

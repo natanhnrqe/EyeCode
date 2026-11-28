@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -40,6 +41,31 @@ class WebShellChallengesControllerTest {
                 Map.of("id", "cnpj-validator")));
         assertEquals(Boolean.TRUE, reset.payload().get("reset"));
 
+        controller.dispose();
+    }
+
+    @Test
+    void exposesTheTemperatureStatementAndJUnitCasesFromJava() {
+        Surface surface = new Surface();
+        WebShellChallengesController controller = new WebShellChallengesController(surface,
+                new ChallengeWorkspaceService(temporary));
+        WebShellEnvelope ensured = surface.handler("challenges", "ensure").handle(request("one",
+                Map.of("id", "conversor-temperatura")));
+
+        Map<?, ?> definition = (Map<?, ?>) ensured.payload().get("challenge");
+        Map<?, ?> statement = (Map<?, ?>) definition.get("statement");
+        List<?> cases = (List<?>) ensured.payload().get("tests");
+        assertEquals("Conversor de Temperatura", definition.get("title"));
+        assertTrue(statement.get("instructions").toString().contains("toFahrenheit(double celsius)"));
+        assertEquals(3, cases.size());
+        assertEquals("0.0 °C", ((Map<?, ?>) cases.getFirst()).get("input"));
+        assertEquals("32.0 °F", ((Map<?, ?>) cases.getFirst()).get("expectedOutput"));
+        assertTrue(String.valueOf(ensured.payload().get("mainFilePath")).endsWith("ConversorTemperatura.java"));
+
+        WebShellEnvelope catalog = surface.handler("challenges", "catalog").handle(request("catalog", "two", Map.of()));
+        assertTrue(((List<?>) catalog.payload().get("challenges")).stream().map(Map.class::cast)
+                .anyMatch(challenge -> "conversor-temperatura".equals(challenge.get("id"))));
+        assertEquals(List.of(), catalog.payload().get("completed"));
         controller.dispose();
     }
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Columns2, Ellipsis } from 'lucide-react';
 import type React from 'react';
 import type { DocumentSnapshot } from '../document/protocol';
 import { nextTabIndex, tabIdFor } from './ariaTabs';
@@ -20,6 +21,7 @@ type Props = {
   onSplitRight?(uri: string): void;
   onSplitDown?(uri: string): void;
   onTabSplitDrop?(uri: string, drop: EditorGroupDropTarget): void;
+  toolbarActions?: boolean;
 };
 
 type ContextMenuState = { uri: string; x: number; y: number };
@@ -47,7 +49,7 @@ function editorGroupCandidates(): Array<{ groupId: number; rect: EditorDropRect 
     });
 }
 
-export function EditorTabs({ documents, activeUri, onActivate, onClose, closable = true, onSplitRight, onSplitDown, onTabSplitDrop }: Props) {
+export function EditorTabs({ documents, activeUri, onActivate, onClose, closable = true, onSplitRight, onSplitDown, onTabSplitDrop, toolbarActions = false }: Props) {
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
   const [tabDrag, setTabDrag] = useState<TabDragState | null>(null);
   const contextMenuRef = useRef<HTMLDivElement>(null);
@@ -181,7 +183,7 @@ export function EditorTabs({ documents, activeUri, onActivate, onClose, closable
     event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
   };
 
-  return (
+  const tabStrip = (
     <nav className="editor-tabs" data-dock-handle role="tablist" aria-label="Documentos abertos" onKeyDown={handleTabListKeyDown}>
       {documents.map(document => (
         <div
@@ -286,4 +288,24 @@ export function EditorTabs({ documents, activeUri, onActivate, onClose, closable
       )}
     </nav>
   );
+  if (!toolbarActions) return tabStrip;
+  return <div className="challenge-editor-tabs">
+    {tabStrip}
+    <div className="challenge-editor-actions">
+      <button type="button" className="toolbar-icon" aria-label="Dividir editor à direita" title="Dividir editor à direita"
+        disabled={!activeUri || !onSplitRight} onClick={() => { if (activeUri) onSplitRight?.(activeUri); }}>
+        <Columns2 size={14} aria-hidden />
+      </button>
+      <button type="button" className="toolbar-icon" aria-label="Opções da aba" title="Opções da aba"
+        aria-expanded={!!contextMenu && contextMenu.uri === activeUri} disabled={!activeUri || !splitActionsAvailable}
+        onClick={event => {
+          if (!activeUri) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          keyboardOpenedMenuRef.current = true;
+          setContextMenu({ uri: activeUri, x: bounds.left, y: bounds.bottom + 4 });
+        }}>
+        <Ellipsis size={14} aria-hidden />
+      </button>
+    </div>
+  </div>;
 }

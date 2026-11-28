@@ -12,10 +12,7 @@ import java.util.Map;
  */
 public final class WebShellProtocolCodec {
     public WebShellEnvelope decode(String json) {
-        Object value = new Parser(json).value();
-        if (!(value instanceof Map<?, ?> raw)) {
-            throw new IllegalArgumentException("Web Shell envelope must be an object");
-        }
+        Map<String, Object> raw = decodeObject(json);
         String protocol = text(raw.get("protocol"));
         if (!WebShellEnvelope.PROTOCOL.equals(protocol)) {
             throw new IllegalArgumentException("Unsupported Web Shell protocol: " + protocol);
@@ -37,6 +34,13 @@ public final class WebShellProtocolCodec {
         return new WebShellEnvelope(protocol, kind, text(raw.get("channel")), text(raw.get("name")),
                 text(raw.get("requestId")), nullableText(raw.get("workspaceId")),
                 nullableText(raw.get("documentId")), version, payload, error);
+    }
+
+    static Map<String, Object> decodeObject(String json) {
+        if (new Parser(json).value() instanceof Map<?, ?> raw) {
+            return stringMap(raw);
+        }
+        throw new IllegalArgumentException("Expected a JSON object");
     }
 
     public String encode(WebShellEnvelope message) {

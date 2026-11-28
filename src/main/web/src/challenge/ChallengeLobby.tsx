@@ -32,12 +32,9 @@ import { AppBackdrop } from '../workspace/AppBackdrop';
 import { EyeCodeIcon } from '../workspace/EyeCodeIcon';
 import { TopToolbar } from '../workspace/TopToolbar';
 import type { RunState, WorkspaceSnapshot } from '../workspace/protocol';
-import {
-  CHALLENGE_CATALOG,
-  CHALLENGE_DIFFICULTY_LABEL,
-  CHALLENGE_TRACKS
-} from './catalog';
+import { CHALLENGE_DIFFICULTY_LABEL } from './catalog';
 import type {
+  ChallengeCatalog,
   ChallengeCatalogItem,
   ChallengeDifficulty,
   ChallengeTrack,
@@ -103,12 +100,6 @@ const TOPIC_ICONS: Record<string, LucideIcon> = {
   'cache-production': Boxes
 };
 
-const DURATION_MINUTES: Record<ChallengeDifficulty, number> = {
-  easy: 15,
-  medium: 25,
-  hard: 35
-};
-
 const DIFFICULTY_OPTIONS: ReadonlyArray<{
   value: DifficultyFilter;
   label: string;
@@ -121,14 +112,43 @@ const DIFFICULTY_OPTIONS: ReadonlyArray<{
 
 const STATUS_OPTIONS: ReadonlyArray<{ value: StatusFilter; label: string }> = [
   { value: 'all', label: 'Status: todos' },
-  { value: 'open', label: 'Status: não iniciados' },
+  { value: 'open', label: 'Status: pendentes' },
   { value: 'solved', label: 'Status: concluídos' }
 ];
 
-export function ChallengeLobby({
+export function ChallengeLobby(props: Props): React.ReactElement {
+  const [catalog, setCatalog] = useState<ChallengeCatalog>();
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    setError('');
+    void bridge.request<ChallengeCatalog>('challenges', 'catalog', {})
+      .then(result => {
+        if (result.tracks.length === 0) throw new Error('Nenhuma trilha foi encontrada.');
+        if (!cancelled) setCatalog(result);
+      })
+      .catch(reason => {
+        if (!cancelled) setError(reason instanceof Error ? reason.message : 'Não foi possível carregar os desafios.');
+      });
+    return () => { cancelled = true; };
+  }, [attempt]);
+
+  if (catalog) return <ChallengeLobbyContent {...props} catalog={catalog} />;
+  return <main className="challenge-arena-gate" aria-busy={!error}>
+    {!error && <span className="challenge-spinner" aria-hidden="true" />}
+    <p role={error ? 'alert' : undefined}>{error || 'Carregando os desafios...'}</p>
+    {error && <button type="button" className="quiet-action" onClick={() => setAttempt(value => value + 1)}>Tentar novamente</button>}
+    <button type="button" className="quiet-action" onClick={props.onBack}>Voltar</button>
+  </main>;
+}
+
+function ChallengeLobbyContent({
   onBack,
-  onOpenChallenge
-}: Props): React.ReactElement {
+  onOpenChallenge,
+  catalog
+}: Props & { catalog: ChallengeCatalog }): React.ReactElement {
   const [activeTrackId, setActiveTrackId] =
     useState<ChallengeTrackId>('java-fundamentals');
   const [query, setQuery] = useState('');
@@ -138,6 +158,14 @@ export function ChallengeLobby({
     recentProjects: []
   });
   const [runState, setRunState] = useState<RunState>(EMPTY_RUN_STATE);
+  const tracks = catalog.tracks;
+  const challenges = useMemo<ChallengeCatalogItem[]>(() => {
+    const started = new Set(catalog.started);
+    const completed = new Set(catalog.completed);
+    return catalog.challenges.map(challenge => ({
+      ...challenge, started: started.has(challenge.id), solved: completed.has(challenge.id)
+    }));
+  }, [catalog]);
 
   useEffect(() => {
     let cancelled = false;
@@ -169,33 +197,33 @@ export function ChallengeLobby({
 
   const countsByTrack = useMemo(() => {
     const counts = new Map<ChallengeTrackId, { total: number; solved: number }>();
-    CHALLENGE_TRACKS.forEach(track =>
+    tracks.forEach(track =>
       counts.set(track.id, { total: 0, solved: 0 })
     );
-    CHALLENGE_CATALOG.forEach(challenge => {
+    challenges.forEach(challenge => {
       const entry = counts.get(challenge.trackId);
       if (!entry) return;
       entry.total += 1;
       if (challenge.solved) entry.solved += 1;
     });
     return counts;
-  }, []);
+  }, [challenges, tracks]);
 
-  const solvedTotal = CHALLENGE_CATALOG.filter(
+  const solvedTotal = challenges.filter(
     challenge => challenge.solved
   ).length;
 
-  const activeTrackIndex = CHALLENGE_TRACKS.findIndex(
+  const activeTrackIndex = tracks.findIndex(
     track => track.id === activeTrackId
   );
   const activeTrack =
-    CHALLENGE_TRACKS[activeTrackIndex] ?? CHALLENGE_TRACKS[0];
+    tracks[activeTrackIndex] ?? tracks[0];
   const activeCounts = countsByTrack.get(activeTrack.id) ?? {
     total: 0,
     solved: 0
   };
 
-  const trackChallenges = CHALLENGE_CATALOG.filter(
+  const trackChallenges = challenges.filter(
     challenge => challenge.trackId === activeTrack.id
   );
 
@@ -340,7 +368,7 @@ export function ChallengeLobby({
                 <div className="challenge-catalog-title">
                   <h1 id="challenge-lobby-title">Desafios e trilhas</h1>
                   <span className="challenge-catalog-badge">
-                    {CHALLENGE_CATALOG.length} desafios
+                    {challenges.length} desafios
                   </span>
                 </div>
                 <p>
@@ -362,7 +390,7 @@ export function ChallengeLobby({
           <aside className="challenge-track-sidebar">
             <div className="challenge-track-sidebar-head">
               <h2>Trilhas de aprendizado</h2>
-              <span>{CHALLENGE_TRACKS.length}</span>
+              <span>{tracks.length}</span>
             </div>
             <span
               className="challenge-track-sidebar-separator"
@@ -373,7 +401,7 @@ export function ChallengeLobby({
               className="challenge-track-nav"
               aria-label="Trilhas de desafios"
             >
-              {CHALLENGE_TRACKS.map(track => {
+              {tracks.map(track => {
                 const counts = countsByTrack.get(track.id) ?? {
                   total: 0,
                   solved: 0
@@ -423,7 +451,7 @@ export function ChallengeLobby({
               <div className="challenge-track-overall-head">
                 <strong>Seu progresso</strong>
                 <span>
-                  {solvedTotal} / {CHALLENGE_CATALOG.length}
+                  {solvedTotal} / {challenges.length}
                 </span>
               </div>
               <div
@@ -431,13 +459,13 @@ export function ChallengeLobby({
                 role="progressbar"
                 aria-label="Progresso no catálogo de desafios"
                 aria-valuemin={0}
-                aria-valuemax={CHALLENGE_CATALOG.length}
+                aria-valuemax={challenges.length}
                 aria-valuenow={solvedTotal}
               >
                 <span
                   style={{
                     width: `${
-                      (solvedTotal / CHALLENGE_CATALOG.length) * 100
+                      (solvedTotal / challenges.length) * 100
                     }%`
                   }}
                 />
@@ -458,7 +486,7 @@ export function ChallengeLobby({
                     type="search"
                     value={query}
                     onChange={event => setQuery(event.target.value)}
-                    placeholder={`Buscar entre ${CHALLENGE_CATALOG.length} desafios...`}
+                    placeholder={`Buscar entre ${challenges.length} desafios...`}
                     aria-label="Buscar desafios"
                   />
                 </label>
@@ -625,7 +653,7 @@ export function ChallengeLobby({
         </nav>
         <span className="challenge-status-info">
           {Math.max(activeCounts.total - activeCounts.solved, 0)} de{' '}
-          {activeCounts.total} nesta trilha · {CHALLENGE_CATALOG.length} desafios
+          {activeCounts.total} nesta trilha · {challenges.length} desafios
           no catálogo
         </span>
         <span className="challenge-status-hint">
@@ -650,7 +678,7 @@ function ChallengeCard({
 }): React.ReactElement {
   const topic = track.topics.find(item => item.id === challenge.topicId);
   const Icon = TOPIC_ICONS[challenge.topicId] ?? FileCode;
-  const state = challenge.solved ? 'solved' : next ? 'continue' : 'start';
+  const state = challenge.solved ? 'solved' : challenge.started ? 'continue' : 'start';
   const stateLabel =
     state === 'solved' ? 'Concluído' : state === 'continue' ? 'Continuar' : 'Começar';
 
@@ -683,7 +711,7 @@ function ChallengeCard({
         <span className="challenge-card-meta-row">
           <span className="challenge-card-duration">
             <Clock3 size={11} aria-hidden />
-            {DURATION_MINUTES[challenge.difficulty]} min
+            {challenge.estimatedMinutes} min
           </span>
           <span className={`challenge-card-state is-${state}`}>
             {stateLabel}

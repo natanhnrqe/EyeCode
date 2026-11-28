@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, CircleUserRound, Copy, GitBranch, Menu, Minus, Play, RotateCw, Search, Settings, Square, X } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Play } from 'lucide-react';
 import { bridge } from '../bridge/EyeCodeBridge';
 import type { RecentProject, RunState } from './protocol';
 import ToolbarCoffee from './assets/tb-coffee.svg';
@@ -25,6 +25,16 @@ type Props = {
   recentProjects: RecentProject[];
   runState: RunState;
   runAvailable: boolean;
+  challenge?: {
+    className: string;
+    operation: string | null;
+    canRun: boolean;
+    saved: boolean;
+    onRun(): void;
+    onStop(): void;
+    onRestore(): void;
+    onBack(): void;
+  };
   onNewProject(): void;
   onOpenProject(): void;
   onNewFile(): void;
@@ -40,10 +50,11 @@ type Props = {
   onWindowAction(action: 'windowMinimize' | 'windowToggleMaximize' | 'windowClose'): void;
 };
 
-export function TopToolbar({ learnMode = false, projectName, projectPath, branch, recentProjects, runState, runAvailable, onNewProject, onOpenProject, onNewFile, onOpenRecentProject, onRemoveRecentProject, onWelcome, onRun, onRerun, onStop, onSelectConfiguration, onOpenSearch, onOpenSettings, onWindowAction }: Props) {
+export function TopToolbar({ learnMode = false, projectName, projectPath, branch, recentProjects, runState, runAvailable, challenge, onNewProject, onOpenProject, onNewFile, onOpenRecentProject, onRemoveRecentProject, onWelcome, onRun, onRerun, onStop, onSelectConfiguration, onOpenSearch, onOpenSettings, onWindowAction }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [maximized, setMaximized] = useState(false);
+  const challengeMenu = useRef<HTMLDetailsElement>(null);
   const dragPointer = useRef<number | null>(null);
   useEffect(() => {
     const electron = window.electronAPI;
@@ -53,7 +64,7 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
   }, []);
   const otherRecentProjects = recentProjects.filter(project => project.path !== projectPath);
   const startDrag = (event: React.PointerEvent<HTMLElement>) => {
-    if ((event.target as HTMLElement).closest('button,a,input,select,textarea,[role="button"],[role="tab"]')) return;
+    if ((event.target as HTMLElement).closest('button,a,input,select,textarea,summary,[role="button"],[role="tab"]')) return;
     dragPointer.current = event.pointerId;
     event.currentTarget.setPointerCapture(event.pointerId);
     bridge.emit('native', 'windowDragStart', { screenX: event.screenX, screenY: event.screenY });
@@ -76,7 +87,7 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
           <button type="button" onClick={() => { setMenuOpen(false); onNewProject(); }}>Novo Projeto</button>
           <button type="button" onClick={() => { setMenuOpen(false); onOpenProject(); }}>Abrir Projeto</button>
           <button type="button" onClick={() => { setMenuOpen(false); onNewFile(); }}>Novo Arquivo Java</button>
-          {projectName && <button type="button" onClick={() => { setMenuOpen(false); onWelcome(); }}>Voltar à tela inicial</button>}
+          {projectName && <button type="button" onClick={() => { setMenuOpen(false); onWelcome(); }}>{challenge ? 'Voltar aos desafios' : 'Voltar à tela inicial'}</button>}
         </div>}
       </div>
       <div className="toolbar-brand-ec">
@@ -101,12 +112,12 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
           <div className="project-switcher-actions">
             <button type="button" onClick={() => { setSwitcherOpen(false); onNewProject(); }}>Novo Projeto</button>
             <button type="button" onClick={() => { setSwitcherOpen(false); onOpenProject(); }}>Abrir Projeto</button>
-            {projectName && <button type="button" onClick={() => { setSwitcherOpen(false); onWelcome(); }}>Voltar à tela inicial</button>}
+            {projectName && <button type="button" onClick={() => { setSwitcherOpen(false); onWelcome(); }}>{challenge ? 'Voltar aos desafios' : 'Voltar à tela inicial'}</button>}
           </div>
         </div>}
       </div>
-      {!learnMode && <span className="toolbar-divider" aria-hidden="true" />}
-      {!learnMode && <span className="toolbar-branch" title="Branch Git (indicador visual)">
+      {!learnMode && (!challenge || branch) && <span className="toolbar-divider" aria-hidden="true" />}
+      {!learnMode && (!challenge || branch) && <span className="toolbar-branch" title="Branch Git (indicador visual)">
         <img src={ToolbarGitBranch} alt="" width={14} height={14} aria-hidden />
         <span>{branch ?? 'main'}</span>
         <ChevronDown size={12} aria-hidden />
@@ -116,34 +127,64 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
       {learnMode && <span className="toolbar-mode-indicator" aria-label="Modo Aprender">Aprender <span aria-hidden="true">⌄</span></span>}
       <div className="toolbar-config">
         <img src={ToolbarCoffee} alt="" width={14} height={14} aria-hidden />
-        <select value={runState.selectedConfigurationId} onChange={event => onSelectConfiguration(event.target.value)}
+        {challenge ? <span className="toolbar-challenge-config" title={challenge.className}>{challenge.className}</span>
+        : <select value={runState.selectedConfigurationId} onChange={event => onSelectConfiguration(event.target.value)}
           aria-label="Configuração de execução" disabled={!runState.configurations.length}>
           {runState.configurations.length === 0 && <option value="">Nenhuma configuração</option>}
           {runState.configurations.map(configuration => <option key={configuration.id} value={configuration.id}>
             {configuration.name}
           </option>)}
-        </select>
-        <ChevronDown size={12} aria-hidden />
+        </select>}
+        {!challenge && <ChevronDown size={12} aria-hidden />}
       </div>
-      <button type="button" className="toolbar-run" onClick={runState.running ? onRerun : onRun}
+      {challenge ? <button type="button" className="toolbar-run" onClick={challenge.onRun}
+        disabled={!challenge.canRun || !!challenge.operation || runState.running}
+        aria-label="Executar testes" title="Executar testes (Shift+F10)">
+        <Play size={15} aria-hidden /><span className="toolbar-run-label">Run</span>
+      </button> : <button type="button" className="toolbar-run" onClick={runState.running ? onRerun : onRun}
         disabled={runState.running ? !runState.rerunAvailable : !runAvailable}
         aria-label={runState.running ? learnMode ? 'Reexecutando...' : 'Rerun' : learnMode ? 'Executar' : 'Run'}
         title={runState.running ? 'Rerun' : 'Run'}>
         <img src={runState.running ? ToolbarRun : ToolbarFolderOpen} alt="" width={15} height={15} aria-hidden />
         <span className="toolbar-run-label">{runState.running ? 'Rerun' : 'Run'}</span>
-      </button>
+      </button>}
       {!learnMode && <button type="button" className="toolbar-icon" disabled aria-label="Debug" title="Debug (em breve)">
         <img src={ToolbarDebug} alt="" width={16} height={16} aria-hidden />
       </button>}
-      <button type="button" className="toolbar-icon stop" onClick={onStop} disabled={!runState.running} aria-label="Stop" title="Stop">
+      <button type="button" className="toolbar-icon stop" onClick={runState.running ? onStop : challenge?.onStop ?? onStop}
+        disabled={!runState.running && challenge?.operation !== 'running'} aria-label="Stop" title={challenge ? 'Interromper execução' : 'Stop'}>
         <img src={ToolbarStop} alt="" width={16} height={16} aria-hidden />
       </button>
-      {!learnMode && <button type="button" className="toolbar-icon" disabled aria-label="Run options" title="Main class / JVM options (em breve)">
+      {challenge ? <details className="toolbar-challenge-options" ref={challengeMenu}>
+        <summary className="toolbar-icon" aria-label="Opções do desafio" title="Opções do desafio">
+          <img src={ToolbarOptions} alt="" width={16} height={16} aria-hidden />
+        </summary>
+        <div className="toolbar-menu-popover">
+          {runAvailable && <button type="button" disabled={!!challenge.operation || runState.running} onClick={() => {
+            challengeMenu.current?.removeAttribute('open');
+            onRun();
+          }}>Executar classe principal</button>}
+          <button type="button" disabled={!!challenge.operation || runState.running} onClick={() => {
+            challengeMenu.current?.removeAttribute('open');
+            challenge.onRestore();
+          }}>Restaurar código inicial</button>
+        </div>
+      </details> : !learnMode && <button type="button" className="toolbar-icon" disabled aria-label="Run options" title="Main class / JVM options (em breve)">
         <img src={ToolbarOptions} alt="" width={16} height={16} aria-hidden />
       </button>}
     </div>
     <div className="toolbar-actions">
-      <button type="button" className="toolbar-icon" onClick={onOpenSearch} aria-label="Busca">
+      {challenge ? <>
+        <span className={`toolbar-challenge-save${challenge.saved ? ' is-saved' : ''}`} role="status">
+          {challenge.saved ? 'Salvo' : 'Salvando…'}
+        </span>
+        {challenge.canRun && <kbd className="toolbar-challenge-shortcut">Shift F10</kbd>}
+        <button type="button" className="toolbar-challenge-back" onClick={challenge.onBack}
+          disabled={challenge.operation === 'saving' || challenge.operation === 'restoring'} title="Voltar aos desafios">
+          <ArrowLeft size={15} aria-hidden /><span>Voltar aos desafios</span>
+        </button>
+      </> : <>
+        <button type="button" className="toolbar-icon" onClick={onOpenSearch} aria-label="Busca">
         <img src={ToolbarSearch} alt="" width={16} height={16} aria-hidden />
       </button>
       <button type="button" className="toolbar-icon" disabled aria-label="Conta" title="Conta (em breve)">
@@ -152,6 +193,7 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
       <button type="button" className="toolbar-icon" onClick={onOpenSettings} aria-label="Configurações">
         <img src={ToolbarSettings} alt="" width={16} height={16} aria-hidden />
       </button>
+      </>}
       <span className="toolbar-separator" />
       <div className="toolbar-window-controls">
         <button type="button" className="toolbar-icon" onClick={() => onWindowAction('windowMinimize')} aria-label="Minimizar">

@@ -1,5 +1,7 @@
 package com.eyecode.challenge;
 
+import com.eyecode.runtime.ProcessTree;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -13,12 +15,23 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class ChallengeWorkspaceService {
+    public static final int JAVA_RELEASE = 21;
+
     public record EnsureResult(Path path, boolean fresh) {
     }
 
     private static final Pattern ID_PATTERN = Pattern.compile("[a-z0-9-]{1,64}");
+    private static final Pattern TEST_METHOD = Pattern.compile("@Test\\s+void\\s+([\\w$]+)\\s*\\(");
+    private static final String TEST_PACKAGE = "br.com.eyecode.challenge.";
+    private static final String COMPLETION_FILE = ".eyecode/completed";
+    private static final List<TemperatureCase> TEMPERATURE_CASES = List.of(
+            new TemperatureCase("convertsFreezingPoint", "Ponto de congelamento", 0.0, 32.0),
+            new TemperatureCase("convertsBoilingPoint", "Ponto de ebulição", 100.0, 212.0),
+            new TemperatureCase("convertsNegativeValues", "Temperatura negativa", -40.0, -40.0));
+    private record TemperatureCase(String method, String label, double celsius, double fahrenheit) {}
 
     private final Path root;
+    private final Object testExecutionLock = new Object();
     private final com.eyecode.runtime.BuildToolExecutableResolver buildTools;
     private final com.eyecode.runtime.JavaToolchainResolver toolchain;
 
@@ -56,59 +69,117 @@ public final class ChallengeWorkspaceService {
         return Files.isRegularFile(entryFile(directory, classNameOf(id)));
     }
 
+    public boolean completed(String id) {
+        return Files.isRegularFile(challengeDirectory(id).resolve(COMPLETION_FILE));
+    }
+
+    public List<ChallengeTestRun.TestDefinition> testDefinitions(String id) {
+        String className = classNameOf(id);
+        String prefix = TEST_PACKAGE + className + "Test#";
+        if ("conversor-temperatura".equals(id)) {
+            return TEMPERATURE_CASES.stream().map(test -> new ChallengeTestRun.TestDefinition(
+                    prefix + test.method(), test.label(), test.celsius() + " °C", test.fahrenheit() + " °F"))
+                    .toList();
+        }
+        return TEST_METHOD.matcher(testSource(id, className)).results()
+                .map(match -> match.group(1))
+                .filter(name -> !"starterCompiles".equals(name))
+                .map(name -> new ChallengeTestRun.TestDefinition(prefix + name, name, "", ""))
+                .toList();
+    }
+
     public synchronized void reset(String id) {
         Path directory = challengeDirectory(id);
         String className = classNameOf(id);
         write(directory.resolve(mainClassPath(className)), starterSource(id, className));
         write(directory.resolve(testClassPath(className)), testSource(id, className));
         refreshMavenTestPlugins(directory.resolve("pom.xml"), id);
+        try {
+            Files.deleteIfExists(directory.resolve(COMPLETION_FILE));
+        } catch (IOException exception) {
+            throw new IllegalStateException("Não foi possível limpar o progresso do desafio.", exception);
+        }
     }
 
-    public synchronized ChallengeTestRun runTests(String id) {
-        Path directory = challengeDirectory(id).toAbsolutePath().normalize();
-        ensure(id);
+    public ChallengeTestRun runTests(String id) {
+        synchronized (testExecutionLock) {
+            return executeTests(id);
+        }
+    }
+
+    private ChallengeTestRun executeTests(String id) {
+        long started = System.nanoTime();
+        List<ChallengeTestRun.TestDefinition> definitions = testDefinitions(id);
+        if (definitions.isEmpty()) {
+            return new ChallengeTestRun(List.of(), "Este desafio ainda não tem uma suíte de exercícios.", "", 0, null, false);
+        }
+        if (Thread.currentThread().isInterrupted()) {
+            return new ChallengeTestRun(List.of(), "A execução dos testes foi interrompida.", "", 0, null, true);
+        }
+        Path directory = ensure(id).path();
         Path reports = directory.resolve("target/surefire-reports");
-        clearTestReports(reports);
         List<String> command;
         try {
-            command = buildTools.mavenCommand(directory, "-q", "-Dstyle.color=never", "test");
+            command = buildTools.mavenCommand(directory, "--batch-mode", "--no-transfer-progress", "-Dstyle.color=never", "test");
         } catch (IllegalArgumentException exception) {
             return new ChallengeTestRun(List.of(failure("runner-unavailable", "Maven indisponível",
-                    exception.getMessage(), "")), "Não foi possível iniciar o Maven.");
+                    exception.getMessage(), "")), "Não foi possível iniciar o Maven.", "", elapsedMillis(started), null, false);
         }
         Path output = null;
+        Process process = null;
         try {
+            clearTestReports(reports);
             output = Files.createTempFile("eyecode-challenge-", ".log");
             ProcessBuilder builder = new ProcessBuilder(command).directory(directory.toFile())
                     .redirectErrorStream(true).redirectOutput(output.toFile());
             toolchain.childEnvironment().forEach(builder.environment()::put);
-            Process process = builder.start();
+            process = builder.start();
             if (!process.waitFor(180, TimeUnit.SECONDS)) {
-                process.destroyForcibly();
+                ProcessTree.destroy(process, true);
                 process.waitFor(5, TimeUnit.SECONDS);
-                return new ChallengeTestRun(List.of(failure("runner-timeout", "Execução dos testes", "O Maven excedeu o limite de 180 segundos.", readTail(output))),
-                        "A execução dos testes excedeu o tempo limite.");
+                return new ChallengeTestRun(List.of(failure("runner-timeout", "Tempo limite", "O Maven excedeu o limite de 180 segundos.", "")),
+                        "A execução dos testes excedeu o tempo limite.", readTail(output), elapsedMillis(started), null, false);
             }
-            List<ChallengeTestRun.TestCase> cases = readTestReports(reports);
-            if (cases.isEmpty() || cases.stream().allMatch(test -> "hiddenTestCase".equals(test.name()))) {
-                return new ChallengeTestRun(List.of(failure("no-exercise-tests", "Nenhum teste de exercício encontrado.",
-                        "Restaure os arquivos iniciais do desafio para criar a suíte JUnit.", readTail(output))),
-                        "Nenhum teste de exercício foi encontrado.");
+            int exitCode = process.exitValue();
+            String log = readTail(output);
+            List<ChallengeTestRun.TestCase> cases = readTestReports(reports).stream()
+                    .filter(test -> !"hiddenTestCase".equals(test.name()) && !"starterCompiles".equals(test.name()))
+                    .toList();
+            if (cases.isEmpty()) {
+                String message = exitCode == 0 ? "Nenhum teste de exercício foi encontrado."
+                        : "O Maven falhou antes de gerar os resultados do JUnit.";
+                String detail = exitCode == 0 ? "Restaure o código inicial para recuperar a suíte JUnit."
+                        : "Consulte a saída do Maven para ver o erro.";
+                return new ChallengeTestRun(List.of(failure("no-exercise-tests", message, detail, "")),
+                        message, log, elapsedMillis(started), exitCode, false);
             }
-            String message = process.exitValue() == 0 ? "Testes executados." : "Existem testes com falha ou erro de compilação.";
-            return new ChallengeTestRun(cases, message);
+            boolean passed = exitCode == 0 && cases.stream().allMatch(test -> "success".equals(test.status()))
+                    && definitions.stream().allMatch(definition -> cases.stream().anyMatch(test -> test.id().equals(definition.id())));
+            if (passed && !completed(id)) write(directory.resolve(COMPLETION_FILE), "completed\n");
+            String message = passed ? "Todos os testes passaram."
+                    : exitCode == 0 ? "A validação não executou todos os testes exigidos." : "Existem testes com falha.";
+            return new ChallengeTestRun(cases, message, log, elapsedMillis(started), exitCode, false);
         } catch (InterruptedException exception) {
+            ProcessTree.destroy(process, true);
+            try {
+                if (process != null) process.waitFor(5, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {
+            }
             Thread.currentThread().interrupt();
-            return new ChallengeTestRun(List.of(failure("runner-interrupted", "Execução interrompida", "A execução foi interrompida.", "")),
-                    "A execução dos testes foi interrompida.");
+            return new ChallengeTestRun(List.of(), "A execução dos testes foi interrompida.",
+                    readTail(output), elapsedMillis(started), null, true);
         } catch (IOException exception) {
             return new ChallengeTestRun(List.of(failure("runner-unavailable", "Maven indisponível", exception.getMessage(), "")),
-                    "Não foi possível iniciar o Maven.");
+                    "Não foi possível iniciar o Maven.", readTail(output), elapsedMillis(started), null, false);
         } finally {
             if (output != null) {
                 try { Files.deleteIfExists(output); } catch (IOException ignored) { }
             }
         }
+    }
+
+    private static long elapsedMillis(long started) {
+        return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
     }
 
     private Path challengeDirectory(String id) {
@@ -173,12 +244,13 @@ public final class ChallengeWorkspaceService {
         return "src/main/java/br/com/eyecode/challenge/" + className + ".java";
     }
 
-    private static void clearTestReports(Path reports) {
+    private static void clearTestReports(Path reports) throws IOException {
         if (!Files.isDirectory(reports)) return;
         try (var files = Files.list(reports)) {
-            files.filter(path -> path.getFileName().toString().endsWith(".xml"))
-                    .forEach(path -> { try { Files.deleteIfExists(path); } catch (IOException ignored) { } });
-        } catch (IOException ignored) { }
+            for (Path report : files.filter(path -> path.getFileName().toString().endsWith(".xml")).toList()) {
+                Files.deleteIfExists(report);
+            }
+        }
     }
 
     private static List<ChallengeTestRun.TestCase> readTestReports(Path reports) {
@@ -202,7 +274,7 @@ public final class ChallengeWorkspaceService {
                     String message = failed.find() ? decodeXml(failed.group(1)) : "";
                     String stack = isFailure ? stripXml(body) : "";
                     results.add(new ChallengeTestRun.TestCase(className + "#" + name, name,
-                            isFailure ? "failure" : "success", message, stack));
+                            isFailure ? "failure" : body.contains("<skipped") ? "skipped" : "success", message, stack));
                 }
             }
         } catch (IOException ignored) { }
@@ -226,13 +298,14 @@ public final class ChallengeWorkspaceService {
     }
 
     private static String readTail(Path file) {
+        if (file == null) return "";
         try (var input = new java.io.RandomAccessFile(file.toFile(), "r")) {
             long length = input.length();
             int size = (int) Math.min(length, 16000);
             byte[] bytes = new byte[size];
             input.seek(length - size);
             input.readFully(bytes);
-            return new String(bytes, StandardCharsets.UTF_8).trim();
+            return new String(bytes, StandardCharsets.UTF_8).replaceAll("\\x1B\\[[0-?]*[ -/]*[@-~]", "").strip();
         } catch (IOException exception) {
             return "";
         }
@@ -275,7 +348,7 @@ public final class ChallengeWorkspaceService {
                   <version>1.0.0</version>
                   <packaging>jar</packaging>
                   <properties>
-                    <maven.compiler.release>21</maven.compiler.release>
+                    <maven.compiler.release>%d</maven.compiler.release>
                     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
                   </properties>
                   <build>
@@ -301,7 +374,7 @@ public final class ChallengeWorkspaceService {
                     </dependency>
                   </dependencies>
                 </project>
-                """.formatted(id);
+                """.formatted(id, JAVA_RELEASE);
     }
 
     static String starterSource(String className) {
@@ -1012,11 +1085,10 @@ public final class ChallengeWorkspaceService {
                     @Test void handlesMultiplesOfBothDivisors() { assertEquals(java.util.List.of("FizzBuzz"), new %s().fizzBuzz(15, 15)); }
                     @Test void handlesZeroAndNegativeNumbers() { assertEquals(java.util.List.of("Fizz", "-2", "-1", "FizzBuzz"), new %s().fizzBuzz(-3, 0)); }
                     """.formatted(className, className, className);
-            case "conversor-temperatura" -> """
-                    @Test void convertsFreezingPoint() { assertEquals(32.0, new %s().toFahrenheit(0.0), 0.0001); }
-                    @Test void convertsBoilingPoint() { assertEquals(212.0, new %s().toFahrenheit(100.0), 0.0001); }
-                    @Test void convertsNegativeValues() { assertEquals(-40.0, new %s().toFahrenheit(-40.0), 0.0001); }
-                    """.formatted(className, className, className);
+            case "conversor-temperatura" -> TEMPERATURE_CASES.stream()
+                    .map(test -> "@Test void %s() { assertEquals(%s, new %s().toFahrenheit(%s), 0.0001); }"
+                            .formatted(test.method(), test.fahrenheit(), className, test.celsius()))
+                    .collect(java.util.stream.Collectors.joining("\n"));
             case "ano-bissexto" -> """
                     @Test void acceptsDivisibleByFour() { assertTrue(new %s().isLeapYear(2024)); }
                     @Test void rejectsCenturyNotDivisibleByFourHundred() { assertFalse(new %s().isLeapYear(1900)); }

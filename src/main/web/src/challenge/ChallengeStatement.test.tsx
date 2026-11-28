@@ -2,10 +2,24 @@
 import { afterEach, expect, test } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { challengeFor, CNPJ_VALIDATOR_CHALLENGE } from './challengeData';
 import { ChallengeStatement } from './ChallengeStatement';
-import { CHALLENGE_CATALOG, CHALLENGE_TRACKS } from './catalog';
+import catalog from '../../../resources/challenges/catalog.json';
+import statements from '../../../resources/challenges/statements.json';
 import type { Challenge } from './types';
+import type { ChallengeDifficulty } from './catalog';
+
+const { challenges: CHALLENGE_CATALOG, tracks: CHALLENGE_TRACKS } = catalog;
+
+function challengeFor(id: string): Challenge {
+  const item = CHALLENGE_CATALOG.find(entry => entry.id === id)!;
+  const content = statements[id as keyof typeof statements];
+  return { ...item, ...content, metadata: {
+    difficulty: item.difficulty as ChallengeDifficulty,
+    documentationReferences: item.documentationReferences
+  } };
+}
+
+const CNPJ_VALIDATOR_CHALLENGE = challengeFor('cnpj-validator');
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -32,7 +46,7 @@ function render(challenge: Challenge, width?: number, onOpenDocumentation = (_id
 
 function challenge(overrides: Partial<Challenge> = {}): Challenge {
   return {
-    id: 'custom', title: 'Desafio', descriptionMarkdown: '', starterCode: '', entryClassName: 'Main', ...overrides
+    id: 'custom', title: 'Desafio', descriptionMarkdown: '', ...overrides
   };
 }
 
@@ -43,7 +57,7 @@ test('renders standard populated sections and omits empty optional sections', ()
       examples: [{ input: 'entrada', output: 'saída' }]
     }
   }));
-  expect(view.textContent).toContain('Objetivo');
+  expect(view.textContent).toContain('Validar entradas.');
   expect(view.textContent).toContain('O que implementar');
   expect(view.textContent).toContain('Regras de negócio');
   expect(view.textContent).toContain('Exemplo');
@@ -112,7 +126,7 @@ test('Java fundamentals topics are covered by challenges with instructions, exam
   }
 });
 
-test('object-oriented programming topics are covered by challenges with instructions, examples, and starter code', () => {
+test('object-oriented programming topics are covered by challenges with instructions and examples', () => {
   const objectOriented = CHALLENGE_CATALOG.filter(item => item.trackId === 'object-oriented-programming');
   const track = CHALLENGE_TRACKS.find(item => item.id === 'object-oriented-programming');
   expect(track).toBeDefined();
@@ -123,8 +137,6 @@ test('object-oriented programming topics are covered by challenges with instruct
   for (const item of objectOriented) {
     const resolved = challengeFor(item.id);
     expect(resolved.statement?.instructions).toBeTruthy();
-    expect(resolved.starterCode).toContain('public class');
-    expect(resolved.starterCode).toContain('TODO');
     const view = render(resolved);
     expect(view.textContent).toContain('O que implementar');
     expect(view.querySelectorAll('.challenge-example').length).toBeGreaterThan(0);
@@ -140,7 +152,7 @@ test('object-oriented programming track is listed before algorithms and data str
   expect(ids.indexOf('object-oriented-programming')).toBeLessThan(ids.indexOf('algorithms-data-structures'));
 });
 
-test('algorithms and data structures topics are covered by challenges with instructions, examples, and starter code', () => {
+test('algorithms and data structures topics are covered by challenges with instructions and examples', () => {
   const dataStructures = CHALLENGE_CATALOG.filter(item => item.trackId === 'algorithms-data-structures');
   const track = CHALLENGE_TRACKS.find(item => item.id === 'algorithms-data-structures');
   expect(track).toBeDefined();
@@ -151,8 +163,6 @@ test('algorithms and data structures topics are covered by challenges with instr
   for (const item of dataStructures) {
     const resolved = challengeFor(item.id);
     expect(resolved.statement?.instructions).toBeTruthy();
-    expect(resolved.starterCode).toContain('public class');
-    expect(resolved.starterCode).toContain('TODO');
     const view = render(resolved);
     expect(view.textContent).toContain('O que implementar');
     expect(view.querySelectorAll('.challenge-example').length).toBeGreaterThan(0);
@@ -171,8 +181,7 @@ test('multiple documentation references open their internal article IDs', () => 
     { id: 'javascript:alert(1)', title: 'Unsafe' },
     { id: '../outside', title: 'Traversal' }
   ] } }), undefined, id => opened.push(id));
-  expect(view.querySelector('.challenge-documentation-link')).toBeNull();
-  const links = view.querySelectorAll<HTMLButtonElement>('.challenge-documentation-list button');
+  const links = view.querySelectorAll<HTMLButtonElement>('.challenge-documentation-link');
   expect(links).toHaveLength(2);
   act(() => links[0].click());
   act(() => links[1].click());
@@ -184,7 +193,7 @@ test('single documentation action opens its article in the existing editor docum
   const opened: string[] = [];
   const view = render(challenge({ metadata: { documentationReferences: [{ id: 'java/jdk/java.lang/string', title: 'String' }] } }), undefined, id => opened.push(id));
   const action = view.querySelector<HTMLButtonElement>('.challenge-documentation-link');
-  expect(action?.textContent).toContain('Abrir documentação no editor');
+  expect(action?.textContent).toContain('Documentação relacionada · String');
   act(() => action?.click());
   expect(opened).toEqual(['java/jdk/java.lang/string']);
 });
@@ -192,7 +201,6 @@ test('single documentation action opens its article in the existing editor docum
 test('no documentation action is rendered without a valid internal reference', () => {
   const view = render(challenge({ metadata: { documentationReferences: [{ id: 'https://example.org', title: 'External' }] } }));
   expect(view.querySelector('.challenge-documentation-link')).toBeNull();
-  expect(view.querySelector('.challenge-documentation-list')).toBeNull();
 });
 
 test('statement remains stacked and scrollable inside a narrow panel', () => {

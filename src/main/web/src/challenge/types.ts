@@ -1,8 +1,15 @@
-export type TestStatus = 'pending' | 'running' | 'success' | 'failure';
+import type { ChallengeDifficulty } from './catalog';
 
-export type TestResult = {
+export type TestStatus = 'pending' | 'running' | 'success' | 'failure' | 'skipped';
+
+export type ChallengeTestCase = {
   id: string;
   name: string;
+  input?: string;
+  expectedOutput?: string;
+};
+
+export type TestResult = ChallengeTestCase & {
   status: TestStatus;
   errorMessage?: string;
   stackTrace?: string;
@@ -11,9 +18,8 @@ export type TestResult = {
 export type Challenge = {
   id: string;
   title: string;
+  summary?: string;
   descriptionMarkdown: string;
-  starterCode: string;
-  entryClassName: string;
   statement?: ChallengeStatementContent;
   metadata?: ChallengeStatementMetadata;
 };
@@ -30,6 +36,7 @@ export type ChallengeDocumentationReference = {
 export type ChallengeStatementContent = {
   objective?: string;
   instructions?: string;
+  formula?: string;
   businessRules?: string[];
   examples?: ChallengeExample[];
   constraints?: string[];
@@ -39,25 +46,44 @@ export type ChallengeStatementContent = {
 export type ChallengeStatementMetadata = {
   track?: string;
   topic?: string;
-  language?: string;
+  difficulty?: ChallengeDifficulty;
   estimatedMinutes?: number;
   documentationReferences?: ChallengeDocumentationReference[];
 };
 
 export type ChallengeTab = 'statement' | 'tests';
 
-export type ChallengeSummary = { passed: number; failed: number; total: number };
+export type ChallengeSummary = { passed: number; failed: number; skipped: number; total: number };
+
+export type ChallengeWorkspaceData = {
+  path: string;
+  mainFilePath: string;
+  fresh: boolean;
+  challenge: Challenge;
+  javaRelease: number;
+  tests: ChallengeTestCase[];
+};
+
+export type ChallengeRun = {
+  tests: TestResult[];
+  message: string;
+  errorMessage?: string;
+  output: string;
+  durationMillis: number;
+  exitCode: number | null;
+  stopped: boolean;
+};
 
 export type ChallengeController = {
   challenge: Challenge;
   tests: TestResult[];
   activeTab: ChallengeTab;
-  running: boolean;
-  restoring: boolean;
-  hasSavedProgress: boolean;
+  operation: 'saving' | 'running' | 'stopping' | 'restoring' | null;
+  run: ChallengeRun | null;
+  error: string;
   summary: ChallengeSummary;
   selectTab(tab: ChallengeTab): void;
   submitChallenge(): Promise<void>;
+  stopChallenge(): Promise<void>;
   restoreStarter(): Promise<void>;
-  resetTests(): void;
 };

@@ -104,7 +104,9 @@ public final class WebShellWorkspaceController {
     private WebShellEnvelope openProjectResult(WebShellEnvelope message, Path root) {
         if (root == null) return message.response(Map.of("cancelled", true));
         try {
-            return message.response(openWorkspace(root));
+            String revealPath = text(message.payload(), "revealPath");
+            Path requestedFile = revealPath.isBlank() ? null : Path.of(revealPath).toAbsolutePath().normalize();
+            return message.response(workspaceOpened(projects.open(root), requestedFile));
         } catch (IllegalArgumentException exception) {
             return message.error(new WebShellError("INVALID_PROJECT", exception.getMessage(), true));
         }
@@ -166,11 +168,19 @@ public final class WebShellWorkspaceController {
     }
 
     private Map<String, Object> workspaceOpened(ProjectModel project) {
+        return workspaceOpened(project, null);
+    }
+
+    private Map<String, Object> workspaceOpened(ProjectModel project, Path requestedFile) {
         documents.reset();
         surface.send(WebShellEnvelope.event("workspace", "reset", Map.of()));
         Map<String, Object> payload = workspacePayload();
-        explorer.preferredEntryPoint(project, projects.selectedMainClass(project))
-                .ifPresent(path -> payload.put("reveal", revealPayload(project, path)));
+        if (requestedFile != null && explorer.isProjectFile(project, requestedFile)) {
+            payload.put("reveal", revealPayload(project, requestedFile));
+        } else {
+            explorer.preferredEntryPoint(project, projects.selectedMainClass(project))
+                    .ifPresent(path -> payload.put("reveal", revealPayload(project, path)));
+        }
         surface.send(WebShellEnvelope.event("workspace", "changed", payload));
         executionController.publishWorkspaceState();
         return payload;
