@@ -572,32 +572,42 @@ export class MonacoWorkspaceService {
     if (this.editor) return;
     this.api = await loadMonaco();
     if (this.disposed) return;
+    const palette = getComputedStyle(container.ownerDocument.documentElement);
+    const color = (name: string) => palette.getPropertyValue(`--monaco-${name}`).trim();
+    const indentGuide = color('indent-guide');
+    const activeIndentGuide = color('indent-guide-active');
+    const bracketGuideColors: Record<string, string> = {};
+    for (let level = 1; level <= 6; level++) {
+      bracketGuideColors[`editorBracketPairGuide.background${level}`] = indentGuide;
+      bracketGuideColors[`editorBracketPairGuide.activeBackground${level}`] = activeIndentGuide;
+    }
     this.api.editor.defineTheme('eyecode-dark', {
       base: 'vs-dark',
       inherit: true,
       colors: {
-        'editor.background': '#1a1b1d',
-        'editor.foreground': '#d9dce4',
-        'editorGutter.background': '#1a1b1d',
-        'editorGutter.border': '#323442',
-        'editorLineNumber.foreground': '#777c8d',
-        'editorLineNumber.activeForeground': '#b7bdcd',
-        'editor.lineHighlightBackground': '#20222a',
-        'editorIndentGuide.background1': '#2b2e3a',
-        'editorIndentGuide.activeBackground1': '#51536a',
-        'editorCursor.foreground': '#e8e9ee',
-        'editor.selectionBackground': '#6352b855',
-        'editorInlayHint.background': '#262830',
-        'editorInlayHint.foreground': '#8b90a0',
-        'editorInlayHint.typeForeground': '#8b90a0',
-        'scrollbarSlider.background': '#575b6788',
-        'scrollbarSlider.hoverBackground': '#777b8888'
+        'editor.background': color('background'),
+        'editor.foreground': color('foreground'),
+        'editorGutter.background': color('gutter-background'),
+        'editorGutter.border': color('gutter-border'),
+        'editorLineNumber.foreground': color('line-number'),
+        'editorLineNumber.activeForeground': color('line-number-active'),
+        'editor.lineHighlightBackground': color('line-highlight'),
+        'editorIndentGuide.background1': indentGuide,
+        'editorIndentGuide.activeBackground1': activeIndentGuide,
+        ...bracketGuideColors,
+        'editorCursor.foreground': color('cursor'),
+        'editor.selectionBackground': color('selection'),
+        'editorInlayHint.background': color('inlay-hint-background'),
+        'editorInlayHint.foreground': color('inlay-hint-foreground'),
+        'editorInlayHint.typeForeground': color('inlay-hint-type-foreground'),
+        'scrollbarSlider.background': color('scrollbar-slider'),
+        'scrollbarSlider.hoverBackground': color('scrollbar-slider-hover')
       },
       rules: [
-        { token: 'comment', foreground: '7a7e85' },
-        { token: 'keyword', foreground: 'cf8e6d' },
-        { token: 'string', foreground: '6aab73' },
-        { token: 'number', foreground: '2aacb8' }
+        { token: 'comment', foreground: color('syntax-comment').slice(1) },
+        { token: 'keyword', foreground: color('syntax-keyword').slice(1) },
+        { token: 'string', foreground: color('syntax-string').slice(1) },
+        { token: 'number', foreground: color('syntax-number').slice(1) }
       ]
     });
     this.editor = this.api.editor.create(container, {

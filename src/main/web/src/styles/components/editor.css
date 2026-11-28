@@ -14,7 +14,7 @@
 }
 
 .monaco-host {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--monaco-host-border);
   position: absolute;
   inset: 0;
 }
@@ -24,7 +24,7 @@
   z-index: 2;
   overflow: hidden;
   border-radius: var(--eyecode-radius-md);
-  background: var(--surface-editor);
+  background: var(--monaco-background);
 }
 
 .persistent-editor-surface.is-hidden {
@@ -388,5 +388,5 @@
 }
 
 .editor-region .monaco-editor .margin {
-  border-right: 1px solid rgba(157, 163, 190, .15);
+  border-right: 1px solid var(--monaco-gutter-divider);
 }
