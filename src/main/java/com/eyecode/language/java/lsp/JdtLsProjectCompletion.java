@@ -155,7 +155,7 @@ public final class JdtLsProjectCompletion {
         return new Position(lines.lineOfOffset(offset), lines.columnOfOffset(offset));
     }
 
-    private String synchronize(Path file, String source, long version) {
+    String synchronize(Path file, String source, long version) {
         return documents.synchronize(session, file, source, version);
     }
 

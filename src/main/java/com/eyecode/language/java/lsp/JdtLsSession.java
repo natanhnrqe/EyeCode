@@ -470,7 +470,7 @@ public final class JdtLsSession implements AutoCloseable {
             current.getOutputStream().close();
         } catch (IOException ignored) {
         }
-        if (waitFor(current, CLOSE_TIMEOUT)) return;
+        if (initializeResult != null && waitFor(current, CLOSE_TIMEOUT)) return;
         destroyTree(current, false);
         if (waitFor(current, Duration.ofSeconds(3))) return;
         destroyTree(current, true);

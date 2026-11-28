@@ -123,6 +123,8 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   const [childrenByPath, setChildrenByPath] = useState<Record<string, ProjectNode[]>>({});
   const [mode, setMode] = useState<AppMode>('WELCOME');
   const [challengePanelCollapsed, setChallengePanelCollapsed] = useState(false);
+  const [leavingChallenge, setLeavingChallenge] = useState(false);
+  const closedChallengePath = useRef<string | null>(null);
   const [editorGroupTree, setEditorGroupTree] = useState<EditorGroupNode>(primaryEditorGroup);
   const editorGroupCounter = useRef(0);
   const activeSplitResize = useRef<{ pointerId: number; splitPath: string; orientation: EditorGroupOrientation; bounds: DOMRect; separator: HTMLDivElement; pendingRatio: number | null; frame: number | null } | null>(null);
@@ -391,6 +393,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
     const challengePath = challenge?.path;
     if (!challengePath) return undefined;
     return () => {
+      if (closedChallengePath.current === challengePath) return;
       void bridge.request('workspace', 'closeProject', { path: challengePath }).catch(() => undefined);
     };
   }, [challenge?.path]);
@@ -637,18 +640,27 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   }, [challengePath, currentProjectPath, mode, terminalState.requested]);
 
   async function exitChallenge() {
-    if (!challenge || challengeController?.operation === 'restoring' || challengeController?.operation === 'saving') return;
-    if (!await service.saveWorkspaceDocuments()) {
-      setMessage('Não foi possível salvar os arquivos do desafio.');
-      return;
+    if (!challenge || leavingChallenge || challengeController?.operation === 'restoring' || challengeController?.operation === 'saving') return;
+    setLeavingChallenge(true);
+    try {
+      if (!await service.saveWorkspaceDocuments()) {
+        setMessage('Não foi possível salvar os arquivos do desafio.');
+        return;
+      }
+      await challengeController?.stopChallenge();
+      if (lessonSessionRef.current) await closeLesson();
+      await bridge.request('workspace', 'closeProject', { path: challenge.path });
+      closedChallengePath.current = challenge.path;
+      challenge.onExit();
+    } catch (error) {
+      setMessage(formatError(error));
+    } finally {
+      setLeavingChallenge(false);
     }
-    await challengeController?.stopChallenge();
-    if (lessonSessionRef.current) await closeLesson();
-    challenge.onExit();
   }
 
   function verifyChallenge() {
-    if (runState.running) return;
+    if (runState.running || leavingChallenge) return;
     setChallengeOutputVisible(true);
     void challengeController?.submitChallenge();
   }
@@ -881,7 +893,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
     onWindowAction={action => void windowAction(action)}
     challenge={challengeMode && challenge && challengeController ? {
       className: challenge.mainFilePath.split(/[/\\]/).pop()?.replace(/\.java$/, '') ?? challengeController.challenge.title,
-      operation: challengeController.operation,
+      operation: leavingChallenge ? 'leaving' : challengeController.operation,
       canRun: challengeController.tests.length > 0,
       saved: !documents.some(document => document.dirty),
       onRun: verifyChallenge,
@@ -985,7 +997,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
                   aria-label="Mostrar painel do desafio" title="Mostrar painel do desafio"><span aria-hidden="true">❮</span></button>
               </nav>
             : <ChallengeRightPanel controller={challengeController} onCollapse={() => setChallengePanelCollapsed(true)}
-                onRun={verifyChallenge} runBlocked={runState.running} onOpenDocumentation={id => { void openDocumentationPage(id); }} />;
+                onRun={verifyChallenge} runBlocked={runState.running || leavingChallenge} onOpenDocumentation={id => { void openDocumentationPage(id); }} />;
       }
       return lessonSession ? <LearningPanel session={lessonSession} verification={practiceVerification} verifying={practiceVerifying} onVerify={() => void verifyPractice()} onPrevious={() => void changeLessonStep('previous')}
         onNext={() => void changeLessonStep('next')} onExit={() => void returnToLearnTopic()} hasDiagnostics={(diagnostics?.results ?? []).some(result => result.diagnostics.length > 0)}
@@ -1077,11 +1089,11 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
     };
   }, [dockTree, editorSurfaceKey, editorVisible, service, editorGroupTree]);
   if (challenge && (!workspace.project || !isSameProjectPath(challenge.path, workspace.project.root.path) || mode === 'WELCOME')) {
-    return <main className="challenge-arena-gate" role={message ? 'alert' : undefined} aria-busy={!message}>
-      {!message && <span className="challenge-spinner" aria-hidden="true" />}
-      <p>{message || 'Preparando o ambiente do desafio...'}</p>
-      {message && <button type="button" className="quiet-action" onClick={() => void openProject(challenge.path)}>Tentar novamente</button>}
-      <button type="button" className="quiet-action" onClick={challenge.onExit}>Voltar aos desafios</button>
+    return <main className="challenge-arena-gate" role={message && !leavingChallenge ? 'alert' : undefined} aria-busy={leavingChallenge || !message}>
+      {(!message || leavingChallenge) && <span className="challenge-spinner" aria-hidden="true" />}
+      <p>{leavingChallenge ? 'Voltando aos desafios…' : message || 'Preparando o ambiente do desafio...'}</p>
+      {!leavingChallenge && message && <button type="button" className="quiet-action" onClick={() => void openProject(challenge.path)}>Tentar novamente</button>}
+      {!leavingChallenge && <button type="button" className="quiet-action" onClick={challenge.onExit}>Voltar aos desafios</button>}
     </main>;
   }
   return <main className={`app-shell${challengeMode ? ' is-challenge-workspace' : ''}`}>

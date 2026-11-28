@@ -180,8 +180,8 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
         </span>
         {challenge.canRun && <kbd className="toolbar-challenge-shortcut">Shift F10</kbd>}
         <button type="button" className="toolbar-challenge-back" onClick={challenge.onBack}
-          disabled={challenge.operation === 'saving' || challenge.operation === 'restoring'} title="Voltar aos desafios">
-          <ArrowLeft size={15} aria-hidden /><span>Voltar aos desafios</span>
+          disabled={challenge.operation === 'saving' || challenge.operation === 'restoring' || challenge.operation === 'leaving'} title="Voltar aos desafios">
+          <ArrowLeft size={15} aria-hidden /><span>{challenge.operation === 'leaving' ? 'Voltando…' : 'Voltar aos desafios'}</span>
         </button>
       </> : <>
         <button type="button" className="toolbar-icon" onClick={onOpenSearch} aria-label="Busca">

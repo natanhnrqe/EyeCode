@@ -6,7 +6,7 @@ export const DIST_JAR_NAME = 'eyecode-webshell.jar';
 export const DIST_LIB_DIR_NAME = 'lib';
 export const READINESS_URL_PATTERN = /\[EyeCode\] URL: (http:\/\/127\.0\.0\.1:\d+\/webshell\/index\.html)/;
 export const STARTUP_TIMEOUT_MS = 60_000;
-export const STAGED_JDK_RELATIVE = path.join('target', 'eyecode-desktop', 'runtime', 'jdk');
+export const STAGED_JDK_RELATIVE = path.join('target', 'eyecode-desktop', 'runtime', 'temurin-25', 'jdk');
 export const STAGED_MAVEN_RELATIVE = path.join('target', 'eyecode-desktop', 'runtime', 'maven');
 
 export function resolveDistDir(repoRoot, env = process.env, resourcesPath, existsSync = fs.existsSync) {

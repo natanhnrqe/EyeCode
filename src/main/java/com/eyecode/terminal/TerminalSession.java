@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -86,11 +87,14 @@ final class TerminalSession {
         PtyProcess current = process;
         if (current != null && current.isRunning()) {
             current.destroy();
-            scheduler.schedule(() -> {
-                if (current.isRunning()) {
-                    current.destroyForcibly();
-                }
-            }, 500, TimeUnit.MILLISECONDS);
+            try {
+                scheduler.schedule(() -> {
+                    if (current.isRunning()) {
+                        current.destroyForcibly();
+                    }
+                }, 500, TimeUnit.MILLISECONDS);
+            } catch (RejectedExecutionException ignored) {
+            }
         }
     }
 
@@ -103,13 +107,17 @@ final class TerminalSession {
     private void execute() {
         int exitCode = -1;
         try {
+            if (stopped.get()) {
+                return;
+            }
             PtyProcess started = new PtyProcessBuilder(command.toArray(String[]::new))
                     .setEnvironment(System.getenv())
                     .setDirectory(workingDirectory.toString())
                     .start();
             process = started;
             if (stopped.get()) {
-                started.destroy();
+                started.destroyForcibly();
+                return;
             }
             input = started.getOutputStream();
             if (!stopped.get()) {

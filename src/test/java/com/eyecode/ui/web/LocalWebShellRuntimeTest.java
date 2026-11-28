@@ -16,6 +16,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
@@ -69,6 +70,54 @@ class LocalWebShellRuntimeTest {
             assertTrue(closeCalled.get());
         } finally {
             callbacks.shutdownNow();
+        }
+    }
+
+    @Test
+    void backgroundTerminalStateCanPublishWhileClosingAProject() throws Exception {
+        try (ExecutorService callbacks = Executors.newSingleThreadExecutor();
+             LocalWebShellSurface surface = new LocalWebShellSurface()) {
+            surface.registerHandler("workspace", "closeProject", message -> {
+                var notification = callbacks.submit(() -> surface.send(
+                        WebShellEnvelope.event("terminal", "state", Map.of("running", false))));
+                try {
+                    notification.get(1, TimeUnit.SECONDS);
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(exception);
+                } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException exception) {
+                    throw new IllegalStateException("Closing the project blocked terminal state publication", exception);
+                }
+                return message.response(Map.of());
+            });
+            HttpResponse<String> entry = HttpClient.newHttpClient().send(HttpRequest.newBuilder(
+                    URI.create(surface.entryUrl())).build(), HttpResponse.BodyHandlers.ofString());
+            Matcher matcher = SOCKET_URL.matcher(entry.body());
+            assertTrue(matcher.find());
+
+            var messages = new LinkedBlockingQueue<WebShellEnvelope>();
+            var codec = new WebShellProtocolCodec();
+            WebSocketClient client = new WebSocketClient(URI.create(matcher.group(1))) {
+                @Override public void onOpen(ServerHandshake handshake) { }
+                @Override public void onMessage(String message) { messages.add(codec.decode(message)); }
+                @Override public void onClose(int code, String reason, boolean remote) { }
+                @Override public void onError(Exception exception) { }
+            };
+            try {
+                client.addHeader("Origin", surface.backendUrl());
+                assertTrue(client.connectBlocking(2, TimeUnit.SECONDS));
+                client.send(codec.encode(WebShellEnvelope.request("workspace", "closeProject", "exit-1", Map.of())));
+                WebShellEnvelope event = messages.poll(3, TimeUnit.SECONDS);
+                assertNotNull(event);
+                assertEquals(WebShellEnvelope.Kind.EVENT, event.kind());
+                assertEquals("terminal", event.channel());
+                WebShellEnvelope response = messages.poll(3, TimeUnit.SECONDS);
+                assertNotNull(response);
+                assertEquals("exit-1", response.requestId());
+                assertNull(response.error());
+            } finally {
+                client.closeBlocking();
+            }
         }
     }
 

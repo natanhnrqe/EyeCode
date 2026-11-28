@@ -199,9 +199,15 @@ export class MonacoWorkspaceService {
 
   async saveWorkspaceDocuments(): Promise<boolean> {
     const uris = [...this.models.keys()].filter(uri => uri.startsWith('eyecode://workspace/') || uri.startsWith('file:'));
-    const results = await Promise.all(uris.map(uri =>
-      bridge.request('document', 'save', { uri }, { timeoutMs: null }).then(() => true).catch(() => false)
-    ));
+    const results = await Promise.all(uris.map(async uri => {
+      try {
+        await this.changeQueues.get(uri);
+        await bridge.request('document', 'save', { uri }, { timeoutMs: null });
+        return true;
+      } catch {
+        return false;
+      }
+    }));
     return results.every(Boolean);
   }
 

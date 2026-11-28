@@ -21,7 +21,7 @@ class JavaToolchainResolverTest {
     @Test
     void explicitPropertyWinsOverStagedAndHost() throws Exception {
         Path explicit = fakeJdk(tempDir.resolve("explicit-jdk"));
-        Path staged = fakeJdk(tempDir.resolve("target/eyecode-desktop/runtime/jdk"));
+        Path staged = fakeJdk(tempDir.resolve(JavaToolchainResolver.STAGED_JDK_RELATIVE));
         Map<String, String> properties = new HashMap<>();
         properties.put(JavaToolchainResolver.JDK_HOME_PROPERTY, explicit.toString());
         properties.put("java.home", staged.toString());
@@ -47,7 +47,7 @@ class JavaToolchainResolverTest {
 
     @Test
     void stagedJdkIsUsedWhenOverrideMissing() throws Exception {
-        Path staged = fakeJdk(tempDir.resolve("target/eyecode-desktop/runtime/jdk"));
+        Path staged = fakeJdk(tempDir.resolve(JavaToolchainResolver.STAGED_JDK_RELATIVE));
         JavaToolchainResolver resolver = new JavaToolchainResolver(
                 Map.of(), Map.of("java.home", tempDir.resolve("missing").toString()),
                 tempDir, true);

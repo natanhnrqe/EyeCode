@@ -12,8 +12,8 @@ const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const repoRoot = path.resolve(webRoot, '..', '..', '..');
 
 const DIST_DIR = path.join(repoRoot, 'webshell-dist', 'target', 'webshell-dist');
-const STAGED_JDK = path.join(repoRoot, 'target', 'eyecode-desktop', 'runtime', 'jdk');
-const JDK_MANIFEST = path.join(repoRoot, 'target', 'eyecode-desktop', 'runtime', 'jdk-manifest.json');
+const STAGED_JDK = path.join(repoRoot, 'target', 'eyecode-desktop', 'runtime', 'temurin-25', 'jdk');
+const JDK_MANIFEST = path.join(path.dirname(STAGED_JDK), 'jdk-manifest.json');
 const STAGE_SCRIPT = path.join(repoRoot, 'scripts', 'stage-eyecode-jdk.ps1');
 const STAGED_MAVEN = path.join(repoRoot, 'target', 'eyecode-desktop', 'runtime', 'maven');
 const MAVEN_MANIFEST = path.join(repoRoot, 'target', 'eyecode-desktop', 'runtime', 'maven-manifest.json');
@@ -98,10 +98,11 @@ function isUsableJdkHome(home, platform) {
 }
 
 function stagedJdkMatches(platform, arch) {
-  if (!isUsableJdkHome(STAGED_JDK, platform) || !fs.existsSync(JDK_MANIFEST)) return false;
+  if (!isUsableJdkHome(STAGED_JDK, platform) || !fs.existsSync(JDK_MANIFEST)
+    || !fs.existsSync(path.join(STAGED_JDK, 'lib', 'src.zip'))) return false;
   try {
     const manifest = readJson(JDK_MANIFEST);
-    return manifest.platform === platform && manifest.architecture === arch;
+    return manifest.platform === platform && manifest.architecture === arch && manifest.majorVersion === 25;
   } catch {
     return false;
   }
@@ -309,17 +310,8 @@ export async function runPackage(target = parseTarget()) {
   } else {
     run(`powershell -NoProfile -ExecutionPolicy Bypass -File "${STAGE_SCRIPT}" -Platform ${platform} -Arch ${arch}`);
   }
-  if (!isUsableJdkHome(STAGED_JDK, platform)) {
-    fail(`Staged JDK is not usable for ${targetLabel} at ${STAGED_JDK}. Run scripts/stage-eyecode-jdk.ps1 -Platform ${platform} -Arch ${arch} manually.`);
-  }
-  if (!fs.existsSync(JDK_MANIFEST)) {
-    fail(`JDK manifest missing at ${JDK_MANIFEST}.`);
-  }
-  {
-    const manifest = readJson(JDK_MANIFEST);
-    if (manifest.platform !== platform || manifest.architecture !== arch) {
-      fail(`Staged JDK manifest targets ${manifest.platform}/${manifest.architecture} but this package needs ${targetLabel}.`);
-    }
+  if (!stagedJdkMatches(platform, arch)) {
+    fail(`A complete JDK 25 for ${targetLabel} is required at ${STAGED_JDK}. Run scripts/stage-eyecode-jdk.ps1 -Platform ${platform} -Arch ${arch} manually.`);
   }
 
   step('4/8 Stage and verify pinned Maven');

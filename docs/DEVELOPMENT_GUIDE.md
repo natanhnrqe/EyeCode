@@ -23,13 +23,13 @@ From `src/main/web`, run `npm run electron:dev`. This script:
 2. Packages the WebShell runtime distribution (`npm run webshell:dist` → `webshell-dist/target/webshell-dist`).
 3. Launches Electron (`electron/main.js`), which starts the Java backend by running `java` directly on the packaged distribution (`eyecode-webshell.jar` + `lib/*` → `com.eyecode.ui.web.LocalWebShellLauncher`) and opens a native window at the loopback URL.
 
-Requirements: Java 21 (`java` on PATH, or `JAVA_HOME`, or `EYECODE_JAVA`), Maven only for building the distribution (`webshell:dist` / `mvn -f webshell-dist/pom.xml package`), Node.js (Electron 33.2.1 is a pinned devDependency). Set `EYECODE_JDTLS_HOME` to override JDT LS resolution if needed; set `EYECODE_WEBSHELL_DIST` to point at an alternate distribution directory. Electron never invokes Maven at runtime — if the distribution is missing it shows the build command and exits. This is a development convenience — no installers or auto-update.
+Electron uses the staged Temurin 25 JDK at `target/eyecode-desktop/runtime/temurin-25/jdk`. Run `scripts/stage-eyecode-jdk.ps1` from the repository root, or set `EYECODE_JDK_HOME` to an installed JDK 25. Java compilation targets Java 21. The development launcher also needs Maven to build the WebShell distribution and Node.js to run Electron. Set `EYECODE_JDTLS_HOME` to select a JDT LS installation and `EYECODE_WEBSHELL_DIST` to select an alternate distribution directory.
 
 ### Electron desktop (packaging)
 
 From `src/main/web`, run `npm run electron:package:win` to produce a self-contained Windows x64 ZIP (Electron Forge + maker-zip). The script (`scripts/package-win.mjs`):
 1. Builds the frontend and the WebShell distribution.
-2. Stages the pinned Temurin 21.0.12.1 JDK (`scripts/stage-eyecode-jdk.ps1` → `target/eyecode-desktop/runtime/jdk`, skipped when already valid).
+2. Stages the pinned Temurin 25.0.4.1 JDK with source archives in `target/eyecode-desktop/runtime/temurin-25/jdk` using `scripts/stage-eyecode-jdk.ps1`.
 3. Verifies both extra-resource sources exist (fails loudly otherwise).
 4. Runs `electron-forge make --platform=win32 --arch=x64` (asar contains only `package.json` + `electron/**`; `resources/webshell-dist/` and `resources/jdk/` are real filesystem copies).
 5. Writes `target/eyecode-desktop/package-manifest.json` and prints the ZIP path and size.

@@ -169,6 +169,28 @@ describe('completion publishes backend items through the real message path', () 
     expect(listeners.length).toBeGreaterThanOrEqual(1);
   });
 
+  it('saves only after pending model edits are acknowledged', async () => {
+    let acknowledgeChange!: (value: unknown) => void;
+    requestSpy.mockImplementation((channel, operation) => {
+      if (channel === 'document' && operation === 'change') {
+        return new Promise(resolve => { acknowledgeChange = resolve; });
+      }
+      return Promise.resolve({ accepted: true });
+    });
+    (service as unknown as { forwardContentChange(uri: string, model: MonacoModel): void })
+      .forwardContentChange(FILE_URI, model);
+    const saved = service.saveWorkspaceDocuments();
+
+    await vi.waitFor(() => {
+      expect(requestSpy).toHaveBeenCalledWith('document', 'change', expect.objectContaining({ uri: FILE_URI }));
+    });
+    expect(requestSpy).not.toHaveBeenCalledWith('document', 'save', expect.anything(), expect.anything());
+    acknowledgeChange({});
+
+    expect(await saved).toBe(true);
+    expect(requestSpy).toHaveBeenCalledWith('document', 'save', { uri: FILE_URI }, { timeoutMs: null });
+  });
+
   it('captures the post-edit caret from the change event instead of the stale editor position', () => {
     vi.spyOn(bridge, 'reserveRequestId').mockReturnValue('18');
     contentChange('r', 36);

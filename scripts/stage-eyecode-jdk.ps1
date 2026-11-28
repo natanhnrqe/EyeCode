@@ -1,4 +1,4 @@
-# Stages the pinned EyeCode Desktop JDK into target/eyecode-desktop/runtime/jdk.
+# Stages the pinned EyeCode Desktop JDK into target/eyecode-desktop/runtime/temurin-25/jdk.
 # Supports cross-staging every desktop target from any host with PowerShell + tar:
 #   win32/x64 (zip), linux/x64, darwin/x64, darwin/arm64 (tar.gz).
 # Usage (from repo root):
@@ -22,35 +22,35 @@ $ErrorActionPreference = "Stop"
 
 $RepoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
 $RuntimeDir = [System.IO.Path]::Combine($RepoRoot, "target", "eyecode-desktop", "runtime")
-if (-not $Destination) { $Destination = Join-Path $RuntimeDir "jdk" }
+if (-not $Destination) { $Destination = Join-Path $RuntimeDir "temurin-25/jdk" }
 
 $Vendor = "Eclipse Temurin"
-$Version = "21.0.12.1+1"
-$MajorVersion = 21
-$ReleaseBase = "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.12.1%2B1"
+$Version = "25.0.4.1+1"
+$MajorVersion = 25
+$ReleaseBase = "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1"
 
 $Pins = @{
     "win32/x64" = @{
-        ArchiveName = "OpenJDK21U-jdk_x64_windows_hotspot_21.0.12.1_1.zip"
-        Sha256      = "f9d6e191ab098c0d416e7d588a24420a8621cd2f4720dab2459b8b7b2d2d8b4e"
+        ArchiveName = "OpenJDK25U-jdk_x64_windows_hotspot_25.0.4.1_1.zip"
+        Sha256      = "00c847d804f4a78e9f04f2683faf14fed898535b177b7fc704486cb0284e9283"
         OsName      = "Windows"
         OsArch      = "x86_64"
     }
     "linux/x64" = @{
-        ArchiveName = "OpenJDK21U-jdk_x64_linux_hotspot_21.0.12.1_1.tar.gz"
-        Sha256      = "ce79869e1307ed8ee1e2baa86a412b1eb5b75d10a01006d788a6f968bcfaee94"
+        ArchiveName = "OpenJDK25U-jdk_x64_linux_hotspot_25.0.4.1_1.tar.gz"
+        Sha256      = "dbb698396d478e7fa2b1e50f4103324b2a99b90569ee27c33f2261f9215cf41e"
         OsName      = "Linux"
         OsArch      = "x86_64"
     }
     "darwin/x64" = @{
-        ArchiveName = "OpenJDK21U-jdk_x64_mac_hotspot_21.0.12.1_1.tar.gz"
-        Sha256      = "44db0f08196daf19a47f90d13388b0c943b67663cb537f998fe29e836fa842ce"
+        ArchiveName = "OpenJDK25U-jdk_x64_mac_hotspot_25.0.4.1_1.tar.gz"
+        Sha256      = "e6229d9504f7922053ab31821b9e6bee8761daf7b026a3476d1a027563009880"
         OsName      = "Mac"
         OsArch      = "x86_64"
     }
     "darwin/arm64" = @{
-        ArchiveName = "OpenJDK21U-jdk_aarch64_mac_hotspot_21.0.12.1_1.tar.gz"
-        Sha256      = "3623232f33a9c3baadf304480b2535f9a3cba8a58d42ecbb438ba267315d9998"
+        ArchiveName = "OpenJDK25U-jdk_aarch64_mac_hotspot_25.0.4.1_1.tar.gz"
+        Sha256      = "61979887f7506a24a57439ff99adb8b3a7fc89977d9cfe3b8984f58a981b7b9d"
         OsName      = "Mac"
         OsArch      = "aarch64"
     }
@@ -96,29 +96,34 @@ function Assert-JdkHome([string]$HomePath, [string]$TargetPlatform) {
         throw "JDK home is missing bin/javac$suffix (JRE-only is not a usable Java development toolchain): $HomePath"
     }
     $releasePath = Join-Path $HomePath "release"
+    $canVerifyWindows = (Test-IsWindows) -and $TargetPlatform -eq "win32"
     if (Test-Path -LiteralPath $releasePath -PathType Leaf) {
         $release = Get-Content -LiteralPath $releasePath -Raw
-        if ($release -notmatch 'JAVA_VERSION="21') {
-            throw "JDK release metadata does not report JAVA_VERSION 21: $HomePath"
+        if ($release -notmatch ('(?m)^JAVA_VERSION="' + $MajorVersion + '(?:[.+-]|")')) {
+            throw "JDK release metadata does not report JAVA_VERSION ${MajorVersion}: $HomePath"
         }
-        if ($release -notmatch ([regex]::Escape("OS_ARCH=`"$ExpectedOsArch`""))) {
+        if (($release -match '(?m)^OS_ARCH=' -or -not $canVerifyWindows) -and
+            $release -notmatch ([regex]::Escape("OS_ARCH=`"$ExpectedOsArch`""))) {
             throw "JDK release metadata does not report OS_ARCH ${ExpectedOsArch}: $HomePath"
         }
     }
-    if ((Test-IsWindows) -and $TargetPlatform -eq "win32") {
+    if ($canVerifyWindows) {
         $previousEap = $ErrorActionPreference
         $ErrorActionPreference = "Continue"
         try {
-            $javaVersion = (& $javaExe -version 2>&1 | Out-String)
+            $javaVersion = (& $javaExe -XshowSettings:properties -version 2>&1 | Out-String)
             $javacVersion = (& $javacExe -version 2>&1 | Out-String)
         } finally {
             $ErrorActionPreference = $previousEap
         }
-        if ($javaVersion -notmatch 'version "21') {
-            throw "java -version did not report major version 21: $javaVersion"
+        if ($javaVersion -notmatch ('version "' + $MajorVersion + '(?:[.+-]|")')) {
+            throw "java -version did not report major version ${MajorVersion}: $javaVersion"
         }
-        if ($javacVersion -notmatch 'javac 21') {
-            throw "javac -version did not report major version 21: $javacVersion"
+        if ($javaVersion -notmatch '(?m)^\s*os\.arch\s*=\s*(?:amd64|x86_64)\s*$') {
+            throw "The Windows JDK does not report x64: $HomePath"
+        }
+        if ($javacVersion -notmatch ('javac ' + $MajorVersion + '(?:[.+-]|\s|$)')) {
+            throw "javac -version did not report major version ${MajorVersion}: $javacVersion"
         }
     }
 }

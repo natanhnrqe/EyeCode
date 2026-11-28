@@ -4,6 +4,7 @@
    ========================================================================== */
 
 .challenge-lobby {
+  grid-template-rows: 48px minmax(0, 1fr) auto;
   --lobby-surface: var(--surface-default);
   --lobby-panel: rgba(23, 23, 31, .94);
   --lobby-easy: var(--success-green);
@@ -868,18 +869,17 @@
 /* Catalog footer --------------------------------------------------------- */
 
 .challenge-status {
-  gap: 0;
-  padding: 0 38px 0 0;
+  gap: var(--spacing-3);
+  margin: var(--spacing-2);
+  padding: 0;
 }
 
 .challenge-status-breadcrumb {
   display: flex;
   align-items: center;
   gap: 7px;
-  flex: 0 0 350px;
-  width: 350px;
+  flex: 0 1 350px;
   min-width: 0;
-  padding-left: 4px;
   color: var(--text-muted);
   font: 400 11px/1.5 var(--font-ui);
   white-space: nowrap;
@@ -974,7 +974,6 @@
 
   .challenge-status-breadcrumb {
     flex-basis: 220px;
-    width: 220px;
   }
 }
 

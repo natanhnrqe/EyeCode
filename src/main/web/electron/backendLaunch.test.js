@@ -118,7 +118,7 @@ describe('resolveJdkHome', () => {
 
   it('prefers EYECODE_JDK_HOME over staged and host', () => {
     const override = path.join('C:', 'override-jdk');
-    const staged = path.join(repoRoot, 'target', 'eyecode-desktop', 'runtime', 'jdk');
+    const staged = path.join(repoRoot, 'target', 'eyecode-desktop', 'runtime', 'temurin-25', 'jdk');
     const files = new Set([
       path.join(override, 'bin', 'java.exe'),
       path.join(override, 'bin', 'javac.exe'),
@@ -136,7 +136,7 @@ describe('resolveJdkHome', () => {
   });
 
   it('prefers staged JDK over packaged resources and JAVA_HOME', () => {
-    const staged = path.join(repoRoot, 'target', 'eyecode-desktop', 'runtime', 'jdk');
+    const staged = path.join(repoRoot, 'target', 'eyecode-desktop', 'runtime', 'temurin-25', 'jdk');
     const packaged = path.join('C:', 'resources', 'jdk');
     const files = new Set([
       path.join(staged, 'bin', 'java.exe'),
@@ -227,7 +227,7 @@ describe('resolveJavaExecutable', () => {
 
   it('uses staged JDK java when present', () => {
     const repoRoot = path.join('C:', 'repo');
-    const staged = path.join(repoRoot, 'target', 'eyecode-desktop', 'runtime', 'jdk');
+    const staged = path.join(repoRoot, 'target', 'eyecode-desktop', 'runtime', 'temurin-25', 'jdk');
     const files = new Set([
       path.join(staged, 'bin', 'java.exe'),
       path.join(staged, 'bin', 'javac.exe'),
@@ -331,7 +331,7 @@ describe('buildBackendLaunch', () => {
   });
 
   it('uses staged JDK absolute java path and passes -Deyecode.jdk.home', () => {
-    const staged = path.join(repoRoot, 'target', 'eyecode-desktop', 'runtime', 'jdk');
+    const staged = path.join(repoRoot, 'target', 'eyecode-desktop', 'runtime', 'temurin-25', 'jdk');
     const files = new Set([
       path.join(distDir, 'eyecode-webshell.jar'),
       path.join(distDir, 'lib'),

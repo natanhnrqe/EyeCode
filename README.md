@@ -43,7 +43,7 @@
 
 **EyeCode** is a Java-based web IDE project designed not as a product, but as an **engineering exploration platform**. The objective is to understand how professional IDEs are structured internally by building one from scratch and evolving its architecture over time.
 
-EyeCode uses Java 21, Maven and a React/TypeScript Monaco workspace. Start the Web backend with `mvn exec:java`, then open the printed loopback URL in a browser. For a native Electron window (development mode), run `npm run electron:dev` from `src/main/web`. JavaFX/CEFFX and Swing/JCEF remain legacy desktop adapters. Validate Java with `mvn test` and the frontend from `src/main/web` with `npm run typecheck` and `npm run build`.
+EyeCode compiles for Java 21 and uses a React/TypeScript Monaco workspace. Start the Web backend with `mvn exec:java`, then open the printed loopback URL in a browser. The Electron desktop runs the Web backend with Temurin 25. Run `npm run electron:dev` from `src/main/web` to start it. JavaFX/CEFFX and Swing/JCEF are legacy desktop adapters. Validate Java with `mvn test` and the frontend from `src/main/web` with `npm run typecheck` and `npm run build`.
 
 For the current system map, UI boundaries, protocol and EventBus contracts, see [Architecture](docs/ARCHITECTURE.md). For the workflow to extend the project, see the [Development Guide](docs/DEVELOPMENT_GUIDE.md).
 

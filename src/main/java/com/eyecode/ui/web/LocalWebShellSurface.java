@@ -1,6 +1,7 @@
 package com.eyecode.ui.web;
 
 import org.java_websocket.WebSocket;
+import org.java_websocket.exceptions.WebsocketNotConnectedException;
 import org.java_websocket.handshake.ClientHandshake;
 import org.java_websocket.server.WebSocketServer;
 
@@ -72,14 +73,20 @@ public final class LocalWebShellSurface implements WebShellSurface, AutoCloseabl
         if (message == null || closed) {
             return;
         }
-        synchronized (dispatchLock) {
-            WebSocket active;
-            synchronized (connectionLock) {
-                active = connection;
-            }
-            if (active != null && active.isOpen()) {
-                active.send(codec.encode(message));
-            }
+        WebSocket active;
+        synchronized (connectionLock) {
+            active = connection;
+        }
+        sendTo(active, message);
+    }
+
+    private void sendTo(WebSocket target, WebShellEnvelope message) {
+        if (target == null || message == null || !target.isOpen()) {
+            return;
+        }
+        try {
+            target.send(codec.encode(message));
+        } catch (WebsocketNotConnectedException ignored) {
         }
     }
 
@@ -156,15 +163,10 @@ public final class LocalWebShellSurface implements WebShellSurface, AutoCloseabl
         }
         synchronized (dispatchLock) {
             try {
-                WebShellEnvelope response = dispatcher.dispatch(message);
-                if (response != null && source.isOpen()) {
-                    source.send(codec.encode(response));
-                }
+                sendTo(source, dispatcher.dispatch(message));
             } catch (RuntimeException exception) {
-                if (source.isOpen()) {
-                    source.send(codec.encode(message.error(new WebShellError("WEBSHELL_DISPATCH_FAILED",
-                            exception.getMessage() == null ? "WebShell dispatch failed" : exception.getMessage(), true))));
-                }
+                sendTo(source, message.error(new WebShellError("WEBSHELL_DISPATCH_FAILED",
+                        exception.getMessage() == null ? "WebShell dispatch failed" : exception.getMessage(), true)));
             }
         }
     }

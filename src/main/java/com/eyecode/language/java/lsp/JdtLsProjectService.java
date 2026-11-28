@@ -19,14 +19,14 @@ import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 public final class JdtLsProjectService implements AutoCloseable, ProjectLifecycleService.Listener {
     private static final Duration INITIALIZE_TIMEOUT = Duration.ofSeconds(60);
     private static final Duration COMPLETION_TIMEOUT = Duration.ofMillis(2500);
     private static final Duration FEATURE_TIMEOUT = Duration.ofSeconds(5);
     private final ProjectLifecycleService projects;
-    private final JdtLsDocumentSync documentSync = new JdtLsDocumentSync();
-    private final ExecutorService startup = Executors.newSingleThreadExecutor(runnable -> {
+    private final ExecutorService lifecycle = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "eyecode-jdtls-project");
         thread.setDaemon(true);
         return thread;
@@ -35,7 +35,10 @@ public final class JdtLsProjectService implements AutoCloseable, ProjectLifecycl
     private volatile JdtLsProjectCompletion completion;
     private volatile NavigationService navigation;
     private volatile JdtLsProjectDiagnostics diagnostics;
-    private volatile JdtLsProjectDiagnostics.Listener jdtDiagnosticsListener;
+    private JdtLsProjectDiagnostics.Listener jdtDiagnosticsListener;
+    private Future<?> startupTask;
+    private long projectGeneration;
+    private boolean disposed;
 
     public JdtLsProjectService(ProjectLifecycleService projects) {
         this.projects = projects;
@@ -45,12 +48,12 @@ public final class JdtLsProjectService implements AutoCloseable, ProjectLifecycl
 
     @Override
     public synchronized void onProjectChanged(ProjectModel project) {
-        closeSession();
+        if (disposed) return;
+        retireSession();
         if (project == null) return;
-        Optional<Path> installation = resolveInstallation();
-        if (installation.isEmpty()) return;
         Path workspace = project.getRootDir().toAbsolutePath().normalize();
-        startup.execute(() -> start(installation.get(), workspace));
+        long generation = projectGeneration;
+        startupTask = lifecycle.submit(() -> start(workspace, generation));
     }
 
     private static Optional<Path> resolveInstallation() {
@@ -98,11 +101,11 @@ public final class JdtLsProjectService implements AutoCloseable, ProjectLifecycl
     }
 
     public void synchronizeDocument(Path file, String source, long version) {
-        JdtLsSession current = session;
+        JdtLsProjectCompletion current = completion;
         if (current == null || file == null || source == null) return;
         if (!eligible(file, uriOf(file))) return;
         try {
-            documentSync.synchronize(current, file, source, version);
+            current.synchronize(file, source, version);
         } catch (RuntimeException ignored) {
         }
     }
@@ -127,7 +130,7 @@ public final class JdtLsProjectService implements AutoCloseable, ProjectLifecycl
         return diagnostics;
     }
 
-    public void onJdtDiagnostics(JdtLsProjectDiagnostics.Listener listener) {
+    public synchronized void onJdtDiagnostics(JdtLsProjectDiagnostics.Listener listener) {
         this.jdtDiagnosticsListener = listener;
         JdtLsProjectDiagnostics current = diagnostics;
         if (current != null) current.setListener(listener);
@@ -143,36 +146,50 @@ public final class JdtLsProjectService implements AutoCloseable, ProjectLifecycl
         }
     }
 
-    public synchronized void closeDocument(Path file) {
+    public void closeDocument(Path file) {
         JdtLsProjectCompletion current = completion;
         if (current != null) current.close(file);
     }
 
-    public JdtLsLifecycleState state() {
+    public synchronized JdtLsLifecycleState state() {
         JdtLsSession current = session;
-        return current == null ? JdtLsLifecycleState.STOPPED : current.state();
+        if (current == null) return JdtLsLifecycleState.STOPPED;
+        JdtLsLifecycleState state = current.state();
+        return state == JdtLsLifecycleState.READY && completion == null ? JdtLsLifecycleState.INITIALIZING : state;
     }
 
-    private void start(Path installation, Path workspace) {
+    private void start(Path workspace, long generation) {
+        JdtLsSession created;
         try {
+            Optional<Path> installation = resolveInstallation();
+            if (installation.isEmpty()) return;
             Path data = Path.of(System.getProperty("java.io.tmpdir"), "eyecode-jdtls", identity(workspace));
-            JdtLsSession created = new JdtLsSession(JdtLsProcessConfiguration.fromInstallation(
-                    JdtLsToolingJava.currentRuntime(Duration.ofSeconds(5)), installation, data, workspace));
-            synchronized (this) { session = created; }
+            created = new JdtLsSession(JdtLsProcessConfiguration.fromInstallation(
+                    JdtLsToolingJava.currentRuntime(Duration.ofSeconds(5)), installation.get(), data, workspace));
+        } catch (RuntimeException ignored) {
+            return;
+        }
+        if (!registerStartingSession(created, generation)) {
+            created.close();
+            return;
+        }
+        try {
             created.start();
             created.initialize(INITIALIZE_TIMEOUT);
+            onSessionReady(created);
+        } catch (RuntimeException ignored) {
             synchronized (this) {
-                if (session == created && created.state() == JdtLsLifecycleState.READY) {
-                    completion = new JdtLsProjectCompletion(created, documentSync);
-                    diagnostics = new JdtLsProjectDiagnostics(documentSync);
-                    onSessionReady(created, documentSync);
-                }
-                else created.close();
+                if (session != created) return;
+                detachSession();
             }
-        } catch (RuntimeException exception) {
-            JdtLsSession current = session;
-            if (current != null) current.close();
+            created.close();
         }
+    }
+
+    private synchronized boolean registerStartingSession(JdtLsSession created, long generation) {
+        if (projectGeneration != generation) return false;
+        session = created;
+        return true;
     }
 
     private boolean eligible(CompletionRequest request) {
@@ -185,35 +202,39 @@ public final class JdtLsProjectService implements AutoCloseable, ProjectLifecycl
         return project != null && file.toAbsolutePath().normalize().startsWith(project.getRootDir());
     }
 
-    private synchronized void closeSession() {
-        JdtLsProjectCompletion previous = completion;
-        completion = null;
-        if (previous != null) previous.clearState();
-        documentSync.reset();
-        onSessionClosed();
-        diagnostics = null;
-        JdtLsSession current = session;
-        session = null;
-        if (current != null) current.close();
-    }
-
-    JdtLsDocumentSync documentSync() {
-        return documentSync;
-    }
-
-    void onSessionReady(JdtLsSession session, JdtLsDocumentSync documents) {
-        navigation = new JdtLsNavigationService(session, documentSync());
-        JdtLsProjectDiagnostics current = diagnostics;
-        if (current != null && session != null) {
-            current.attach(session);
-            current.setListener(jdtDiagnosticsListener);
+    private void retireSession() {
+        projectGeneration++;
+        JdtLsSession previous = detachSession();
+        if (startupTask != null) {
+            startupTask.cancel(true);
+            startupTask = null;
         }
+        if (previous != null) lifecycle.execute(previous::close);
     }
 
-    void onSessionClosed() {
+    private synchronized void onSessionReady(JdtLsSession current) {
+        if (session != current || current.state() != JdtLsLifecycleState.READY) return;
+        JdtLsDocumentSync documents = new JdtLsDocumentSync();
+        JdtLsProjectDiagnostics projectDiagnostics = new JdtLsProjectDiagnostics(documents);
+        projectDiagnostics.attach(current);
+        projectDiagnostics.setListener(jdtDiagnosticsListener);
+        diagnostics = projectDiagnostics;
+        navigation = new JdtLsNavigationService(current, documents);
+        completion = new JdtLsProjectCompletion(current, documents);
+    }
+
+    private JdtLsSession detachSession() {
+        JdtLsSession previous = session;
+        session = null;
+        completion = null;
         navigation = null;
-        JdtLsProjectDiagnostics current = diagnostics;
-        if (current != null) current.detach();
+        JdtLsProjectDiagnostics previousDiagnostics = diagnostics;
+        diagnostics = null;
+        if (previousDiagnostics != null) {
+            previousDiagnostics.setListener(null);
+            previousDiagnostics.detach();
+        }
+        return previous;
     }
 
     private static String identity(Path workspace) {
@@ -227,9 +248,10 @@ public final class JdtLsProjectService implements AutoCloseable, ProjectLifecycl
 
     public Optional<PrepareRenameResult> prepareRename(Path file, String source, long version, int caretOffset) {
         JdtLsSession current = session;
-        if (current == null || !eligible(file, uriOf(file))) return Optional.empty();
+        if (current == null || current.state() != JdtLsLifecycleState.READY || file == null
+                || !eligible(file, uriOf(file))) return Optional.empty();
         synchronized (current) {
-            if (current.state() != JdtLsLifecycleState.READY) return Optional.empty();
+            if (session != current || current.state() != JdtLsLifecycleState.READY) return Optional.empty();
             return new JdtLsProjectRefactor(current, projectRoot())
                     .prepareRename(file, source, version, caretOffset, FEATURE_TIMEOUT);
         }
@@ -237,9 +259,10 @@ public final class JdtLsProjectService implements AutoCloseable, ProjectLifecycl
 
     public Optional<RenamePlan> rename(Path file, String source, long version, int caretOffset, String newName) {
         JdtLsSession current = session;
-        if (current == null || !eligible(file, uriOf(file))) return Optional.empty();
+        if (current == null || current.state() != JdtLsLifecycleState.READY || file == null
+                || !eligible(file, uriOf(file))) return Optional.empty();
         synchronized (current) {
-            if (current.state() != JdtLsLifecycleState.READY) return Optional.empty();
+            if (session != current || current.state() != JdtLsLifecycleState.READY) return Optional.empty();
             return new JdtLsProjectRefactor(current, projectRoot())
                     .rename(file, source, version, caretOffset, newName, FEATURE_TIMEOUT);
         }
@@ -255,9 +278,13 @@ public final class JdtLsProjectService implements AutoCloseable, ProjectLifecycl
     }
 
     @Override
-    public synchronized void close() {
-        projects.removeListener(this);
-        closeSession();
-        startup.shutdownNow();
+    public void close() {
+        synchronized (this) {
+            if (disposed) return;
+            disposed = true;
+            projects.removeListener(this);
+            retireSession();
+        }
+        lifecycle.close();
     }
 }

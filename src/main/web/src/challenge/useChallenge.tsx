@@ -16,7 +16,7 @@ export function useChallenge(
   const request = useRef<Promise<ChallengeRun> | null>(null);
 
   useEffect(() => () => {
-    if (request.current && workspace) {
+    if (request.current && pending.current !== 'stopping' && workspace) {
       void bridge.request('challenges', 'stop', { id: workspace.challenge.id }).catch(() => undefined);
     }
   }, [workspace?.challenge.id]);
@@ -61,15 +61,10 @@ export function useChallenge(
 
   async function stopChallenge() {
     const running = request.current;
-    if (!running) return;
-    if (pending.current === 'stopping') {
-      await running.catch(() => undefined);
-      return;
-    }
+    if (!running || pending.current === 'stopping') return;
     setOperation('stopping');
     try {
       await bridge.request('challenges', 'stop', { id: challenge.id });
-      await running.catch(() => undefined);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Não foi possível interromper os testes.');
       if (request.current === running) setOperation('running');

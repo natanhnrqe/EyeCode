@@ -9,7 +9,7 @@ public final class JavaToolchainResolver {
 
     public static final String JDK_HOME_PROPERTY = "eyecode.jdk.home";
     public static final String JDK_HOME_ENV = "EYECODE_JDK_HOME";
-    public static final String STAGED_JDK_RELATIVE = "target/eyecode-desktop/runtime/jdk";
+    public static final String STAGED_JDK_RELATIVE = "target/eyecode-desktop/runtime/temurin-25/jdk";
 
     private final Map<String, String> environment;
     private final Map<String, String> systemProperties;
@@ -51,11 +51,11 @@ public final class JavaToolchainResolver {
     public JavaToolchain require() {
         return resolve().orElseThrow(() -> new IllegalArgumentException(
                 "No usable Java development toolchain was found.\n"
-                        + "Required: a JDK 21 home with bin/java" + exeSuffix() + " and bin/javac" + exeSuffix() + ".\n"
+                        + "Required: a JDK 21 or newer home with bin/java" + exeSuffix() + " and bin/javac" + exeSuffix() + ".\n"
                         + "Options:\n"
                         + "  - set -D" + JDK_HOME_PROPERTY + "=<jdk-home> or EYECODE_JDK_HOME=<jdk-home>\n"
                         + "  - stage the desktop JDK: powershell -ExecutionPolicy Bypass -File scripts/stage-eyecode-jdk.ps1\n"
-                        + "  - run EyeCode on a machine with a JDK 21 installation"));
+                        + "  - run EyeCode on a machine with a JDK 21 or newer installation"));
     }
 
     public Map<String, String> childEnvironment() {

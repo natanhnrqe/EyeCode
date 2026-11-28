@@ -61,14 +61,14 @@ public final class TerminalService {
         pendingWorkingDirectory = normalized;
         workingDirectory = null;
         closeTransport();
-        if (activeSession != null && activeSession.isRunning()) {
+        if (normalized == null) {
             stopActiveSession();
-        } else if (terminalRequested && normalized != null) {
+            activeSession = null;
+        } else if (activeSession != null && activeSession.isRunning()) {
+            stopActiveSession();
+        } else if (terminalRequested) {
             pendingWorkingDirectory = null;
             launch(normalized);
-        } else if (normalized == null) {
-            pendingWorkingDirectory = null;
-            workingDirectory = null;
         }
     }
 
@@ -194,8 +194,13 @@ public final class TerminalService {
         TerminalSession session = new TerminalSession(sessionId, directory, commandFactory.apply(directory), new TerminalSession.Listener() {
             @Override
             public void onStarted(Path startedDirectory) {
-                for (Listener listener : listeners) {
-                    listener.onStarted(startedDirectory);
+                synchronized (TerminalService.this) {
+                    if (activeSession != holder[0]) {
+                        return;
+                    }
+                    for (Listener listener : listeners) {
+                        listener.onStarted(startedDirectory);
+                    }
                 }
             }
 
@@ -203,7 +208,7 @@ public final class TerminalService {
             public void onOutput(byte[] bytes) {
                 TerminalWebSocketTransport current;
                 synchronized (TerminalService.this) {
-                    current = transport;
+                    current = activeSession == holder[0] ? transport : null;
                 }
                 if (current != null) {
                     current.send(bytes);

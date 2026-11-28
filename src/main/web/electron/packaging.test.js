@@ -54,7 +54,7 @@ describe('forge.config.cjs', () => {
   it('bundles the WebShell distribution and staged JDK as extraResource', () => {
     expect(source).toContain('extraResource');
     expect(source).toContain("'webshell-dist', 'target', 'webshell-dist'");
-    expect(source).toContain("'target', 'eyecode-desktop', 'runtime', 'jdk'");
+    expect(source).toContain("'target', 'eyecode-desktop', 'runtime', 'temurin-25', 'jdk'");
   });
 
   it('packages only package.json and the electron directory into asar', () => {
