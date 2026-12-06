@@ -332,8 +332,8 @@ class WebShellSharedShellSourceTest {
         assertEquals(1, occurrences(workspace, "<MonacoHost"));
         assertTrue(panel.contains("LearningPanelTab"));
         assertTrue(panel.contains("label: 'Exercício'"));
-        assertTrue(panel.contains("<section className=\"exercise-task\"><h2>Sua tarefa</h2>"));
-        assertTrue(panel.contains("onClick={onVerify}"));
+        assertTrue(panel.contains("<section className=\"exercise-task\">") && panel.contains("Sua tarefa"));
+        assertTrue(panel.contains("onClick={verify}") && panel.contains("onVerify();"));
         assertTrue(panel.contains("{verification.message}"));
         assertTrue(controller.contains("this.service.setEphemeralReadOnly(\n        document.uri,\n        document.file.readOnly"));
         assertTrue(controller.contains("this.service.setLessonPracticeIntelligence(\n        document.uri,\n        true"));

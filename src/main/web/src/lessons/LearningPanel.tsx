@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleHelp, Code2, Lightbulb, ListChecks } from 'lucide-react';
 import type { LessonContentBlock, LessonSession, PracticeVerificationResult } from './protocol';
 import { InlineContent, LessonBlock, LessonBlocks } from './LessonPanel';
 import { DockPane } from '../workspace/DockPane';
@@ -22,115 +23,200 @@ type Props = {
   topic?: string;
 };
 
-const tabs: Array<{ id: LearningPanelTab; label: string }> = [
-  { id: 'exercise', label: 'Exercício' },
-  { id: 'concepts', label: 'Conceitos' },
-  { id: 'faq', label: 'Dúvidas' },
-  { id: 'examples', label: 'Exemplos' }
-];
+const tabs = [
+  { id: 'exercise', label: 'Exercício', icon: ListChecks },
+  { id: 'concepts', label: 'Conceitos', icon: BookOpen },
+  { id: 'faq', label: 'Dúvidas', icon: CircleHelp },
+  { id: 'examples', label: 'Exemplos', icon: Code2 }
+] as const;
 
 const LEARNING_PANEL_LIST_ID = 'learning-panel';
 
-export function LearningPanel({ session, lessonTitle, busy = false, verification, verifying, onVerify, onPrevious, onNext, onFinish, hasDiagnostics, onShowProblems, category, topic }: Props) {
+export function LearningPanel({
+  session, lessonTitle, busy = false, verification, verifying, onVerify, onPrevious, onNext, onFinish,
+  hasDiagnostics, onShowProblems, category, topic
+}: Props) {
   const [activeTab, setActiveTab] = useState<LearningPanelTab>('exercise');
+  const exercisePanelRef = useRef<HTMLDivElement>(null);
   const phaseClass = session.phase === 'PRESENTATION' ? ' is-presentation' : session.phase === 'PRACTICE' ? ' is-practice-active' : ' is-completed';
-  const lessonClass = session.kind === 'THEORY' ? ' is-theory' : ` is-practice${phaseClass}${session.practiceCompleted ? ' is-practice-completed' : ''}`;
+  const theory = session.kind === 'THEORY';
+  const lessonClass = theory ? ' is-theory' : ` is-practice${phaseClass}${session.practiceCompleted ? ' is-practice-completed' : ''}`;
   const title = lessonTitle ?? session.title;
-  const context = [category, topic].filter((value): value is string => Boolean(value)).join(' · ');
-  const phase = session.kind === 'THEORY' ? 'Teoria' : session.phase === 'PRESENTATION' ? 'Apresentação' : session.practiceCompleted ? 'Prática verificada' : 'Prática';
+  const context = [category, topic].filter(Boolean).join(' · ');
+  const practice = session.phase === 'PRACTICE' ? session.practice : undefined;
+  const phase = theory ? 'Teoria' : session.phase === 'PRESENTATION' ? 'Apresentação' : session.practiceCompleted ? 'Prática verificada' : 'Prática';
+  const awaitingVerification = !!practice && !session.practiceCompleted;
   const canFinish = canFinishLesson(session);
   const controlsDisabled = busy || verifying;
+  const step = session.currentStep + 1;
+  const stepKey = `${session.sessionId}:${session.currentStep}:${session.currentPresentation}:${practice?.id ?? ''}`;
+  const hints = session.contentBlocks.filter(isLessonHint);
+  const TitleIcon = theory ? BookOpen : Code2;
+
+  useLayoutEffect(() => {
+    if (exercisePanelRef.current) exercisePanelRef.current.scrollTop = 0;
+  }, [stepKey]);
+
   const ariaTabs = useAriaTabs<LearningPanelTab>({
     listId: LEARNING_PANEL_LIST_ID,
     label: 'Recursos da aula',
     tabIds: tabs.map(tab => tab.id),
     activeId: activeTab,
-    onSelect: setActiveTab,
+    onSelect: setActiveTab
   });
-  return <DockPane paneId="lesson" className={`learning-panel${lessonClass}`} label="Painel de aprendizagem" headerClassName="learning-panel-tabs" header={<>
-    <div className="learning-panel-heading">
-      <div>{context && <span className="exercise-category" title={context}>{context}</span>}<strong title={title}>{title}</strong></div>
-      <span className={`learning-panel-phase${session.practiceCompleted ? ' is-complete' : ''}`}>{phase}</span>
+
+  function verify() {
+    setActiveTab('exercise');
+    onVerify();
+  }
+
+  return <DockPane paneId="lesson" className={`learning-panel${lessonClass}`} label="Painel de aprendizagem"
+    headerClassName="learning-panel-tabs" header={<>
+      <div className="learning-panel-heading">
+        <span className="learning-panel-mark"><TitleIcon size={18} aria-hidden="true" /></span>
+        <div className="learning-panel-title">
+          {context && <span className="exercise-category" title={context}>{context}</span>}
+          <h1 title={title}>{title}</h1>
+        </div>
+        <span className={`learning-panel-phase${session.practiceCompleted ? ' is-complete' : ''}`}>
+          {session.practiceCompleted && <Check size={12} aria-hidden="true" />}{phase}
+        </span>
+      </div>
+      <div {...ariaTabs.tabListProps}>
+        {tabs.map(({ id, label, icon: Icon }) => <button key={id} type="button" {...ariaTabs.tabProps(id)}
+          className={activeTab === id ? 'is-active' : ''} onClick={() => setActiveTab(id)}>
+          <Icon size={14} aria-hidden="true" /><span>{id === 'exercise' && theory ? 'Aula' : label}</span>
+        </button>)}
+      </div>
+    </>} bodyClassName="learning-panel-content" footerClassName="learning-panel-actions" footer={<>
+      <div className="learning-panel-progress">
+        <span>Etapa {step} de {session.totalSteps}</span>
+        <progress value={step} max={session.totalSteps} aria-label="Posição na aula" />
+      </div>
+      <div className="learning-panel-navigation">
+        <button type="button" onClick={onPrevious} disabled={controlsDisabled || !session.canPrevious} aria-label="Anterior" title="Anterior">
+          <ChevronLeft size={15} aria-hidden="true" /><span>Anterior</span>
+        </button>
+        {awaitingVerification ? <button type="button" className="primary-action" onClick={verify} disabled={controlsDisabled}>
+          {verifying ? 'Verificando…' : 'Verificar resposta'}
+        </button> : <button type="button" className="primary-action" onClick={canFinish ? onFinish : onNext}
+          disabled={controlsDisabled || (!canFinish && !session.canNext)}>
+          {canFinish ? 'Concluir aula' : 'Próximo'}
+          <ChevronRight size={15} aria-hidden="true" />
+        </button>}
+      </div>
+    </>}>
+    <div ref={exercisePanelRef} role="tabpanel" id={panelIdFor(LEARNING_PANEL_LIST_ID, 'exercise')}
+      aria-labelledby={tabIdFor(LEARNING_PANEL_LIST_ID, 'exercise')} hidden={activeTab !== 'exercise'}>
+      <ExerciseTab key={stepKey} session={session} hints={hints} verification={verification} showTitle={session.title !== title}
+        onShowQuestions={() => setActiveTab('faq')} />
     </div>
-    <div {...ariaTabs.tabListProps}>
-      {tabs.map(tab => <button key={tab.id} type="button" {...ariaTabs.tabProps(tab.id)}
-        className={activeTab === tab.id ? 'is-active' : ''} onClick={() => setActiveTab(tab.id)}>
-        {tab.id === 'exercise' && session.kind === 'THEORY' ? 'Aula' : tab.label}
-      </button>)}
-    </div>
-  </>} bodyClassName="learning-panel-content" footerClassName="learning-panel-actions" footer={<>
-    <span>Etapa {session.currentStep + 1} de {session.totalSteps}</span>
-    <div>
-      <button type="button" onClick={onPrevious} disabled={controlsDisabled || !session.canPrevious}>Anterior</button>
-      <button type="button" className="primary-action" onClick={canFinish ? onFinish : onNext}
-        disabled={controlsDisabled || (!canFinish && !session.canNext)}>{canFinish ? 'Concluir aula' : 'Próximo'}</button>
-    </div>
-  </>}>
-    <div role="tabpanel" id={panelIdFor(LEARNING_PANEL_LIST_ID, 'exercise')} aria-labelledby={tabIdFor(LEARNING_PANEL_LIST_ID, 'exercise')} hidden={activeTab !== 'exercise'}><ExerciseTab session={session} verification={verification} verifying={verifying} busy={busy} onVerify={onVerify} hasDiagnostics={hasDiagnostics}
-      showTitle={session.title !== title} onShowProblems={onShowProblems} onShowConcepts={() => setActiveTab('concepts')} /></div>
-    {activeTab === 'concepts' && <div role="tabpanel" id={panelIdFor(LEARNING_PANEL_LIST_ID, 'concepts')} aria-labelledby={tabIdFor(LEARNING_PANEL_LIST_ID, 'concepts')}><ConceptsTab blocks={session.contentBlocks} /></div>}
-    {activeTab === 'faq' && <div role="tabpanel" id={panelIdFor(LEARNING_PANEL_LIST_ID, 'faq')} aria-labelledby={tabIdFor(LEARNING_PANEL_LIST_ID, 'faq')}><EmptyTab title="Dúvidas frequentes" message="Esta aula ainda não possui dúvidas frequentes." /></div>}
-    {activeTab === 'examples' && <div role="tabpanel" id={panelIdFor(LEARNING_PANEL_LIST_ID, 'examples')} aria-labelledby={tabIdFor(LEARNING_PANEL_LIST_ID, 'examples')}><ExamplesTab blocks={session.contentBlocks} /></div>}
+    {activeTab === 'concepts' && <div key={`concepts:${stepKey}`} role="tabpanel" id={panelIdFor(LEARNING_PANEL_LIST_ID, 'concepts')}
+      aria-labelledby={tabIdFor(LEARNING_PANEL_LIST_ID, 'concepts')}><ConceptsTab blocks={session.contentBlocks} /></div>}
+    {activeTab === 'faq' && <div key={`faq:${stepKey}`} role="tabpanel" id={panelIdFor(LEARNING_PANEL_LIST_ID, 'faq')}
+      aria-labelledby={tabIdFor(LEARNING_PANEL_LIST_ID, 'faq')}>
+      <QuestionsTab practice={practice} hints={hints} hasDiagnostics={hasDiagnostics} onShowProblems={onShowProblems}
+        onShowConcepts={() => setActiveTab('concepts')} />
+    </div>}
+    {activeTab === 'examples' && <div key={`examples:${stepKey}`} role="tabpanel" id={panelIdFor(LEARNING_PANEL_LIST_ID, 'examples')}
+      aria-labelledby={tabIdFor(LEARNING_PANEL_LIST_ID, 'examples')}><ExamplesTab blocks={session.contentBlocks} /></div>}
   </DockPane>;
 }
 
-function ExerciseTab({ session, verification, verifying, busy, onVerify, hasDiagnostics, onShowProblems, showTitle, onShowConcepts }: Pick<Props, 'session' | 'verification' | 'verifying' | 'busy' | 'onVerify' | 'hasDiagnostics' | 'onShowProblems'> & { showTitle: boolean; onShowConcepts(): void }) {
-  const practiceActive = session.phase === 'PRACTICE' && session.practice;
-  const hints = session.contentBlocks.filter(block => block.type === 'CALLOUT' && block.title?.trim().toLocaleLowerCase() === 'dica');
+function isLessonHint(block: LessonContentBlock): boolean {
+  return block.type === 'CALLOUT' && block.title?.trim().toLocaleLowerCase() === 'dica';
+}
+
+function ExerciseTab({ session, hints, verification, showTitle, onShowQuestions }: Pick<Props, 'session' | 'verification'> & {
+  hints: LessonContentBlock[];
+  showTitle: boolean;
+  onShowQuestions(): void;
+}) {
+  const practice = session.phase === 'PRACTICE' ? session.practice : undefined;
   const [revealedHints, setRevealedHints] = useState(0);
-  const [stuckOpen, setStuckOpen] = useState(false);
-  const [guidance, setGuidance] = useState<'task' | 'start' | 'code' | 'error' | null>(null);
-  useEffect(() => {
-    setRevealedHints(0);
-    setStuckOpen(false);
-    setGuidance(null);
-  }, [session.sessionId, session.currentStep, session.practice?.id]);
   const completed = session.practiceCompleted;
-  const revealHint = () => setRevealedHints(current => Math.min(hints.length, current + 1));
-  const chooseGuidance = (choice: 'task' | 'start' | 'code' | 'error') => {
-    setGuidance(choice);
-    if (choice === 'start' && hints.length) setRevealedHints(current => Math.max(1, current));
-  };
-  return <article className="learning-tab exercise-tab">{(showTitle || session.message) && <header className="exercise-header">{showTitle && <h2>{session.title}</h2>}{session.message && <p className="learning-tab-lead">{session.message}</p>}</header>}
-    {practiceActive ? <><section className="exercise-task"><h2>Sua tarefa</h2><p><InlineContent content={session.practice!.instruction} /></p>{verification && <Feedback verification={verification} />}{completed && !verification && <section className="exercise-feedback is-success"><strong>Prática concluída</strong><p>Você já concluiu esta etapa.</p></section>}{!completed && <button type="button" className="primary-action" onClick={onVerify} disabled={busy || verifying}>{verifying ? 'Verificando...' : 'Verificar resposta'}</button>}</section>
-      {!completed && <><section className="exercise-help-actions" aria-label="Ajuda para a atividade">{hints.length > 0 && <button type="button" onClick={revealHint}>{revealedHints ? revealedHints < hints.length ? 'Próxima dica' : 'Dicas exibidas' : 'Pedir uma dica'}</button>}<button type="button" aria-expanded={stuckOpen} onClick={() => setStuckOpen(open => !open)}>Estou travado</button></section>
-        {revealedHints > 0 && <section className="exercise-hints" aria-label="Dicas reveladas">{hints.slice(0, revealedHints).map((hint, index) => <div key={index}><strong>Dica {index + 1}</strong><LessonBlock block={hint} theory={false} /></div>)}</section>}
-        {stuckOpen && <StuckFlow guidance={guidance} hasHints={hints.length > 0} hasDiagnostics={hasDiagnostics} message={session.message} onChoose={chooseGuidance} onShowProblems={onShowProblems} onShowConcepts={onShowConcepts} />}</>}
+  return <article className="learning-tab exercise-tab">
+    {(showTitle || session.message) && <header className="exercise-header">
+      {showTitle && <h2>{session.title}</h2>}
+      {session.message && <p className="learning-tab-lead">{session.message}</p>}
+    </header>}
+    {practice ? <>
+      <section className="exercise-task">
+        <h2><ListChecks size={16} aria-hidden="true" />Sua tarefa</h2>
+        <p><InlineContent content={practice.instruction} /></p>
+      </section>
+      {(verification || completed) && <Feedback verification={verification} />}
+      {!completed && <div className="exercise-help-actions">
+        {revealedHints < hints.length && <button type="button" onClick={() => setRevealedHints(count => count + 1)}>
+          <Lightbulb size={14} aria-hidden="true" />{revealedHints === 0 ? 'Pedir uma dica' : 'Próxima dica'}
+        </button>}
+        <button type="button" onClick={onShowQuestions}><CircleHelp size={14} aria-hidden="true" />Estou travado</button>
+      </div>}
+      {revealedHints > 0 && <section className="exercise-hints" aria-label="Dicas reveladas">
+        <LessonBlocks blocks={hints.slice(0, revealedHints)} theory={false} />
+      </section>}
     </> : <LessonBlocks blocks={session.contentBlocks} theory={session.kind === 'THEORY'} />}
   </article>;
 }
 
-function Feedback({ verification }: { verification: PracticeVerificationResult }) {
-  return <section className={`exercise-feedback${verification.status === 'SUCCESS' ? ' is-success' : ''}`} role="status"><strong>{verification.status === 'SUCCESS' ? 'Correto' : 'Revise sua resposta'}</strong><p>{verification.message}</p></section>;
-}
-
-function StuckFlow({ guidance, hasHints, hasDiagnostics, message, onChoose, onShowProblems, onShowConcepts }: { guidance: 'task' | 'start' | 'code' | 'error' | null; hasHints: boolean; hasDiagnostics: boolean; message: string; onChoose(choice: 'task' | 'start' | 'code' | 'error'): void; onShowProblems(): void; onShowConcepts(): void }) {
-  return <section className="exercise-stuck" aria-label="Assistência para a atividade"><h2>Onde está a dificuldade?</h2><div className="exercise-stuck-choices"><button type="button" onClick={() => onChoose('task')}>Não entendi a tarefa</button><button type="button" onClick={() => onChoose('start')}>Não sei como começar</button><button type="button" onClick={() => onChoose('code')}>Meu código não funciona</button><button type="button" onClick={() => onChoose('error')}>Não entendi um erro</button></div>
-    {guidance === 'task' && <Guidance><p>{message || 'Confira o enunciado da tarefa e os conceitos relacionados antes de editar o código.'}</p><button type="button" onClick={onShowConcepts}>Ver conceitos</button></Guidance>}
-    {guidance === 'start' && <Guidance><p>{hasHints ? 'A primeira dica foi revelada acima. Comece por ela e faça uma alteração pequena.' : 'Comece revisando os conceitos relacionados e faça uma alteração pequena no editor.'}</p><button type="button" onClick={onShowConcepts}>Ver conceitos</button></Guidance>}
-    {guidance === 'code' && <DiagnosticGuidance hasDiagnostics={hasDiagnostics} onShowProblems={onShowProblems} />}
-    {guidance === 'error' && <DiagnosticGuidance hasDiagnostics={hasDiagnostics} onShowProblems={onShowProblems} error />}
+function Feedback({ verification }: { verification: PracticeVerificationResult | null }) {
+  const success = !verification || verification.status === 'SUCCESS';
+  const Icon = success ? Check : CircleAlert;
+  return <section className={`exercise-feedback${success ? ' is-success' : ''}`} role="status">
+    <Icon size={17} aria-hidden="true" />
+    <div>
+      <strong>{success ? 'Etapa verificada' : 'Revise sua resposta'}</strong>
+      {verification && <p>{verification.message}</p>}
+    </div>
   </section>;
 }
 
-function Guidance({ children }: { children: ReactNode }) { return <div className="exercise-guidance">{children}</div>; }
-
-function DiagnosticGuidance({ hasDiagnostics, onShowProblems, error = false }: { hasDiagnostics: boolean; onShowProblems(): void; error?: boolean }) {
-  return <Guidance><p>{hasDiagnostics ? error ? 'Há problemas detectados no código. Consulte a lista para localizar o erro.' : 'Há problemas detectados no código. Consulte a lista antes de tentar novamente.' : error ? 'Nenhum erro de sintaxe foi detectado agora. Execute ou revise a tarefa para conferir o comportamento.' : 'Nenhum problema de sintaxe foi detectado agora. Confira o enunciado e a saída do programa.'}</p>{hasDiagnostics && <button type="button" onClick={onShowProblems}>Ver problemas</button>}</Guidance>;
+function ConceptsTab({ blocks }: { blocks: LessonContentBlock[] }) {
+  const concepts = blocks.filter(block => block.type !== 'CODE' && !isLessonHint(block));
+  return concepts.length ? <article className="learning-tab concepts-tab">
+    <h2 className="lesson-resource-title">Conceitos da etapa</h2>
+    <LessonBlocks blocks={concepts} theory={false} />
+  </article> : <EmptyTab title="Conceitos" message="Esta etapa ainda não tem conceitos separados." />;
 }
 
-function ConceptsTab({ blocks }: { blocks: LessonContentBlock[] }) {
-  const concepts = blocks.filter(block => block.type === 'HEADING' || block.type === 'PARAGRAPH' || block.type === 'CALLOUT');
-  return concepts.length ? <article className="learning-tab concepts-tab"><LessonBlocks blocks={concepts} theory={false} /></article>
-    : <EmptyTab title="Conceitos" message="Os conceitos desta aula aparecerão aqui quando houver conteúdo relacionado." />;
+function QuestionsTab({ practice, hints, hasDiagnostics, onShowProblems, onShowConcepts }: Pick<Props, 'hasDiagnostics' | 'onShowProblems'> & {
+  practice: LessonSession['practice'];
+  hints: LessonContentBlock[];
+  onShowConcepts(): void;
+}) {
+  if (!practice && !hints.length) return <EmptyTab title="Dúvidas" message="Esta etapa ainda não tem orientações adicionais." />;
+  return <article className="learning-tab lesson-questions">
+    <h2 className="lesson-resource-title">{practice ? 'Dúvidas da atividade' : 'Dicas da etapa'}</h2>
+    {practice && <>
+      <details>
+        <summary>O que devo fazer?<ChevronDown size={14} aria-hidden="true" /></summary>
+        <p><InlineContent content={practice.instruction} /></p>
+      </details>
+      <details>
+        <summary>Por onde começo?<ChevronDown size={14} aria-hidden="true" /></summary>
+        {hints.length ? <LessonBlocks blocks={hints} theory={false} /> : <>
+          <p>Confira os conceitos desta etapa para começar pelo trecho mais simples da tarefa.</p>
+          <button type="button" className="quiet-action" onClick={onShowConcepts}>Ver conceitos</button>
+        </>}
+      </details>
+      <details>
+        <summary>Meu código não funciona<ChevronDown size={14} aria-hidden="true" /></summary>
+        <p>{hasDiagnostics ? 'Selecione um diagnóstico para localizar o problema no código.' : 'Execute seu código e compare a saída com o enunciado da tarefa.'}</p>
+        {hasDiagnostics && <button type="button" className="quiet-action" onClick={onShowProblems}>Ver problemas</button>}
+      </details>
+    </>}
+    {!practice && <LessonBlocks blocks={hints} theory={false} />}
+  </article>;
 }
 
 function ExamplesTab({ blocks }: { blocks: LessonContentBlock[] }) {
   const examples = blocks.filter(block => block.type === 'CODE');
-  return examples.length ? <article className="learning-tab examples-tab"><LessonBlocks blocks={examples} theory={false} /></article>
-    : <EmptyTab title="Exemplos" message="Esta aula ainda não possui exemplos de código separados." />;
+  return examples.length ? <article className="learning-tab examples-tab">
+    <h2 className="lesson-resource-title">Exemplos da etapa</h2>
+    <LessonBlocks blocks={examples} theory={false} />
+  </article> : <EmptyTab title="Exemplos" message="Esta etapa ainda não tem exemplos de código separados." />;
 }
 
 function EmptyTab({ title, message }: { title: string; message: string }) {
-  return <section className="learning-empty-state"><h1>{title}</h1><p>{message}</p></section>;
+  return <section className="learning-empty-state"><h2>{title}</h2><p>{message}</p></section>;
 }

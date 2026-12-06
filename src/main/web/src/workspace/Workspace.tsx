@@ -1018,6 +1018,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
       </section>;
     }
     if (paneId === 'bottom') return learnMode ? <LearnContextPanel active={learnContextTab} output={runOutputState.chunks} outputDropped={runOutputState.droppedChars} runState={runState} diagnostics={diagnostics} documents={documents}
+      mainClass={lessonSession?.workspace?.mainClass}
       trace={lessonTrace} capturing={lessonTraceCapturing} onSelect={selectLearnContextTab}
       onNavigateProblem={(uri, diagnostic) => void navigateProblem(uri, diagnostic)}
       onOpenRelated={id => { void openDocumentationPage(id).then(opened => { if (opened) setDocsFullscreen(true); }); }} /> : <BottomPanel active={bottomPanel} output={runOutputState.chunks} outputDropped={runOutputState.droppedChars} runState={runState} terminalState={terminalState}

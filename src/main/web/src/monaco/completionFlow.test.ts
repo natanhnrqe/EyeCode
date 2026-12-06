@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { bridge } from '../bridge/EyeCodeBridge';
 import type { WebShellEnvelope } from '../bridge/protocol';
+import type { CompletionPopupState } from '../completion/protocol';
 import type { MonacoApi, MonacoModel } from './api';
 import { MonacoWorkspaceService } from './MonacoWorkspaceService';
 
@@ -47,6 +48,7 @@ type FakePosition = { lineNumber: number; column: number };
 
 function createFakeEditor(model: MonacoModel, position: FakePosition) {
   const state: { position: FakePosition; model: MonacoModel | null } = { position, model };
+  const bounds = { left: 0, top: 0, right: 800, bottom: 420 };
   let cursorListener: ((event: { position?: FakePosition | null }) => void) | null = null;
   return {
     getModel: () => state.model,
@@ -57,7 +59,9 @@ function createFakeEditor(model: MonacoModel, position: FakePosition) {
     setPosition: (next: FakePosition) => {
       state.position = next;
     },
-    getDomNode: () => ({ getBoundingClientRect: () => ({ left: 0, top: 0 }) }),
+    getDomNode: () => ({ getBoundingClientRect: () => ({ ...bounds }) }),
+    resize: (width: number, height: number) => { bounds.right = width; bounds.bottom = height; },
+    layout: () => {},
     getScrolledVisiblePosition: () => ({ left: 10, top: 10, height: 18 }),
     onDidChangeCursorPosition: (listener: (event: { position?: FakePosition | null }) => void) => {
       cursorListener = listener;
@@ -209,10 +213,18 @@ describe('completion publishes backend items through the real message path', () 
     expect(payload.triggerKind).toBe('invoked');
     dispatch(completionResponse('21', { requestId: '21', uri: FILE_URI, version: 1, items: ITEMS }));
     expect(handler).toHaveBeenCalledTimes(1);
-    const state = handler.mock.calls[0][0] as { items: unknown[]; selectedIndex: number; anchor: unknown };
+    const state = handler.mock.calls[0][0] as CompletionPopupState;
     expect(state.items).toHaveLength(3);
     expect(state.selectedIndex).toBe(0);
     expect(state.anchor).toEqual({ left: 10, top: 28 });
+    expect(state.editorBounds).toEqual({ left: 0, top: 0, right: 800, bottom: 420 });
+
+    editor.resize(420, 250);
+    service.layout();
+    expect(handler).toHaveBeenLastCalledWith({
+      ...state,
+      editorBounds: { left: 0, top: 0, right: 420, bottom: 250 }
+    });
   });
 
   it('keeps the pending completion when stale cursor events arrive after fast typing', () => {

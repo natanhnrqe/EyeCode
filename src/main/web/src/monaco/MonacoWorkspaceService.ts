@@ -1,7 +1,7 @@
 ﻿import { bridge } from '../bridge/EyeCodeBridge';
 import type { WebShellEnvelope } from '../bridge/protocol';
 import type { DocumentSnapshot } from '../document/protocol';
-import type { CompletionPopupState, CompletionResponse } from '../completion/protocol';
+import type { CompletionGeometry, CompletionPopupState, CompletionResponse } from '../completion/protocol';
 import type { LearningPopupState, LearningResponse, LearningCardPayload } from '../learning/protocol';
 import type { SignaturePopupState } from '../signature/protocol';
 import { signatureHoverRegionAt } from '../signature/callContext';
@@ -195,6 +195,7 @@ export class MonacoWorkspaceService {
 
   layout(): void {
     this.editor?.layout();
+    this.refreshCompletionGeometry();
   }
 
   async saveWorkspaceDocuments(): Promise<boolean> {
@@ -648,7 +649,10 @@ export class MonacoWorkspaceService {
       this.cancelLearningOpen();
       this.scheduleLearningHide();
     });
-    this.scrollListener = this.editor.onDidScrollChange(() => this.notifyViewportListeners());
+    this.scrollListener = this.editor.onDidScrollChange(() => {
+      this.refreshCompletionGeometry();
+      this.notifyViewportListeners();
+    });
     this.signatureMouseListener = this.editor.onMouseMove(event => this.evaluateSignatureHover(event));
     this.signatureModelListener = this.editor.onDidChangeModel(() => this.hideSignatureHelp());
     this.signatureScrollListener = this.editor.onDidScrollChange(() => this.hideSignatureHelp());
@@ -1364,7 +1368,10 @@ export class MonacoWorkspaceService {
       return;
     }
     const anchor = this.currentCompletionAnchor(pending.editor, pending.model, pending.position);
-    if (!anchor) return;
+    if (!anchor || !this.completionCaretVisible(anchor)) {
+      this.hideCompletion();
+      return;
+    }
     const previous = this.completionState;
     const previousItem = previous?.items[previous.selectedIndex];
     const previousIdentity = previousItem ? completionIdentity(previousItem) : null;
@@ -1381,7 +1388,7 @@ export class MonacoWorkspaceService {
       version: response.version,
       items,
       selectedIndex,
-      anchor: anchor.anchor
+      ...anchor
     });
   }
 
@@ -1859,17 +1866,38 @@ export class MonacoWorkspaceService {
     editor = this.editor,
     model = editor?.getModel() ?? null,
     position = editor?.getPosition() ?? null
-  ): { model: MonacoModel; position: { lineNumber: number; column: number }; anchor: { left: number; top: number } } | null {
+  ): CompletionGeometry | null {
     if (!editor || !model || !position) return null;
     const domNode = editor.getDomNode();
     const caret = editor.getScrolledVisiblePosition(position);
     if (!domNode || !caret) return null;
-    const bounds = domNode.getBoundingClientRect();
+    const editorBounds = domNode.getBoundingClientRect();
+    const caretTop = editorBounds.top + caret.top;
     return {
-      model,
-      position,
-      anchor: { left: bounds.left + caret.left, top: bounds.top + caret.top + caret.height }
+      anchor: { left: editorBounds.left + caret.left, top: caretTop + caret.height },
+      editorBounds,
+      caretTop
     };
+  }
+
+  private completionCaretVisible({ anchor, caretTop, editorBounds }: CompletionGeometry): boolean {
+    return anchor.top > editorBounds.top && caretTop < editorBounds.bottom;
+  }
+
+  private refreshCompletionGeometry(): void {
+    const current = this.completionState;
+    if (!current) return;
+    const geometry = this.currentCompletionAnchor();
+    if (!geometry || !this.completionCaretVisible(geometry)) {
+      this.hideCompletion(false);
+      return;
+    }
+    const previous = current.editorBounds;
+    const next = geometry.editorBounds;
+    if (current.anchor.left === geometry.anchor.left && current.anchor.top === geometry.anchor.top
+        && current.caretTop === geometry.caretTop && previous.left === next.left && previous.top === next.top
+        && previous.right === next.right && previous.bottom === next.bottom) return;
+    this.publishCompletion({ ...current, ...geometry });
   }
 
   private handleCompletionKey(event: MonacoKeyEvent): void {

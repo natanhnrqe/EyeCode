@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { BookOpen, Boxes, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Table2, Terminal } from 'lucide-react';
 import { ProblemsPanel, toProblems, type Problem } from '../diagnostics/ProblemsPanel';
 import type { DiagnosticsViewState, WebDiagnostic } from '../diagnostics/protocol';
 import { highlightLearningJavaSource } from '../learning/highlightJava';
@@ -19,6 +20,7 @@ type Props = {
   output: RunOutputChunk[];
   outputDropped: number;
   runState: RunState;
+  mainClass?: string;
   diagnostics: DiagnosticsViewState | null;
   documents: DocumentLabel[];
   trace: LessonTracePayload | null;
@@ -28,20 +30,24 @@ type Props = {
   onOpenRelated?(id: string): void;
 };
 
-const tabs: Array<{ id: LearnContextTab; label: string }> = [
-  { id: 'problems', label: 'Problemas' }, { id: 'output', label: 'Saída' }, { id: 'understand', label: 'Entender' }, { id: 'variables', label: 'Variáveis' }, { id: 'visualization', label: 'Visualização' }
-];
+const tabs = [
+  { id: 'problems', label: 'Problemas', icon: CircleAlert },
+  { id: 'output', label: 'Saída', icon: Terminal },
+  { id: 'understand', label: 'Entender', icon: BookOpen },
+  { id: 'variables', label: 'Variáveis', icon: Table2 },
+  { id: 'visualization', label: 'Visualização', icon: Boxes }
+] as const;
 
 const LEARN_CONTEXT_PANEL_ID = 'learn-context-panel';
 
-export function LearnContextPanel({ active, output, outputDropped, runState, diagnostics, documents, trace, capturing, onSelect, onNavigateProblem, onOpenRelated }: Props) {
-  const problemCount = diagnostics?.results.reduce((total, result) => total + result.diagnostics.length, 0) ?? 0;
-  const problems = toProblems(diagnostics, documents);
+export function LearnContextPanel({ active, output, outputDropped, runState, mainClass, diagnostics, documents, trace, capturing, onSelect, onNavigateProblem, onOpenRelated }: Props) {
+  const problems = useMemo(() => toProblems(diagnostics, documents), [diagnostics, documents]);
   const [selectedProblemKey, setSelectedProblemKey] = useState<string | null>(null);
   useEffect(() => {
     setSelectedProblemKey(current => problems.some(problem => problem.key === current) ? current : problems[0]?.key ?? null);
-  }, [diagnostics, documents]);
-  const selectedProblem = problems.find(problem => problem.key === selectedProblemKey) ?? problems[0] ?? null;
+  }, [problems]);
+  const problemIndex = Math.max(0, problems.findIndex(problem => problem.key === selectedProblemKey));
+  const selectedProblem = problems[problemIndex] ?? null;
 
   const traceView = useMemo(() => trace ? buildLessonTraceView(trace) : null, [trace]);
   const tracePhase = lessonTracePhase(capturing, trace);
@@ -60,12 +66,36 @@ export function LearnContextPanel({ active, output, outputDropped, runState, dia
     sharedPanelId: LEARN_CONTEXT_PANEL_ID,
   });
 
-  return <DockPane paneId="bottom" className="bottom-panel learn-context-panel" label="Contexto da aula" headerClassName="bottom-tabs" bodyRole="tabpanel" bodyId={LEARN_CONTEXT_PANEL_ID} bodyLabelledBy={tabIdFor('learn-context', active)} header={<div {...ariaTabs.tabListProps}>
-    {tabs.map(tab => <button type="button" key={tab.id} {...ariaTabs.tabProps(tab.id)} className={active === tab.id ? 'is-active' : ''} onClick={() => onSelect(tab.id)}>{tab.label}{tab.id === 'problems' && problemCount ? ` ${problemCount}` : ''}</button>)}
-  </div>} bodyClassName="bottom-panel-content">
+  function goToProblem(index: number) {
+    const problem = problems[index];
+    setSelectedProblemKey(problem.key);
+    onNavigateProblem(problem.uri, problem);
+  }
+
+  const problemNavigation = (active === 'problems' || active === 'understand') && problems.length > 1;
+
+  return <DockPane paneId="bottom" className="bottom-panel learn-context-panel" label="Contexto da aula"
+    headerClassName="bottom-tabs" bodyRole="tabpanel" bodyId={LEARN_CONTEXT_PANEL_ID} bodyLabelledBy={tabIdFor('learn-context', active)}
+    header={<div {...ariaTabs.tabListProps}>
+      {tabs.map(({ id, label, icon: Icon }) => <button type="button" key={id} {...ariaTabs.tabProps(id)}
+        className={active === id ? 'is-active' : ''} onClick={() => onSelect(id)}>
+        <Icon size={14} aria-hidden="true" /><span>{label}</span>
+        {id === 'problems' && problems.length > 0 && <span className="learn-context-count">{problems.length}</span>}
+      </button>)}
+    </div>} bodyClassName="bottom-panel-content" footerClassName="learn-context-actions" footer={problemNavigation && <>
+      <span role="status">Problema {problemIndex + 1} de {problems.length}</span>
+      <div>
+        <button type="button" disabled={problemIndex === 0} aria-label="Problema anterior" title="Problema anterior" onClick={() => goToProblem(problemIndex - 1)}>
+          <ChevronLeft size={15} aria-hidden="true" />
+        </button>
+        <button type="button" disabled={problemIndex === problems.length - 1} aria-label="Próximo problema" title="Próximo problema" onClick={() => goToProblem(problemIndex + 1)}>
+          <ChevronRight size={15} aria-hidden="true" />
+        </button>
+      </div>
+    </>}>
     {active === 'problems' ? <ProblemsPanel state={diagnostics} documents={documents} onNavigate={onNavigateProblem} learnMode selectedKey={selectedProblem?.key}
       onSelectProblem={(problem: Problem) => setSelectedProblemKey(problem.key)} onUnderstand={() => onSelect('understand')} onOpenRelated={onOpenRelated} />
-      : active === 'output' ? <LearnOutput output={output} outputDropped={outputDropped} runState={runState} />
+      : active === 'output' ? <LearnOutput output={output} outputDropped={outputDropped} runState={runState} mainClass={mainClass} />
         : active === 'understand' ? <DiagnosticUnderstanding problem={selectedProblem} />
           : active === 'variables' ? <LessonVariablesTab phase={tracePhase} view={traceView} trace={trace} selectedStep={selectedStep}
             onSelectStep={setSelectedStepIndex} />
@@ -102,7 +132,10 @@ function TraceStepSelector({ view, selectedStep, onSelectStep }: { view: LessonT
 
 function TraceStatus({ trace, view }: { trace: LessonTracePayload; view: LessonTraceView }) {
   return <header className="learn-trace-header">
-    <p className={`learn-trace-status is-${trace.status.toLowerCase()}`}>{describeLessonTraceStatus(trace.status)}</p>
+    <div className="learn-trace-title">
+      <code>{trace.mainClass}</code>
+      <p className={`learn-trace-status is-${trace.status.toLowerCase()}`}>{describeLessonTraceStatus(trace.status)}</p>
+    </div>
     {view.runtimeError && <p className="learn-trace-error">Erro na execução: {view.runtimeError}</p>}
     {view.limitations.length > 0 && <ul className="learn-trace-limitations">
       {view.limitations.map((limitation, index) => <li key={index}>{limitation}</li>)}
@@ -241,22 +274,49 @@ function DiagnosticUnderstanding({ problem }: { problem: Problem | null }) {
   const education = problem?.education;
   const patternHtml = useMemo(() => education?.pattern ? highlightLearningJavaSource(education.pattern) : '', [education?.pattern]);
   if (!problem || !education) return <ContextEmpty title="Entenda seu código" message="Selecione um problema com explicação pedagógica para ver como raciocinar sobre ele." />;
-  return <article className="learn-diagnostic-understanding"><p className="learning-panel-kicker">Entendendo o problema</p><h2>{education.title}</h2><section><h3>O que aconteceu?</h3><p>{education.explanation}</p></section><section><h3>Como pensar sobre isso?</h3><p>{education.summary}</p></section><section><h3>Padrão de referência</h3><pre><code className="language-java" dangerouslySetInnerHTML={{ __html: patternHtml }} /></pre></section>{education.tip && <section className="learn-problem-tip"><strong>Dica</strong><span>{education.tip}</span></section>}<details><summary>Detalhes técnicos</summary><p>{problem.message} · linha {problem.startLine}, coluna {problem.startColumn}</p></details></article>;
+  return <article className="learn-diagnostic-understanding">
+    <header><code>{problem.fileName}:{problem.startLine}:{problem.startColumn}</code><h2>{education.title}</h2></header>
+    <div className="learn-understanding-grid">
+      <section><h3>O que aconteceu?</h3><p>{education.explanation}</p>
+        {education.summary && education.summary !== education.explanation && <p>{education.summary}</p>}
+      </section>
+      {education.pattern && <figure><figcaption>Padrão do diagnóstico</figcaption>
+        <pre><code className="language-java" dangerouslySetInnerHTML={{ __html: patternHtml }} /></pre>
+      </figure>}
+    </div>
+    {education.tip && <aside className="learn-problem-tip"><strong>Dica</strong><span>{education.tip}</span></aside>}
+    <details className="learn-problem-technical"><summary>Detalhes técnicos</summary><p>{problem.message}</p></details>
+  </article>;
 }
 
-function LearnOutput({ output, outputDropped, runState }: Pick<Props, 'output' | 'outputDropped' | 'runState'>) {
+function LearnOutput({ output, outputDropped, runState, mainClass }: Pick<Props, 'output' | 'outputDropped' | 'runState' | 'mainClass'>) {
   const outputRef = useRef<HTMLPreElement>(null);
   const visible = useMemo(() => windowRunOutput(output), [output]);
   useEffect(() => { if (outputRef.current) outputRef.current.scrollTop = outputRef.current.scrollHeight; }, [output]);
   const successful = runState.finished && !runState.stopped && runState.exitCode === 0;
   const status = runState.running ? 'Executando…' : runState.stopped ? 'Execução interrompida'
-    : successful ? 'Programa finalizado' : runState.finished ? `Processo finalizado com código de saída ${runState.exitCode ?? -1}`
-    : 'Execute a atividade para ver a saída.';
+    : successful ? 'Programa finalizado' : runState.finished ? 'Programa terminou com erro' : 'Aguardando execução';
   const hiddenChars = visible.droppedChars + outputDropped;
-  return <section className="learn-output"><header role="status" className={successful ? 'is-success' : ''}>{status}</header><pre ref={outputRef} aria-label="Saída do programa">
-    {hiddenChars > 0 && <span className="learn-output-dropped">…{hiddenChars.toLocaleString('pt-BR')} caracteres anteriores não exibidos — a exibição mostra apenas o final da saída…{'\n'}</span>}
-    {visible.chunks.map((chunk, index) => <span key={index} className={chunk.error ? 'is-error' : ''}>{chunk.text}</span>)}
-  </pre></section>;
+  const hasRun = runState.running || runState.finished || runState.stopped;
+  const StatusIcon = successful ? CircleCheck : CircleAlert;
+  return <section className={`learn-output${hasRun ? ' has-run' : ''}`}>
+    <div className="learn-output-console">
+      <header><Terminal size={15} aria-hidden="true" /><span>Console Java</span>{mainClass && <code>{mainClass}</code>}</header>
+      {hasRun || visible.chunks.length > 0 ? <pre ref={outputRef} aria-label="Saída do programa">
+        {hiddenChars > 0 && <span className="learn-output-dropped">…{hiddenChars.toLocaleString('pt-BR')} caracteres anteriores não exibidos{'\n'}</span>}
+        {visible.chunks.length ? visible.chunks.map((chunk, index) => <span key={index} className={chunk.error ? 'is-error' : ''}>{chunk.text}</span>)
+          : <span className="learn-output-dropped">{runState.running ? 'Aguardando saída…' : 'O programa não escreveu no console.'}</span>}
+      </pre> : <p className="learn-output-idle">Execute a atividade para ver a saída.</p>}
+    </div>
+    {hasRun && <aside className="learn-output-summary">
+      <h3>Execução</h3>
+      <p role="status" className={`learn-output-status${successful ? ' is-success' : ''}`}>
+        {runState.running ? <span className="learn-output-running" aria-hidden="true" /> : <StatusIcon size={15} aria-hidden="true" />}
+        {status}
+      </p>
+      {runState.finished && runState.exitCode !== null && <dl><div><dt>Código de saída</dt><dd>{runState.exitCode}</dd></div></dl>}
+    </aside>}
+  </section>;
 }
 
 function ContextEmpty({ title, message }: { title: string; message: string }) {

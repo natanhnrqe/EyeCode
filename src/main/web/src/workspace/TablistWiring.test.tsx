@@ -136,6 +136,26 @@ test('LearningPanel tabs wire each tab to its own panel and keep inactive panels
   expect(conceptsPanel.hasAttribute('hidden')).toBe(false);
 });
 
+test('practice guidance opens Dúvidas and verifying from it returns to the exercise', () => {
+  const verify = vi.fn();
+  const view = render(createElement(LearningPanel, {
+    session: {
+      ...sessionFixture(), phase: 'PRACTICE', canNext: false,
+      practice: { id: 'practice', files: [], entryFileId: 'main', instruction: [{ type: 'TEXT', text: 'Declare a variável.' }] }
+    },
+    verification: null, verifying: false, onVerify: verify,
+    onPrevious: () => {}, onNext: () => {}, onFinish: () => {}, hasDiagnostics: false, onShowProblems: () => {}
+  }));
+  const help = [...view.querySelectorAll('button')].find(button => button.textContent === 'Estou travado')!;
+  act(() => help.click());
+  expect(view.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('Dúvidas');
+
+  const check = [...view.querySelectorAll<HTMLButtonElement>('footer button')].find(button => button.textContent?.trim() === 'Verificar resposta')!;
+  act(() => check.click());
+  expect(verify).toHaveBeenCalledOnce();
+  expect(view.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe('Exercício');
+});
+
 const challengeWorkspace: ChallengeWorkspaceData = {
   path: '/challenges/ano-bissexto',
   mainFilePath: '/challenges/ano-bissexto/src/AnoBissexto.java',

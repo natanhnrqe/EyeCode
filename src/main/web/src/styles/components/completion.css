@@ -14,11 +14,11 @@
 }
 
 .completion-popup {
+  container: completion / inline-size;
   position: absolute;
   pointer-events: auto;
-  display: grid;
-  width: min(780px, calc(100vw - 16px));
-  max-height: min(760px, calc(100vh - 16px));
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border: 1px solid rgba(190,198,214,.28);
   border-radius: 10px;
@@ -29,8 +29,11 @@
 }
 
 .completion-list {
-  max-height: min(270px, 34vh);
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0;
   scrollbar-color: #666b73 rgba(0,0,0,.18);
   scrollbar-width: thin;
@@ -60,12 +63,12 @@
 
 .completion-row {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) minmax(90px, 140px) minmax(130px, 210px);
+  grid-template-columns: 18px minmax(0, 1fr) minmax(0, .36fr) minmax(0, .52fr);
   align-items: center;
   width: 100%;
-  min-height: 30px;
+  min-height: 26px;
   gap: 7px;
-  padding: 2px 12px;
+  padding: 2px 9px;
   border: 0;
   border-radius: 0;
   color: #c7cad1;
@@ -85,8 +88,8 @@
 }
 
 .completion-row img {
-  width: 19px;
-  height: 19px;
+  width: 16px;
+  height: 16px;
   object-fit: contain;
 }
 
@@ -123,22 +126,29 @@
 }
 
 .completion-owner {
+  grid-column: 4;
   color: #84b7ff;
 }
 
+.completion-return {
+  grid-column: 3;
+}
+
 .completion-details {
-  min-height: 112px;
-  padding: 14px 24px 16px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 9px 12px 11px;
   border-top: 1px solid rgba(255,255,255,.14);
   background: #1f2226;
-  font: 13px "Segoe UI", sans-serif;
+  font: 12px var(--font-ui);
 }
 
 .completion-detail-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 12px;
 }
 
 .completion-detail-title {
@@ -175,7 +185,8 @@
 
 .completion-detail-owner {
   display: flex;
-  flex: 0 1 300px;
+  flex: 0 1 auto;
+  max-width: 38%;
   min-width: 0;
   align-items: center;
   justify-content: flex-end;
@@ -197,7 +208,7 @@
 }
 
 .completion-details p {
-  margin: 9px 0 0;
+  margin: 6px 0 0;
   color: #c7cad1;
   line-height: 1.45;
 }
@@ -205,8 +216,8 @@
 .completion-detail-sections {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 36px;
-  margin-top: 18px;
+  gap: 12px;
+  margin-top: 10px;
 }
 
 .completion-detail-section {
@@ -234,7 +245,8 @@
 }
 
 .completion-detail-entry code {
-  flex: 0 0 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 2px 6px;
   border: 1px solid rgba(255,255,255,.08);
   border-radius: 4px;
@@ -299,36 +311,43 @@
 .completion-code-number { color: #e4b77b; }
 .completion-code-plain { color: #c6cad2; }
 
-@media (max-width: 900px) {
+@container completion (max-width: 540px) {
   .completion-row {
-    grid-template-columns: 20px minmax(0, 1fr) minmax(80px, 120px) minmax(100px, 160px);
+    grid-template-columns: 18px minmax(0, 1fr) minmax(0, .36fr);
+  }
+
+  .completion-owner {
+    display: none;
   }
 }
 
-@media (max-width: 620px) {
+@container completion (max-width: 345px) {
   .completion-row {
-    grid-template-columns: 20px minmax(0, 1fr) minmax(70px, 100px) minmax(0, 120px);
-    gap: 7px;
-    padding-inline: 8px;
+    grid-template-columns: 18px minmax(0, 1fr);
+  }
+
+  .completion-return {
+    display: none;
   }
 
   .completion-detail-header {
     align-items: flex-start;
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
   }
 
   .completion-detail-owner {
     flex-basis: auto;
+    max-width: 100%;
     justify-content: flex-start;
   }
 
   .completion-detail-sections {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 7px;
   }
 
   .completion-details {
-    padding-inline: 14px;
+    padding-inline: 8px;
   }
 }

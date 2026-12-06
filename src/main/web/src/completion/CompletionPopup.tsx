@@ -1,10 +1,11 @@
-import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import type {
   CompletionDetailSection,
   CompletionPopupState,
   MonacoCompletionItem
 } from './protocol';
 import { JavaExample } from './JavaExample';
+import { completionPopupLayout } from './completionPopupLayout';
 
 type Props = {
   state: CompletionPopupState;
@@ -278,19 +279,19 @@ const CompletionRow = memo(function CompletionRow({
     >
       <img src={iconUrl(item.kind)} alt="" />
 
-      <span className="completion-name">
+      <span className="completion-name" title={item.signature || item.label}>
         <strong>{highlightedLabel(item)}</strong>
         <span>{itemSignature.suffix}</span>
       </span>
 
       {item.returnType && (
-        <span className="completion-return">
+        <span className="completion-return" title={item.returnType}>
           {item.returnType}
         </span>
       )}
 
       {item.owner && (
-        <span className="completion-owner">
+        <span className="completion-owner" title={item.owner}>
           {item.owner}
         </span>
       )}
@@ -307,55 +308,8 @@ export function CompletionPopup({
   onSelect,
   onAccept
 }: Props) {
-  const popupRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const sessionRef = useRef(state.requestId);
-
-  const [position, setPosition] = useState(state.anchor);
-  const [placement, setPlacement] = useState<'above' | 'below' | null>(null);
-
-  useLayoutEffect(() => {
-    if (sessionRef.current === state.requestId) {
-      return;
-    }
-
-    sessionRef.current = state.requestId;
-    setPlacement(null);
-  }, [state.requestId]);
-
-  useLayoutEffect(() => {
-    const popup = popupRef.current;
-
-    if (!popup) {
-      return;
-    }
-
-    const bounds = popup.getBoundingClientRect();
-
-    const left = Math.min(
-      Math.max(8, state.anchor.left),
-      Math.max(8, window.innerWidth - bounds.width - 8)
-    );
-
-    if (placement === null) {
-      setPlacement(
-        state.anchor.top + bounds.height <= window.innerHeight - 8
-          ? 'below'
-          : 'above'
-      );
-
-      return;
-    }
-
-    const top = placement === 'below'
-      ? Math.min(
-          state.anchor.top,
-          Math.max(8, window.innerHeight - bounds.height - 8)
-        )
-      : Math.max(8, state.anchor.top - bounds.height);
-
-    setPosition({ left, top });
-  }, [placement, state.anchor, state.items]);
+  const layout = completionPopupLayout(state, window.innerWidth, window.innerHeight);
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -376,7 +330,7 @@ export function CompletionPopup({
     } else if (selectedBottom > visibleBottom) {
       list.scrollTop = selectedBottom - list.clientHeight;
     }
-  }, [state.selectedIndex]);
+  }, [state.selectedIndex, state.items, layout.listMaxHeight]);
 
   const selected = state.items[state.selectedIndex];
   const selectedSignature = selected ? signature(selected) : null;
@@ -398,11 +352,13 @@ export function CompletionPopup({
 
   return (
     <section
-      ref={popupRef}
       className="completion-popup"
       style={{
-        left: position.left,
-        top: position.top
+        left: layout.left,
+        top: layout.top,
+        width: layout.width,
+        maxHeight: layout.maxHeight,
+        transform: layout.opensAbove ? 'translateY(-100%)' : undefined
       }}
       role="listbox"
       aria-label="Sugestões de código"
@@ -410,6 +366,7 @@ export function CompletionPopup({
       <div
         ref={listRef}
         className="completion-list"
+        style={{ maxHeight: layout.listMaxHeight }}
       >
         {state.items.map((item, index) => (
           <CompletionRow
@@ -423,15 +380,15 @@ export function CompletionPopup({
         ))}
       </div>
 
-      {selected && selectedSignature && (
-        <footer className="completion-details">
+      {selected && selectedSignature && layout.maxHeight >= 82 && (
+        <footer className="completion-details" key={state.selectedIndex}>
           <div className="completion-detail-header">
             <div className="completion-detail-title">
               {selected.returnType && (
                 <span>{selected.returnType}</span>
               )}
 
-              <strong>
+              <strong title={selected.signature || selected.label}>
                 {selectedSignature.name}
                 <span>{selectedSignature.suffix}</span>
               </strong>
@@ -444,7 +401,7 @@ export function CompletionPopup({
                   alt=""
                 />
 
-                <span>{selected.owner}</span>
+                <span title={selected.owner}>{selected.owner}</span>
               </div>
             )}
           </div>

@@ -33,14 +33,19 @@ export type CompletionResponse = {
 
 export type CompletionAnchor = { left: number; top: number };
 
+export type CompletionGeometry = {
+  anchor: CompletionAnchor;
+  caretTop: number;
+  editorBounds: Pick<DOMRectReadOnly, 'left' | 'top' | 'right' | 'bottom'>;
+};
+
 export type CompletionPopupState = {
   requestId: string;
   uri: string;
   version: number;
   items: MonacoCompletionItem[];
   selectedIndex: number;
-  anchor: CompletionAnchor;
-};
+} & CompletionGeometry;
 
 export type CompletionDetailEntry = {
   name: string;
