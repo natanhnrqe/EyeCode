@@ -105,7 +105,7 @@ test('LearnContextPanel tabs behave as a tablist wired to the shared panel', () 
 test('LearningPanel tabs wire each tab to its own panel and keep inactive panels hidden', () => {
   const view = render(createElement(LearningPanel, {
     session: sessionFixture(), verification: null, verifying: false,
-    onVerify: () => {}, onPrevious: () => {}, onNext: () => {}, onExit: () => {},
+    onVerify: () => {}, onPrevious: () => {}, onNext: () => {}, onFinish: () => {},
     hasDiagnostics: false, onShowProblems: () => {}
   }));
 

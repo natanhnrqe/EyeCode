@@ -15,6 +15,7 @@ import type { DocumentationPage } from '../documentation/protocol';
 import { LearningCard } from '../learning/LearningCard';
 import type { LearningPopupState } from '../learning/protocol';
 import { LearnExplorer, LearnWorkspace, type LearnNavigationState } from '../lessons/LearnWorkspace';
+import { canFinishLesson } from '../lessons/learnExplorerModel';
 import { LessonAnnotation } from '../lessons/LessonAnnotation';
 import { selectLessonDiagnosticEducation } from '../lessons/lessonEducationModel';
 import { LessonEditorController } from '../lessons/LessonEditorController';
@@ -103,6 +104,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   const [learnNavigation, setLearnNavigation] = useState<LearnNavigationState>({ screen: 'HOME' });
   const [activeLearnTrackId, setActiveLearnTrackId] = useState<string | null>(null);
   const [lessonOrigin, setLessonOrigin] = useState<LearnNavigationState>({ screen: 'HOME' });
+  const [completedLessonIds, setCompletedLessonIds] = useState<ReadonlySet<string>>(() => new Set());
   const [lessonSession, setLessonSession] = useState<LessonSession | null>(null);
   const [lessonPresentationReady, setLessonPresentationReady] = useState(false);
   const lessonSessionRef = useRef<LessonSession | null>(null);
@@ -112,6 +114,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   const [lessonsError, setLessonsError] = useState('');
   const [practiceVerification, setPracticeVerification] = useState<PracticeVerificationResult | null>(null);
   const [practiceVerifying, setPracticeVerifying] = useState(false);
+  const lessonControlsBusy = lessonBusy || practiceVerifying;
   const [projectDockLayout, setProjectDockLayout] = useState<DockNode>(() => projectDockTree);
   const [learnPracticeDockLayout, setLearnPracticeDockLayout] = useState<DockNode>(() => learnPracticeDockTree);
   const [challengeDockLayout, setChallengeDockLayout] = useState<DockNode>(() => challengeDockTree);
@@ -256,6 +259,10 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
         service.clearDiagnostics();
       }
       if (event.channel === 'workspace' && event.name === 'reset') {
+        ++lessonRequest.current;
+        setLessonBusy(false);
+        setPracticeVerification(null);
+        setPracticeVerifying(false);
         const session = lessonSessionRef.current;
         if (session) {
           void bridge.request('lessons', 'session/close', { sessionId: session.sessionId });
@@ -597,6 +604,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
       context: 'lesson',
       lessonWorkspace: { files: lessonEditor.executionFiles(), mainClass: lessonSession.workspace!.mainClass }
     } : {};
+    if (lessonRunnable && name !== 'stop') setLearnContextTab('output');
     try {
       await bridge.request('run', name, payload);
       if (lessonRunnable && name !== 'stop') {
@@ -680,12 +688,14 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   }
 
   function openLessons() {
+    setMessage('');
     setActiveLearnTrackId(null);
     setLearnNavigation({ screen: 'HOME' });
     setMode('LEARN');
   }
 
   async function leaveProject() {
+    if (lessonControlsBusy) return;
     if (lessonSessionRef.current) await closeLesson();
     setMode('WELCOME');
   }
@@ -702,6 +712,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
 
   async function startLesson(lesson: LessonDescriptor) {
     const requestId = ++lessonRequest.current;
+    setMessage('');
     setPracticeVerification(null);
     setPracticeVerifying(false);
     setLessonBusy(true);
@@ -709,20 +720,20 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
       const session = await bridge.request<LessonSession>('lessons', 'session/start', { lessonId: lesson.id });
       if (requestId !== lessonRequest.current) return;
       setLessonPresentationReady(false);
-       if (session.kind === 'THEORY') lessonEditor.exit();
-       else if (session.workspace) openLessonWorkspace(session);
+      if (session.kind === 'THEORY') lessonEditor.exit();
+      else if (session.workspace) openLessonWorkspace(session);
       setActiveLessonFileId(lessonEditor.activeFileId());
       lessonSessionRef.current = session;
       setLessonSession(session);
       setLearnNavigation({ screen: 'LESSON' });
-      setMessage('');
+      setLearnContextTab('problems');
     } catch (error) { if (requestId === lessonRequest.current) setMessage(formatError(error)); }
     finally { if (requestId === lessonRequest.current) setLessonBusy(false); }
   }
 
   async function changeLessonStep(action: 'next' | 'previous') {
     const current = lessonSessionRef.current;
-    if (!current) return;
+    if (!current || lessonControlsBusy || !(action === 'next' ? current.canNext : current.canPrevious)) return;
     lessonEditor.cancelAnimation();
     setPracticeVerification(null);
     setPracticeVerifying(false);
@@ -731,9 +742,9 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
     try {
       const session = await bridge.request<LessonSession>('lessons', `session/${action}`, { sessionId: current.sessionId });
       if (requestId !== lessonRequest.current || lessonSessionRef.current?.sessionId !== session.sessionId) return;
-       if (session.kind === 'THEORY') lessonEditor.exit();
-       else if (!lessonEditor.lessonUri() && session.workspace) openLessonWorkspace(session);
-       else lessonEditor.applySession(session);
+      if (session.kind === 'THEORY') lessonEditor.exit();
+      else if (!lessonEditor.lessonUri() && session.workspace) openLessonWorkspace(session);
+      else lessonEditor.applySession(session);
       lessonSessionRef.current = session;
       setLessonSession(session);
       setActiveLessonFileId(lessonEditor.activeFileId());
@@ -744,7 +755,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   async function verifyPractice() {
     const current = lessonSessionRef.current;
     const source = lessonEditor.practiceSource();
-    if (!current || current.phase !== 'PRACTICE' || !current.practice || source === null || practiceVerifying) return;
+    if (!current || current.phase !== 'PRACTICE' || !current.practice || source === null || lessonControlsBusy) return;
     const requestId = ++lessonRequest.current;
     const sessionId = current.sessionId;
     const practiceId = current.practice.id;
@@ -766,40 +777,53 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
 
   async function closeLesson() {
     const session = lessonSessionRef.current;
-    if (runState.running) {
-      try { await bridge.request('run', 'stop', {}); }
-      catch (error) { setMessage(formatError(error)); }
-    }
+    if (!session) return;
+    const requestId = ++lessonRequest.current;
+    setLessonBusy(true);
     lessonEditor.cancelAnimation();
     setPracticeVerification(null);
     setPracticeVerifying(false);
+    if (runState.running) {
+      try { await bridge.request('run', 'stop', {}); }
+      catch (error) { if (requestId === lessonRequest.current) setMessage(formatError(error)); }
+    }
+    if (requestId !== lessonRequest.current) return;
     setLessonTrace(null);
     setLessonTraceCapturing(false);
     expectedTraceIdRef.current = 0;
-    if (!session) return;
-    ++lessonRequest.current;
-    setLessonBusy(false);
     try { await bridge.request('lessons', 'session/close', { sessionId: session.sessionId }); }
-    catch (error) { setMessage(formatError(error)); }
+    catch (error) { if (requestId === lessonRequest.current) setMessage(formatError(error)); }
     finally {
-      const lessonUris = lessonEditor.documents().map(document => document.uri);
-      lessonEditor.exit();
-      setDocuments(items => items.filter(document => !lessonUris.includes(document.uri)));
-      setActiveUri(service.activeModelUri());
-      lessonSessionRef.current = null;
-      setLessonSession(null);
-      setActiveLessonFileId(null);
+      if (requestId === lessonRequest.current) {
+        const lessonUris = lessonEditor.documents().map(document => document.uri);
+        lessonEditor.exit();
+        setDocuments(items => items.filter(document => !lessonUris.includes(document.uri)));
+        setActiveUri(service.activeModelUri());
+        lessonSessionRef.current = null;
+        setLessonSession(null);
+        setActiveLessonFileId(null);
+        setLessonBusy(false);
+      }
     }
   }
 
   async function leaveLearn() {
+    if (lessonControlsBusy) return;
     await closeLesson();
     setMode(challenge ? 'PROJECT' : 'WELCOME');
   }
 
   async function returnToLearnTopic() {
+    if (lessonControlsBusy) return;
     await closeLesson();
     setLearnNavigation(lessonOrigin.screen === 'LESSON' ? { screen: 'HOME' } : lessonOrigin);
+  }
+
+  function finishLesson() {
+    const session = lessonSessionRef.current;
+    if (!session || lessonControlsBusy || !canFinishLesson(session)) return;
+    setCompletedLessonIds(ids => new Set(ids).add(session.lessonId));
+    void returnToLearnTopic();
   }
 
   function activateLessonFile(uri: string): boolean {
@@ -817,12 +841,14 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   }
 
   async function returnToLearnHome() {
+    if (lessonControlsBusy) return;
     await closeLesson();
     setActiveLearnTrackId(null);
     setLearnNavigation({ screen: 'HOME' });
   }
 
   async function returnToLearnRoadmap() {
+    if (lessonControlsBusy) return;
     const lesson = selectedLearnLesson;
     await closeLesson();
     if (!lesson) return setLearnNavigation({ screen: 'HOME' });
@@ -831,6 +857,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   }
 
   async function returnToLearnTopicFromBreadcrumb() {
+    if (lessonControlsBusy) return;
     const lesson = selectedLearnLesson;
     await closeLesson();
     if (!lesson) return setLearnNavigation({ screen: 'HOME' });
@@ -839,7 +866,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   }
 
   async function openLearnLesson(lesson: LessonDescriptor, path: string[]) {
-    if (!lesson.executable) return;
+    if (!lesson.executable || lessonControlsBusy) return;
     const currentSession = lessonSessionRef.current;
     if (currentSession?.lessonId === lesson.id) return;
     if (currentSession) await closeLesson();
@@ -871,7 +898,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   const learnNavigationVisible = learnMode && learnNavigation.screen !== 'LESSON';
   const editorVisible = (projectMode && activeDocument?.kind !== 'documentation' && activeDocument?.kind !== 'guide')
     || (learnMode && !learnNavigationVisible && lessonSession?.kind !== 'THEORY');
-  const lessonRunAvailable = learnMode && lessonSession?.phase === 'PRACTICE' && !!lessonSession.workspace && !!lessonEditor.lessonUri();
+  const lessonRunAvailable = learnMode && lessonSession?.phase === 'PRACTICE' && !!lessonSession.workspace && !!lessonEditor.lessonUri() && !lessonControlsBusy;
   const runAvailable = projectMode ? runState.configurations.length > 0 : lessonRunAvailable;
   useEffect(() => {
     if (!challengeMode || !challengeController?.tests.length) return;
@@ -886,11 +913,17 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   }, [challengeMode, challengeController, runState.running]);
 
   const toolbar = <TopToolbar learnMode={learnMode} projectName={projectMode || challenge ? workspace.project?.name : undefined} projectPath={projectMode ? workspace.project?.path : undefined} recentProjects={workspace.recentProjects} runState={runState} runAvailable={runAvailable}
+    lessonMainClass={learnMode ? lessonSession?.workspace?.mainClass : undefined}
     onNewProject={() => setNewProjectOpen(true)} onOpenProject={() => void openProject()} onNewFile={() => void newDocument()}
     onOpenRecentProject={path => void openProject(path)} onRemoveRecentProject={path => void removeRecentProject(path)} onWelcome={() => challenge ? learnMode ? void leaveLearn() : void exitChallenge() : void leaveProject()} onRun={() => void run('run')} onRerun={() => void run('rerun')}
     onStop={() => void run('stop')} onSelectConfiguration={id => void selectConfiguration(id)}
     onOpenSearch={() => setSidePanel('search')} onOpenSettings={() => setSidePanel('settings')}
     onWindowAction={action => void windowAction(action)}
+    learnBack={learnMode ? {
+      label: learnNavigationVisible ? challenge ? 'Voltar ao desafio' : 'Voltar à tela inicial' : 'Voltar às aulas',
+      disabled: lessonControlsBusy,
+      onBack: () => void (learnNavigationVisible ? leaveLearn() : returnToLearnTopic())
+    } : undefined}
     challenge={challengeMode && challenge && challengeController ? {
       className: challenge.mainFilePath.split(/[/\\]/).pop()?.replace(/\.java$/, '') ?? challengeController.challenge.title,
       operation: leavingChallenge ? 'leaving' : challengeController.operation,
@@ -914,7 +947,8 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   } : undefined;
   const renderPane = (paneId: WorkspacePaneId) => {
     if (paneId === 'explorer') return <aside className="side-panel">
-      {learnMode ? (!learnNavigationVisible ? <LearnExplorer activeTrackId={activeLearnTrackId} catalog={lessonsCatalog} selectedLessonId={lessonSession?.lessonId ?? selectedLearnLesson?.id ?? null} completedLessonId={lessonSession?.practiceCompleted ? lessonSession.lessonId : null}
+      {learnMode ? (!learnNavigationVisible ? <LearnExplorer activeTrackId={activeLearnTrackId} catalog={lessonsCatalog} selectedLessonId={lessonSession?.lessonId ?? selectedLearnLesson?.id ?? null}
+        completedLessonIds={completedLessonIds} busy={lessonControlsBusy}
         files={lessonSession?.kind === 'PRACTICE' ? lessonEditor.lessonFiles() : []} activeFileId={activeLessonFileId}
         onOpenFile={fileId => { const uri = lessonEditor.lessonUriFor(fileId); if (uri) activateLessonFile(uri); }} onOpenLesson={openLearnLesson} /> : null) : sidePanel === 'project' ? <ProjectExplorer project={workspace.project} childrenByPath={childrenByPath}
         reveal={challengeMode ? challengeReveal : workspace.reveal} treeChangedPath={treeChangedPath} treeRefreshRevision={treeRefreshRevision} onLoadChildren={loadChildren} onOpenFile={openFile}
@@ -938,7 +972,12 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
         {projectMode && activeDocument?.kind === 'guide' && !docsFullscreenActive && renderGuideArticle}
         {projectMode && !documents.length && <div className="workspace-empty"><div className="empty-mark">EC</div><h1>Comece a programar</h1>
           <span>Abra um arquivo pelo painel Projeto ou crie algo novo.</span><div><button type="button" className="primary-action" onClick={() => setNewJavaClassOpen(true)}>Nova Classe Java</button></div></div>}
-        {learnMode && !lessonSession && <div className="workspace-empty"><div className="empty-mark">EC</div><h1>{selectedLearnLesson?.title ?? 'Tipos Primitivos'}</h1><span>Inicie a aula para carregar o exemplo no editor.</span>{selectedLearnLesson?.executable && <button type="button" className="primary-action" onClick={() => startLesson(selectedLearnLesson)}>Iniciar aula</button>}</div>}
+        {learnMode && !lessonSession && <div className="workspace-empty"><h1>{selectedLearnLesson?.title ?? 'Aulas'}</h1>
+          {lessonBusy ? <span role="status">Abrindo aula…</span> : <>
+            {message && <span role="alert">{message}</span>}
+            {selectedLearnLesson?.executable && <button type="button" className="primary-action" onClick={() => startLesson(selectedLearnLesson)}>Iniciar aula</button>}
+          </>}
+        </div>}
         {projectMode && <EditorDiagnosticStrip state={diagnostics} onNavigate={navigateProblem} />}
       </section>;
       const renderGroupNode = (node: EditorGroupNode, splitPath: string): ReactNode => {
@@ -999,8 +1038,9 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
             : <ChallengeRightPanel controller={challengeController} onCollapse={() => setChallengePanelCollapsed(true)}
                 onRun={verifyChallenge} runBlocked={runState.running || leavingChallenge} onOpenDocumentation={id => { void openDocumentationPage(id); }} />;
       }
-      return lessonSession ? <LearningPanel session={lessonSession} verification={practiceVerification} verifying={practiceVerifying} onVerify={() => void verifyPractice()} onPrevious={() => void changeLessonStep('previous')}
-        onNext={() => void changeLessonStep('next')} onExit={() => void returnToLearnTopic()} hasDiagnostics={(diagnostics?.results ?? []).some(result => result.diagnostics.length > 0)}
+      return lessonSession ? <LearningPanel session={lessonSession} lessonTitle={selectedLearnLesson?.title} busy={lessonBusy}
+        verification={practiceVerification} verifying={practiceVerifying} onVerify={() => void verifyPractice()} onPrevious={() => void changeLessonStep('previous')}
+        onNext={() => void changeLessonStep('next')} onFinish={finishLesson} hasDiagnostics={(diagnostics?.results ?? []).some(result => result.diagnostics.length > 0)}
         category={learnPath[0]} topic={learnPath[1]}
         onShowProblems={() => selectLearnContextTab('problems')} /> : null;
     }
@@ -1021,10 +1061,11 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
    editorSurfaceBounds.width > 0 &&
     editorSurfaceBounds.height > 0;
   const learnStatusBreadcrumbs = learnMode && lessonSession ? [
-    { label: learnPath[0] ?? 'Aulas', onClick: () => void returnToLearnHome() },
-    { label: learnPath[1] ?? 'Aulas', onClick: () => void returnToLearnRoadmap() },
-    { label: learnPath[2] ?? lessonSession.title, onClick: () => void returnToLearnTopicFromBreadcrumb() },
-    { label: activeLessonDocument?.displayName ?? lessonSession.workspace?.files.find(file => file.id === lessonSession.workspace!.entryFileId)?.name ?? lessonSession.title }
+    { label: 'Aulas', onClick: lessonControlsBusy ? undefined : () => void returnToLearnHome() },
+    { label: learnPath[0], onClick: lessonControlsBusy ? undefined : () => void returnToLearnRoadmap() },
+    { label: learnPath[1], onClick: lessonControlsBusy ? undefined : () => void returnToLearnTopicFromBreadcrumb() },
+    { label: learnPath[2] ?? lessonSession.title },
+    ...(activeLessonDocument ? [{ label: activeLessonDocument.displayName }] : [])
   ] : undefined;
   const canDockDrop = (paneId: WorkspacePaneId, targetId: WorkspacePaneId, side: 'LEFT' | 'RIGHT' | 'TOP' | 'BOTTOM') =>
     dockRules !== null && moveDockPane(dockTree, paneId, targetId, side, dockRules) !== null;
@@ -1122,6 +1163,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
         </>}
       </nav> : !learnNavigationVisible && <nav className="activity-bar learn-activity-bar" aria-label="Navegação da aula"><button type="button" className={!learnExplorerCollapsed ? 'is-active' : ''} onClick={() => setLearnExplorerCollapsed(value => !value)} aria-label={learnExplorerCollapsed ? 'Mostrar aulas' : 'Ocultar aulas'} aria-expanded={!learnExplorerCollapsed}><EyeCodeIcon name="learn" /><span className="activity-label">Aulas</span></button></nav>}
       {learnNavigationVisible && <LearnWorkspace navigation={learnNavigation} catalog={lessonsCatalog} error={lessonsError}
+        completedLessonIds={completedLessonIds} busy={lessonBusy} actionError={message} onRetry={() => setLessonsError('')}
         onHome={() => { setActiveLearnTrackId(null); setLearnNavigation({ screen: 'HOME' }); }}
         onOpenRoadmap={categoryId => { setActiveLearnTrackId(categoryId); setLearnNavigation({ screen: 'ROADMAP', categoryId }); }}
         onOpenTopic={(categoryId, topicId) => { setActiveLearnTrackId(categoryId); setLearnNavigation({ screen: 'TOPIC', categoryId, topicId }); }}

@@ -43,12 +43,12 @@ export function LearnContextPanel({ active, output, outputDropped, runState, dia
   }, [diagnostics, documents]);
   const selectedProblem = problems.find(problem => problem.key === selectedProblemKey) ?? problems[0] ?? null;
 
-  const traceView = trace ? buildLessonTraceView(trace) : null;
+  const traceView = useMemo(() => trace ? buildLessonTraceView(trace) : null, [trace]);
   const tracePhase = lessonTracePhase(capturing, trace);
   const [selectedStepIndex, setSelectedStepIndex] = useState<number | null>(null);
   useEffect(() => {
     setSelectedStepIndex(traceView ? defaultStepIndex(traceView) : null);
-  }, [trace]);
+  }, [traceView]);
   const selectedStep = traceView ? stepByIndex(traceView, selectedStepIndex) : null;
 
   const ariaTabs = useAriaTabs<LearnContextTab>({
@@ -248,11 +248,14 @@ function LearnOutput({ output, outputDropped, runState }: Pick<Props, 'output' |
   const outputRef = useRef<HTMLPreElement>(null);
   const visible = useMemo(() => windowRunOutput(output), [output]);
   useEffect(() => { if (outputRef.current) outputRef.current.scrollTop = outputRef.current.scrollHeight; }, [output]);
-  const status = runState.running ? 'Executando…' : runState.finished ? runState.exitCode === 0 ? 'Programa finalizado' : `Processo finalizado com código de saída ${runState.exitCode ?? -1}` : 'Execute a atividade para ver a saída.';
+  const successful = runState.finished && !runState.stopped && runState.exitCode === 0;
+  const status = runState.running ? 'Executando…' : runState.stopped ? 'Execução interrompida'
+    : successful ? 'Programa finalizado' : runState.finished ? `Processo finalizado com código de saída ${runState.exitCode ?? -1}`
+    : 'Execute a atividade para ver a saída.';
   const hiddenChars = visible.droppedChars + outputDropped;
-  return <section className="learn-output"><header className={runState.finished && runState.exitCode === 0 ? 'is-success' : ''}>{status}</header><pre ref={outputRef}>
+  return <section className="learn-output"><header role="status" className={successful ? 'is-success' : ''}>{status}</header><pre ref={outputRef} aria-label="Saída do programa">
     {hiddenChars > 0 && <span className="learn-output-dropped">…{hiddenChars.toLocaleString('pt-BR')} caracteres anteriores não exibidos — a exibição mostra apenas o final da saída…{'\n'}</span>}
-    {visible.chunks.length ? visible.chunks.map((chunk, index) => <span key={index} className={chunk.error ? 'is-error' : ''}>{chunk.text}</span>) : 'A saída do programa aparecerá aqui.'}
+    {visible.chunks.map((chunk, index) => <span key={index} className={chunk.error ? 'is-error' : ''}>{chunk.text}</span>)}
   </pre></section>;
 }
 

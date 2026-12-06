@@ -25,6 +25,8 @@ type Props = {
   recentProjects: RecentProject[];
   runState: RunState;
   runAvailable: boolean;
+  lessonMainClass?: string;
+  learnBack?: { label: string; disabled: boolean; onBack(): void };
   challenge?: {
     className: string;
     operation: string | null;
@@ -50,7 +52,7 @@ type Props = {
   onWindowAction(action: 'windowMinimize' | 'windowToggleMaximize' | 'windowClose'): void;
 };
 
-export function TopToolbar({ learnMode = false, projectName, projectPath, branch, recentProjects, runState, runAvailable, challenge, onNewProject, onOpenProject, onNewFile, onOpenRecentProject, onRemoveRecentProject, onWelcome, onRun, onRerun, onStop, onSelectConfiguration, onOpenSearch, onOpenSettings, onWindowAction }: Props) {
+export function TopToolbar({ learnMode = false, projectName, projectPath, branch, recentProjects, runState, runAvailable, lessonMainClass, learnBack, challenge, onNewProject, onOpenProject, onNewFile, onOpenRecentProject, onRemoveRecentProject, onWelcome, onRun, onRerun, onStop, onSelectConfiguration, onOpenSearch, onOpenSettings, onWindowAction }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [maximized, setMaximized] = useState(false);
@@ -63,6 +65,7 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
     return electron.onMaximizeChange(setMaximized);
   }, []);
   const otherRecentProjects = recentProjects.filter(project => project.path !== projectPath);
+  const runClassName = challenge?.className ?? lessonMainClass;
   const startDrag = (event: React.PointerEvent<HTMLElement>) => {
     if ((event.target as HTMLElement).closest('button,a,input,select,textarea,summary,[role="button"],[role="tab"]')) return;
     dragPointer.current = event.pointerId;
@@ -127,7 +130,7 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
       {learnMode && <span className="toolbar-mode-indicator" aria-label="Modo Aprender">Aprender <span aria-hidden="true">⌄</span></span>}
       <div className="toolbar-config">
         <img src={ToolbarCoffee} alt="" width={14} height={14} aria-hidden />
-        {challenge ? <span className="toolbar-challenge-config" title={challenge.className}>{challenge.className}</span>
+        {runClassName ? <span className={challenge ? 'toolbar-challenge-config' : 'toolbar-lesson-config'} title={runClassName}>{runClassName}</span>
         : <select value={runState.selectedConfigurationId} onChange={event => onSelectConfiguration(event.target.value)}
           aria-label="Configuração de execução" disabled={!runState.configurations.length}>
           {runState.configurations.length === 0 && <option value="">Nenhuma configuração</option>}
@@ -135,7 +138,7 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
             {configuration.name}
           </option>)}
         </select>}
-        {!challenge && <ChevronDown size={12} aria-hidden />}
+        {!runClassName && <ChevronDown size={12} aria-hidden />}
       </div>
       {challenge ? <button type="button" className="toolbar-run" onClick={challenge.onRun}
         disabled={!challenge.canRun || !!challenge.operation || runState.running}
@@ -145,7 +148,7 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
         disabled={runState.running ? !runState.rerunAvailable : !runAvailable}
         aria-label={runState.running ? learnMode ? 'Reexecutando...' : 'Rerun' : learnMode ? 'Executar' : 'Run'}
         title={runState.running ? 'Rerun' : 'Run'}>
-        <img src={runState.running ? ToolbarRun : ToolbarFolderOpen} alt="" width={15} height={15} aria-hidden />
+        {learnMode ? <Play size={15} aria-hidden /> : <img src={runState.running ? ToolbarRun : ToolbarFolderOpen} alt="" width={15} height={15} aria-hidden />}
         <span className="toolbar-run-label">{runState.running ? 'Rerun' : 'Run'}</span>
       </button>}
       {!learnMode && <button type="button" className="toolbar-icon" disabled aria-label="Debug" title="Debug (em breve)">
@@ -174,6 +177,8 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
       </button>}
     </div>
     <div className="toolbar-actions">
+      {learnBack && <button type="button" className="toolbar-learn-back" onClick={learnBack.onBack} disabled={learnBack.disabled}
+        title={learnBack.label} aria-label={learnBack.label}><ArrowLeft size={15} aria-hidden="true" /><span>{learnBack.label}</span></button>}
       {challenge ? <>
         <span className={`toolbar-challenge-save${challenge.saved ? ' is-saved' : ''}`} role="status">
           {challenge.saved ? 'Salvo' : 'Salvando…'}

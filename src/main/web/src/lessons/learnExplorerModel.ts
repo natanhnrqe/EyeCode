@@ -1,4 +1,4 @@
-import type { LearningCategory, LearningTopic, LessonDescriptor, LessonsCatalog } from './protocol';
+import type { LearningCategory, LearningTopic, LessonDescriptor, LessonSession, LessonsCatalog } from './protocol';
 
 export type LearnLessonStatus = 'completed' | 'current' | 'available' | 'soon';
 
@@ -27,15 +27,15 @@ export type LearnExplorerCategory = {
 
 export type LearnExplorerModelOptions = {
   selectedLessonId?: string | null;
-  completedLessonId?: string | null;
+  completedLessonIds?: ReadonlySet<string>;
 };
 
 export function lessonStatus(
   lesson: LessonDescriptor,
   selectedLessonId: string | null = null,
-  completedLessonId: string | null = null
+  completedLessonIds?: ReadonlySet<string>
 ): LearnLessonStatus {
-  if (completedLessonId !== null && lesson.id === completedLessonId) return 'completed';
+  if (completedLessonIds?.has(lesson.id)) return 'completed';
   if (selectedLessonId !== null && lesson.id === selectedLessonId) return 'current';
   return lesson.executable ? 'available' : 'soon';
 }
@@ -66,14 +66,14 @@ function summarizeTopics(topics: LearnExplorerTopic[]): { total: number; availab
 
 export function buildLearnExplorer(catalog: LessonsCatalog, options: LearnExplorerModelOptions = {}): LearnExplorerCategory[] {
   const selectedLessonId = options.selectedLessonId ?? null;
-  const completedLessonId = options.completedLessonId ?? null;
+  const completedLessonIds = options.completedLessonIds;
   return catalog.categories.map(category => {
     const topics = category.topics.map(topic => {
       const lessons = topic.lessons.map(lesson => ({
         lesson,
         path: learnLessonPath(category, topic, lesson),
         practice: isPracticeLesson(lesson),
-        status: lessonStatus(lesson, selectedLessonId, completedLessonId)
+        status: lessonStatus(lesson, selectedLessonId, completedLessonIds)
       }));
       return { topic, lessons, ...summarizeLessons(lessons) };
     });
@@ -111,28 +111,36 @@ export function learnExplorerTotals(model: LearnExplorerCategory[]): LearnExplor
 export function nextAvailableLesson(
   model: LearnExplorerCategory[],
   selectedLessonId: string | null = null,
-  completedLessonId: string | null = null
 ): LearnExplorerLesson | null {
   const lessons = model.flatMap(category => category.topics.flatMap(topic => topic.lessons));
-  const anchor = selectedLessonId ?? completedLessonId;
-  const start = anchor ? lessons.findIndex(entry => entry.lesson.id === anchor) : -1;
-  const ordered = start >= 0 ? [...lessons.slice(start + 1), ...lessons.slice(0, start + 1)] : lessons;
+  const start = lessons.findIndex(entry => entry.lesson.id === selectedLessonId);
+  const ordered = start >= 0 ? [...lessons.slice(start + 1), ...lessons.slice(0, start)] : lessons;
   return ordered.find(entry => entry.lesson.executable && entry.status !== 'completed') ?? null;
 }
 
+export function canFinishLesson(session: LessonSession): boolean {
+  if (session.state !== 'ACTIVE' || session.currentStep + 1 !== session.totalSteps) return false;
+  if (session.phase === 'PRACTICE') return session.practiceCompleted;
+  return session.phase === 'COMPLETED' || !session.canNext;
+}
+
+function searchText(text: string): string {
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR');
+}
+
 export function filterLearnExplorer(model: LearnExplorerCategory[], query: string): LearnExplorerCategory[] {
-  const needle = query.trim().toLocaleLowerCase('pt-BR');
+  const needle = searchText(query.trim());
   if (!needle) return model;
   const categories: LearnExplorerCategory[] = [];
   for (const category of model) {
-    const categoryMatches = category.category.title.toLocaleLowerCase('pt-BR').includes(needle);
+    const categoryMatches = searchText(category.category.title).includes(needle);
     const topics: LearnExplorerTopic[] = [];
     for (const topic of category.topics) {
-      const topicMatches = categoryMatches || topic.topic.title.toLocaleLowerCase('pt-BR').includes(needle);
+      const topicMatches = categoryMatches || searchText(topic.topic.title).includes(needle);
       const lessons = topicMatches ? topic.lessons : topic.lessons.filter(entry =>
-        entry.lesson.title.toLocaleLowerCase('pt-BR').includes(needle)
-        || entry.lesson.description.toLocaleLowerCase('pt-BR').includes(needle)
-        || entry.lesson.concepts.some(concept => concept.toLocaleLowerCase('pt-BR').includes(needle)));
+        searchText(entry.lesson.title).includes(needle)
+        || searchText(entry.lesson.description).includes(needle)
+        || entry.lesson.concepts.some(concept => searchText(concept).includes(needle)));
       if (!lessons.length) continue;
       topics.push({ topic: topic.topic, lessons, ...summarizeLessons(lessons) });
     }

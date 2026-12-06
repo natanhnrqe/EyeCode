@@ -36,6 +36,7 @@ public final class LessonSession {
         } else if (currentStepIndex < content.steps().size() - 1) {
             currentStepIndex++;
             currentPresentationIndex = 0;
+            practiceCompleted = false;
             phase = LessonSessionPhase.PRESENTATION;
         }
         navigationDirection = previousStep != currentStepIndex || previousPresentation != currentPresentationIndex || previousPhase != phase

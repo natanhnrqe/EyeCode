@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { LessonDescriptor, LessonsCatalog } from './protocol';
-import { availableLessons, buildLearnExplorer, filterLearnExplorer, findLessonLocation, isPracticeLesson, learnExplorerTotals, lessonStatus, nextAvailableLesson, withoutCompletedLessons } from './learnExplorerModel';
+import type { LessonDescriptor, LessonSession, LessonsCatalog } from './protocol';
+import { availableLessons, buildLearnExplorer, canFinishLesson, filterLearnExplorer, findLessonLocation, isPracticeLesson, learnExplorerTotals, lessonStatus, nextAvailableLesson, withoutCompletedLessons } from './learnExplorerModel';
 
 function lesson(id: string, overrides: Partial<LessonDescriptor> = {}): LessonDescriptor {
   return {
@@ -67,19 +67,19 @@ const catalog: LessonsCatalog = {
 
 describe('lessonStatus', () => {
   it('prioriza concluída sobre selecionada', () => {
-    expect(lessonStatus(lesson('a'), 'a', 'a')).toBe('completed');
+    expect(lessonStatus(lesson('a'), 'a', new Set(['a']))).toBe('completed');
   });
 
   it('marca a aula selecionada como atual', () => {
-    expect(lessonStatus(lesson('a'), 'a', null)).toBe('current');
+    expect(lessonStatus(lesson('a'), 'a')).toBe('current');
   });
 
   it('marca executável como disponível', () => {
-    expect(lessonStatus(lesson('a'), null, null)).toBe('available');
+    expect(lessonStatus(lesson('a'))).toBe('available');
   });
 
   it('marca não executável como em breve', () => {
-    expect(lessonStatus(lesson('a', { executable: false }), null, null)).toBe('soon');
+    expect(lessonStatus(lesson('a', { executable: false }))).toBe('soon');
   });
 });
 
@@ -110,16 +110,16 @@ describe('buildLearnExplorer', () => {
   });
 
   it('conta apenas as aulas concluídas como progresso', () => {
-    const model = buildLearnExplorer(catalog, { completedLessonId: 'java.practice' });
-    expect(model[0].completed).toBe(1);
-    expect(model[0].topics[0].completed).toBe(1);
+    const model = buildLearnExplorer(catalog, { completedLessonIds: new Set(['java.theory', 'java.practice']) });
+    expect(model[0].completed).toBe(2);
+    expect(model[0].topics[0].completed).toBe(2);
     expect(model[0].topics[1].completed).toBe(0);
     expect(model[1].completed).toBe(0);
     expect(buildLearnExplorer(catalog)[0].completed).toBe(0);
   });
 
   it('deriva o status de cada aula a partir da sessão atual', () => {
-    const model = buildLearnExplorer(catalog, { selectedLessonId: 'java.theory', completedLessonId: 'java.practice' });
+    const model = buildLearnExplorer(catalog, { selectedLessonId: 'java.theory', completedLessonIds: new Set(['java.practice']) });
     const lessons = model[0].topics[0].lessons;
     expect(lessons.find(entry => entry.lesson.id === 'java.theory')?.status).toBe('current');
     expect(lessons.find(entry => entry.lesson.id === 'java.practice')?.status).toBe('completed');
@@ -155,7 +155,7 @@ describe('availableLessons', () => {
 describe('learnExplorerTotals', () => {
   it('soma aulas, disponíveis, concluídas e tópicos de toda a árvore', () => {
     expect(learnExplorerTotals(buildLearnExplorer(catalog))).toEqual({ total: 4, available: 2, completed: 0, topics: 3 });
-    expect(learnExplorerTotals(buildLearnExplorer(catalog, { completedLessonId: 'java.practice' })))
+    expect(learnExplorerTotals(buildLearnExplorer(catalog, { completedLessonIds: new Set(['java.practice']) })))
       .toEqual({ total: 4, available: 2, completed: 1, topics: 3 });
   });
 });
@@ -169,6 +169,33 @@ describe('nextAvailableLesson', () => {
   it('retorna null quando não há aulas executáveis', () => {
     const empty = buildLearnExplorer({ categories: [{ id: 'x', title: 'X', description: '', topics: [] }] });
     expect(nextAvailableLesson(empty, null)).toBeNull();
+  });
+
+  it('ignora a aula aberta quando as demais já foram concluídas ou estão indisponíveis', () => {
+    const model = buildLearnExplorer(catalog, { completedLessonIds: new Set(['java.practice']) });
+    expect(nextAvailableLesson(model, 'java.theory')).toBeNull();
+  });
+});
+
+describe('canFinishLesson', () => {
+  const finalPractice: LessonSession = {
+    sessionId: 'practice', lessonId: 'java.practice', kind: 'PRACTICE', currentStep: 1, totalSteps: 2,
+    phase: 'PRACTICE', practiceCompleted: false, state: 'ACTIVE', currentPresentation: 0,
+    presentationId: 'practice', navigationDirection: 'FORWARD', title: '', message: '', contentBlocks: [],
+    canPrevious: true, canNext: false, commands: []
+  };
+
+  it('exige verificação da prática da última etapa', () => {
+    expect(canFinishLesson(finalPractice)).toBe(false);
+    expect(canFinishLesson({ ...finalPractice, practiceCompleted: true, canNext: true, currentStep: 0 })).toBe(false);
+    expect(canFinishLesson({ ...finalPractice, practiceCompleted: true, canNext: true })).toBe(true);
+  });
+
+  it('aguarda a última apresentação antes de concluir a teoria', () => {
+    const theory: LessonSession = { ...finalPractice, kind: 'THEORY', phase: 'PRESENTATION' };
+    expect(canFinishLesson({ ...theory, canNext: true })).toBe(false);
+    expect(canFinishLesson(theory)).toBe(true);
+    expect(canFinishLesson({ ...theory, state: 'CLOSED' })).toBe(false);
   });
 });
 
@@ -186,8 +213,17 @@ describe('filterLearnExplorer', () => {
   });
 
   it('filtra por conceito e descrição', () => {
-    const byConcept = filterLearnExplorer(buildLearnExplorer(catalog), 'zzz');
-    expect(byConcept).toHaveLength(0);
+    const topic = catalog.categories[0].topics[0];
+    const model = buildLearnExplorer({ categories: [{
+      ...catalog.categories[0],
+      topics: [{
+        ...topic,
+        lessons: [lesson('java.theory', { concepts: ['Aritmética'], description: 'Expressões em Java' })]
+      }]
+    }] });
+    expect(filterLearnExplorer(model, 'aritmetica')).toEqual(model);
+    expect(filterLearnExplorer(model, 'expressoes')).toEqual(model);
+    expect(filterLearnExplorer(model, 'zzz')).toHaveLength(0);
   });
 
   it('mantém as aulas da categoria correspondente e descarta tópicos vazios', () => {
@@ -198,7 +234,7 @@ describe('filterLearnExplorer', () => {
 
   it('recalcula as contagens de concluídas após filtrar', () => {
     const filtered = filterLearnExplorer(
-      buildLearnExplorer(catalog, { completedLessonId: 'java.theory' }), 'java.theory');
+      buildLearnExplorer(catalog, { completedLessonIds: new Set(['java.theory']) }), 'java.theory');
     expect(filtered[0].completed).toBe(1);
     expect(filtered[0].topics[0].completed).toBe(1);
   });
@@ -206,7 +242,7 @@ describe('filterLearnExplorer', () => {
 
 describe('withoutCompletedLessons', () => {
   it('oculta as aulas concluídas preservando hierarquia e contagens', () => {
-    const visible = withoutCompletedLessons(buildLearnExplorer(catalog, { completedLessonId: 'java.practice' }));
+    const visible = withoutCompletedLessons(buildLearnExplorer(catalog, { completedLessonIds: new Set(['java.practice']) }));
     expect(visible[0].topics[0].lessons.map(entry => entry.lesson.id)).toEqual(['java.theory', 'java.soon']);
     expect(visible[0].topics[0]).toMatchObject({ total: 3, available: 2, completed: 1 });
     expect(visible[0]).toMatchObject({ total: 3, available: 2, completed: 1 });
@@ -219,7 +255,7 @@ describe('withoutCompletedLessons', () => {
           id: 'x.t', title: 'T', description: '', categoryId: 'x', roadmapSections: [], lessons: [lesson('x.l')]
         }]
       }]
-    }, { completedLessonId: 'x.l' });
+    }, { completedLessonIds: new Set(['x.l']) });
     const visible = withoutCompletedLessons(single);
     expect(visible).toHaveLength(1);
     expect(visible[0].topics).toHaveLength(1);

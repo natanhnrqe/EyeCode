@@ -113,6 +113,8 @@ class LessonSessionServiceTest {
         session = service.next(session.sessionId());
         assertEquals(LessonSessionPhase.PRACTICE, session.phase());
         assertEquals("first-program-second-line", session.practice().id());
+        assertFalse(session.practiceCompleted());
+        assertFalse(session.canNext());
         session = service.verifyPractice(session.sessionId(), "first-program-second-line", firstProgramSource("Olá, EyeCode!", "Meu primeiro programa Java!"), new PracticeValidator()).session();
         assertTrue(session.practiceCompleted());
     }

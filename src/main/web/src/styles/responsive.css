@@ -19,6 +19,10 @@
     display: none;
   }
 
+  .toolbar-learn-back span {
+    display: none;
+  }
+
   .app-toolbar select {
     max-width: none;
   }
