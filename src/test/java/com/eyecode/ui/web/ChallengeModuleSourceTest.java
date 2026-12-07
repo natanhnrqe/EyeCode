@@ -14,7 +14,7 @@ class ChallengeModuleSourceTest {
     void challengeUiSourcesExistAndArePopulated() throws IOException {
         String[] sources = {
                 "src/main/web/src/challenge/ChallengeRightPanel.tsx",
-                "src/main/web/src/challenge/ChallengeMarkdown.tsx",
+                "src/main/web/src/learning/Markdown.tsx",
                 "src/main/web/src/challenge/ChallengeLobby.tsx",
                 "src/main/web/src/challenge/ChallengeArena.tsx",
                 "src/main/web/src/challenge/useChallenge.tsx",
@@ -52,7 +52,7 @@ class ChallengeModuleSourceTest {
 
         assertTrue(arena.contains("<Workspace key={challengeId} challenge={context} onOpenChallenges={onBack} />"),
                 "ChallengeArena must delegate the layout to the standard Workspace with a fresh instance per challenge");
-        assertTrue(arena.contains("<Workspace key={challengeId} challenge={null} onOpenChallenges={onBack} />"),
+        assertTrue(arena.contains("<Workspace key={challengeId} challenge={null} onOpenChallenges={onBack} onReturnToWelcome={onWelcome} />"),
                 "leaving the challenge must keep the same Workspace instance with the challenge context cleared");
         assertTrue(arena.contains("onLeave: () => setLeft(true)"),
                 "the challenge context must expose onLeave so openProject/createProject can clear it");
@@ -84,8 +84,10 @@ class ChallengeModuleSourceTest {
                 "Learn mode must take precedence over the challenge layout");
         assertTrue(workspace.contains("if (challenge && (!workspace.project || !isSameProjectPath"),
                 "the challenge gate must hold the shell until the project loads and the mode leaves WELCOME");
-        assertTrue(workspace.contains("void exitChallenge() : void leaveProject()"),
-                "the toolbar welcome action must exit the arena instead of flashing the Welcome mode");
+        assertTrue(workspace.contains("await exitChallenge('welcome');"));
+        assertTrue(workspace.indexOf("bridge.request('workspace', 'closeProject', { path: challenge.path })")
+                        < workspace.indexOf("challenge.onWelcome();"),
+                "the arena workspace must be closed before routing to Welcome");
         assertTrue(workspace.contains("challenge.mainFilePath : undefined"),
                 "the Workspace must ask Java to reveal the challenge main file");
         assertFalse(workspace.contains("' is-challenge'"),

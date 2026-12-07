@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, CircleAlert, CircleCheck } from 'lucide-react';
 import { EyeCodeIcon } from '../workspace/EyeCodeIcon';
-import { highlightLearningJavaSource } from '../learning/highlightJava';
+import { HighlightedCode, parseInline } from '../learning/Markdown';
 import type { DiagnosticsViewState, WebDiagnostic } from './protocol';
 
 type DocumentLabel = { uri: string; displayName: string };
@@ -66,8 +66,6 @@ function LearnProblemsExperience({ problems, selected, onSelect, onUnderstand, o
   const education = selected.education;
   const title = education?.title || selected.message;
   const location = `${selected.fileName}:${selected.startLine}:${selected.startColumn}`;
-  const patternHtml = useMemo(() => education?.pattern ? highlightLearningJavaSource(education.pattern) : '', [education?.pattern]);
-  const correctedHtml = useMemo(() => education?.correctedPattern ? highlightLearningJavaSource(education.correctedPattern) : '', [education?.correctedPattern]);
   return <div className={`learn-problems-experience${problems.length === 1 ? ' is-single' : ''}`}>
     {problems.length > 1 && <nav className="learn-problem-selector" aria-label="Problemas encontrados">
       {problems.map(problem => {
@@ -91,8 +89,8 @@ function LearnProblemsExperience({ problems, selected, onSelect, onUnderstand, o
           {location}<ArrowUpRight size={14} aria-hidden="true" />
         </button>
       </header>
-      <h2 id="learn-problem-title">{title}</h2>
-      {education && <p>{education.explanation || education.summary}</p>}
+      <h2 id="learn-problem-title">{education ? parseInline(title) : title}</h2>
+      {education && <p>{parseInline(education.explanation || education.summary)}</p>}
       {(education && onUnderstand || education?.correctedPattern) && <div className="learn-problem-actions">
         {education && onUnderstand && <button type="button" onClick={onUnderstand}>Entender</button>}
         {education?.correctedPattern && <button type="button" aria-expanded={exampleOpen} onClick={() => setExampleOpen(open => !open)}>
@@ -106,14 +104,14 @@ function LearnProblemsExperience({ problems, selected, onSelect, onUnderstand, o
         </figure>}
         {education?.pattern && <figure>
           <figcaption>Padrão do diagnóstico</figcaption>
-          <pre className="learn-problem-pattern"><code className="language-java" dangerouslySetInnerHTML={{ __html: patternHtml }} /></pre>
+          <pre className="learn-problem-pattern"><HighlightedCode source={education.pattern} language="java" /></pre>
         </figure>}
         {exampleOpen && education?.correctedPattern && <figure className="learn-problem-correction">
           <figcaption>Exemplo corrigido</figcaption>
-          <pre className="learn-problem-example"><code className="language-java" dangerouslySetInnerHTML={{ __html: correctedHtml }} /></pre>
+          <pre className="learn-problem-example"><HighlightedCode source={education.correctedPattern} language="java" /></pre>
         </figure>}
       </div>}
-      {education?.tip && <aside className="learn-problem-tip"><strong>Dica</strong><span>{education.tip}</span></aside>}
+      {education?.tip && <aside className="learn-problem-tip"><strong>Dica</strong><span>{parseInline(education.tip)}</span></aside>}
       {!!education?.relatedContent.length && <section className="learn-problem-related">
         <h3>Conteúdo relacionado</h3>
         <ul>{education.relatedContent.map(item => <li key={item.id}>
@@ -138,12 +136,9 @@ function revealProblem(button: HTMLButtonElement | null): void {
 }
 
 function SourceExcerpt({ excerpt }: { excerpt: NonNullable<WebDiagnostic['sourceExcerpt']> }) {
-  const highlightedLines = useMemo(
-    () => excerpt.lines.map(line => highlightLearningJavaSource(line.text)),
-    [excerpt]);
   return <pre className="learn-problem-source" aria-label="Trecho do código com o problema">
-    {excerpt.lines.map((line, index) => <span className={line.lineNumber === excerpt.pointerLine ? 'is-pointer-line' : ''} key={line.lineNumber}>
-      <b>{String(line.lineNumber).padStart(3, ' ')}</b>{' '}<code className="language-java" dangerouslySetInnerHTML={{ __html: highlightedLines[index] }} />
+    {excerpt.lines.map(line => <span className={line.lineNumber === excerpt.pointerLine ? 'is-pointer-line' : ''} key={line.lineNumber}>
+      <b>{String(line.lineNumber).padStart(3, ' ')}</b>{' '}<HighlightedCode source={line.text} language="java" />
       {line.lineNumber === excerpt.pointerLine && <i>{' '.repeat(Math.max(0, excerpt.pointerColumn + 3))}^</i>}
     </span>)}
   </pre>;

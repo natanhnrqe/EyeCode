@@ -77,28 +77,21 @@ class PracticeValidatorTest {
         assertEquals("Correto. Você concluiu a tarefa: Instrucao", result.message());
     }
 
-    @Test void verifiesTheFirstProgramMessageStructurallyInsideMain() {
-        LessonPractice message = new LessonPractice("first-program-message",
-                List.of(new LessonInlineContent(LessonInlineContentType.TEXT, "Instrucao", null)), "class Main {}");
-        PracticeVerificationResult success = validator.verify(message, firstProgram("Olá, EyeCode!"));
-        assertEquals(PracticeVerificationStatus.SUCCESS, success.status());
-        assertTrue(success.message().contains("Instrucao"));
-        assertTrue(!success.message().contains("score") && !success.message().contains("100"));
-        assertEquals(PracticeVerificationStatus.WRONG_OUTPUT, validator.verify(message, firstProgram("Olá, mundo!")).status());
-        assertEquals(PracticeVerificationStatus.MISSING_OUTPUT, validator.verify(message, source("int count = 1;")).status());
+    @Test void verifiesTheFirstProgramByItsActualOutput() {
+        LessonPractice message = new LessonContentService().load("java.fundamentals.first-program").steps().get(4).practice();
+        assertEquals(PracticeVerificationStatus.RUN_REQUIRED, validator.verify(message, source("System.out.println(\"Olá, EyeCode!\");")).status());
+        assertEquals(PracticeVerificationStatus.SUCCESS, validator.verifyOutput(message, "Olá, EyeCode!\n").status());
+        assertEquals(PracticeVerificationStatus.WRONG_OUTPUT, validator.verifyOutput(message, "Olá, mundo!\n").status());
+        assertEquals(PracticeVerificationStatus.MISSING_OUTPUT, validator.verifyOutput(message, "").status());
     }
 
     @Test void verifiesTheSecondProgramLineInSequence() {
-        LessonPractice secondLine = new LessonPractice("first-program-second-line",
-                List.of(new LessonInlineContent(LessonInlineContentType.TEXT, "Instrucao", null)), "class Main {}");
-        PracticeVerificationResult success = validator.verify(secondLine,
-                firstProgram("Olá, EyeCode!", "Meu primeiro programa Java!"));
+        LessonPractice secondLine = new LessonContentService().load("java.fundamentals.first-program").steps().getLast().practice();
+        PracticeVerificationResult success = validator.verifyOutput(secondLine, "Olá, EyeCode!\r\nMeu primeiro programa Java!\r\n");
         assertEquals(PracticeVerificationStatus.SUCCESS, success.status());
-        assertTrue(success.message().contains("Instrucao"));
-        assertEquals(PracticeVerificationStatus.MISSING_SECOND_OUTPUT, validator.verify(secondLine,
-                firstProgram("Olá, EyeCode!")).status());
-        assertEquals(PracticeVerificationStatus.WRONG_OUTPUT, validator.verify(secondLine,
-                firstProgram("Meu primeiro programa Java!", "Olá, EyeCode!")).status());
+        assertTrue(success.message().contains("ordem"));
+        assertEquals(PracticeVerificationStatus.MISSING_SECOND_OUTPUT, validator.verifyOutput(secondLine, "Olá, EyeCode!\n").status());
+        assertEquals(PracticeVerificationStatus.WRONG_OUTPUT, validator.verifyOutput(secondLine, "Meu primeiro programa Java!\nOlá, EyeCode!\n").status());
     }
 
     private void assertStatus(PracticeVerificationStatus expected, String source) {
@@ -113,13 +106,6 @@ class PracticeValidatorTest {
                 + "}\n";
     }
 
-    private static String firstProgram(String... lines) {
-        String body = java.util.Arrays.stream(lines)
-                .map(line -> "        System.out.println(\"" + line + "\");")
-                .collect(java.util.stream.Collectors.joining("\n"));
-        return "public class Main {\n    public static void main(String[] args) {\n" + body + "\n    }\n}\n";
-    }
-
     @Test void verifiesTheNewFundamentalsPractices() {
         assertEquals(PracticeVerificationStatus.SUCCESS, validator.verify(practice("variables-declare-score"), source("int score = 10;")).status());
         assertEquals(PracticeVerificationStatus.SUCCESS, validator.verify(practice("variables-change-score"), source("int score = 10; score = 25;")).status());
@@ -130,6 +116,15 @@ class PracticeValidatorTest {
         assertEquals(PracticeVerificationStatus.SUCCESS, validator.verify(practice("comparison-logic"), source("int nota = 70; boolean ativo = true; boolean aprovado = nota >= 60 && ativo;")).status());
     }
 
+    @Test void rejectsTheOperatorFalsePositivesFromTheAudit() {
+        assertEquals(PracticeVerificationStatus.WRONG_INITIALIZER, validator.verify(practice("arithmetic-calculation"),
+                source("int resultado = 40 + 8 - 3 * 4 / 2 % 3;")).status());
+        assertEquals(PracticeVerificationStatus.WRONG_ASSIGNMENT, validator.verify(practice("assignment-update"),
+                source("int pontos = 10; int outro = 1; outro += 10; outro++; outro -= 1; outro--;")).status());
+        assertEquals(PracticeVerificationStatus.MISSING_COMPARISON, validator.verify(practice("comparison-logic"),
+                source("boolean limite = 1 >= 2; boolean valor = true && false;")).status());
+    }
+
     @Test void keepsFeedbackBoundToThePracticeThatWasValidated() {
         LessonContentService content = new LessonContentService();
         LessonPractice score = content.load("java.fundamentals.variables").steps().getFirst().practice();
@@ -138,7 +133,7 @@ class PracticeValidatorTest {
 
         PracticeVerificationResult scoreResult = validator.verify(score, source("int score = 10;"));
         PracticeVerificationResult stringsResult = validator.verify(strings, source("char letra = 'B'; String nome = \"Bia\"; System.out.println(nome);"));
-        PracticeVerificationResult firstProgramResult = validator.verify(firstProgram, firstProgram("Olá, EyeCode!"));
+        PracticeVerificationResult firstProgramResult = validator.verifyOutput(firstProgram, "Olá, EyeCode!\n");
 
         assertTrue(scoreResult.message().contains("score"));
         assertTrue(stringsResult.successful());

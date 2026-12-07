@@ -29,8 +29,14 @@ export type LessonsCatalog = { categories: LearningCategory[] };
 export type LessonEditorRange = { startLineNumber: number; startColumn: number; endLineNumber: number; endColumn: number };
 export type LessonFile = { id: string; name: string; language: string; starterCode: string; readOnly: boolean; editableRange?: LessonEditorRange };
 export type LessonWorkspace = { files: LessonFile[]; entryFileId: string; mainClass: string };
-export type LessonPractice = { id: string; instruction: LessonInlineContent[]; files: LessonFile[]; entryFileId: string };
-export type PracticeVerificationStatus = 'SUCCESS' | 'SYNTAX_ERROR' | 'INVALID_CONTEXT' | 'MISSING_DECLARATION' | 'WRONG_TYPE' | 'WRONG_NAME' | 'WRONG_INITIALIZER' | 'MISSING_OUTPUT' | 'WRONG_OUTPUT' | 'MISSING_SECOND_OUTPUT';
+export type LessonPractice = {
+  id: string; instruction: LessonInlineContent[]; files: LessonFile[]; entryFileId: string;
+  mainClass?: string; continueFromPracticeId?: string; checksOutput?: boolean; instructionMarkdown?: string;
+};
+export type PracticeVerificationStatus = 'SUCCESS' | 'SYNTAX_ERROR' | 'INVALID_CONTEXT' | 'MISSING_DECLARATION'
+  | 'WRONG_TYPE' | 'WRONG_NAME' | 'WRONG_INITIALIZER' | 'MISSING_OUTPUT' | 'WRONG_OUTPUT' | 'MISSING_SECOND_OUTPUT'
+  | 'MISSING_ASSIGNMENT' | 'WRONG_ASSIGNMENT' | 'MISSING_OPERATOR' | 'MISSING_COMPARISON' | 'MISSING_LOGICAL_OPERATOR'
+  | 'RUN_REQUIRED' | 'RUN_FAILED';
 export type PracticeVerificationResult = { status: PracticeVerificationStatus; message: string };
 export type LessonEditorCommand = {
   type: 'HIGHLIGHT_RANGE' | 'REVEAL_RANGE' | 'CLEAR_HIGHLIGHTS';
@@ -57,6 +63,7 @@ export type LessonSession = {
   currentPresentation: number;
   presentationId: string;
   canonicalCode?: string;
+  canRunExample?: boolean;
   presentationProgram?: PresentationProgram;
   navigationDirection: LessonNavigationDirection;
   totalSteps: number;

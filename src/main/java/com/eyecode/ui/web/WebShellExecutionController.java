@@ -389,7 +389,7 @@ final class WebShellExecutionController implements AutoCloseable {
         return "lesson".equals(message.payload().get("context"));
     }
 
-    private static LessonRunRequest lessonRunRequest(WebShellEnvelope message) {
+    static LessonRunRequest lessonRunRequest(WebShellEnvelope message) {
         Object workspace = message.payload().get("lessonWorkspace");
         if (!(workspace instanceof Map<?, ?> values) || !(values.get("files") instanceof List<?> files)) {
             throw new IllegalArgumentException("Lesson workspace is required");
@@ -406,7 +406,7 @@ final class WebShellExecutionController implements AutoCloseable {
         if (!(values.get("mainClass") instanceof String mainClass)) {
             throw new IllegalArgumentException("Lesson main class is required");
         }
-        return new LessonRunRequest(sources, mainClass);
+        return new LessonRunRequest(sources, mainClass, text(message.payload(), "sessionId"), text(message.payload(), "practiceId"));
     }
 
     private static String text(Map<String, Object> payload, String key) {

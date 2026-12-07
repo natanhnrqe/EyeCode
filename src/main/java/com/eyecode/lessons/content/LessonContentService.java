@@ -98,30 +98,48 @@ public final class LessonContentService {
         try { type = LessonStepType.valueOf(required(object, "type")); }
         catch (IllegalArgumentException exception) { throw new IllegalArgumentException("Tipo de etapa inválido", exception); }
         List<LessonPresentation> presentations = new ArrayList<>();
-        for (Object value : array(object, "presentations")) presentations.add(presentation(object(value, "apresentação")));
+        String id = required(object, "id");
+        if (type == LessonStepType.PRACTICE && object.get("presentations") == null) {
+            presentations.add(new LessonPresentation(id, List.of(), null));
+        } else {
+            for (Object value : array(object, "presentations")) presentations.add(presentation(object(value, "apresentação")));
+        }
         List<LessonContentBlock> contentBlocks = new ArrayList<>();
         if (object.get("contentBlocks") instanceof List<?> blocks) {
             for (Object value : blocks) contentBlocks.add(block(object(value, "bloco")));
         }
         LessonPractice practice = object.get("practice") == null ? null : practice(object(object.get("practice"), "prática"));
-        return new LessonStep(required(object, "id"), type, required(object, "title"), required(object, "message"), contentBlocks, presentations, practice);
+        return new LessonStep(id, type, required(object, "title"), required(object, "message"), contentBlocks, presentations, practice);
     }
 
     private LessonPractice practice(Map<?, ?> object) {
         String id = required(object, "id");
-        List<LessonInlineContent> instruction = markdownNormalizer.normalizeInline(required(object, "instruction"));
+        String markdown = required(object, "instruction");
+        List<LessonInlineContent> instruction = markdownNormalizer.normalizeInline(markdown);
+        List<LessonFile> files;
         if (object.get("files") instanceof List<?> values) {
-            List<LessonFile> files = values.stream().map(value -> file(object(value, "arquivo de prática"))).toList();
-            String entryFileId = object.get("entryFileId") instanceof String entry ? entry : files.getFirst().id();
-            String mainClass = object.get("mainClass") instanceof String value ? value : null;
-            return new LessonPractice(id, instruction, files, entryFileId, mainClass, feedback(object));
+            files = values.stream().map(value -> file(object(value, "arquivo de prática"))).toList();
+        } else if (object.get("file") instanceof Map<?, ?> value) {
+            files = List.of(file(value));
+        } else {
+            files = List.of(new LessonFile("main", "Main.java", "java", required(object, "starterCode"), false));
         }
-        if (!(object.get("file") instanceof Map<?, ?> value)) {
-            LessonPractice parsed = new LessonPractice(id, instruction, required(object, "starterCode"));
-            return new LessonPractice(parsed.id(), parsed.instruction(), parsed.files(), parsed.entryFileId(), parsed.mainClass(), feedback(object));
+        if (files.isEmpty()) throw new IllegalArgumentException("Prática de aula sem arquivos");
+        String entryFileId = object.get("entryFileId") instanceof String entry ? entry : files.getFirst().id();
+        return new LessonPractice(id, instruction, files, entryFileId, optional(object, "mainClass"), feedback(object),
+                optional(object, "continueFromPracticeId"), expectedOutput(object), markdown);
+    }
+
+    private static LessonOutputExpectation expectedOutput(Map<?, ?> practice) {
+        if (practice.get("expectedOutput") == null) return null;
+        Map<?, ?> output = object(practice.get("expectedOutput"), "saída esperada");
+        List<String> lines = new ArrayList<>();
+        for (Object line : array(output, "requiredLines")) {
+            if (!(line instanceof String text)) throw new IllegalArgumentException("Linha esperada inválida");
+            lines.add(text);
         }
-        LessonPractice parsed = new LessonPractice(id, instruction, file(object(value, "arquivo de prática")));
-        return new LessonPractice(parsed.id(), parsed.instruction(), parsed.files(), parsed.entryFileId(), parsed.mainClass(), feedback(object));
+        int additionalLines = output.get("additionalLines") == null ? 0 : number(output, "additionalLines");
+        return new LessonOutputExpectation(lines, additionalLines);
     }
 
     private static PracticeFeedback feedback(Map<?, ?> object) {
@@ -146,7 +164,8 @@ public final class LessonContentService {
         try { transition = object.get("transition") instanceof String value
                 ? LessonPresentationTransition.valueOf(value) : LessonPresentationTransition.AUTO; }
         catch (IllegalArgumentException exception) { throw new IllegalArgumentException("Transição de apresentação inválida", exception); }
-        return new LessonPresentation(required(object, "id"), commands, annotation, canonicalCode, transition, null, null);
+        return new LessonPresentation(required(object, "id"), commands, annotation, canonicalCode, transition, null, null,
+                Boolean.TRUE.equals(object.get("runnable")));
     }
 
     private static LessonContentBlock block(Map<?, ?> object) {

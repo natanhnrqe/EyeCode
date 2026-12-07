@@ -15,14 +15,14 @@ class TheoryBookLayoutSourceTest {
         String styles = WebShellStyles.all();
 
         assertTrue(panel.contains("lesson-chapter-title"));
-        assertTrue(panel.contains("<h1 className=\"lesson-chapter-title\">{session.title}</h1>"));
+        assertTrue(panel.contains("<h1 className=\"lesson-chapter-title\">{parseInline(session.title)}</h1>"));
         assertFalse(panel.contains("lesson-chapter-meta"));
         assertTrue(panel.contains("lesson-section-marker"));
         assertTrue(panel.contains("++section"));
         assertTrue(panel.contains("lesson-section-divider"));
         assertTrue(panel.contains("lesson-code-frame"));
         assertTrue(panel.contains("navigator.clipboard.writeText"));
-        assertTrue(panel.contains("highlightLearningJavaSource"));
+        assertTrue(panel.contains("<HighlightedCode"));
         assertTrue(panel.contains("lesson-callout"));
         assertFalse(panel.contains("Aula: {session.title}"));
         assertTrue(styles.contains(".lesson-panel.is-theory .lesson-reading-article"));

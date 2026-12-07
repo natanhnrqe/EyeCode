@@ -78,7 +78,8 @@
           "language": "java",
           "starterCode": "public class Main {\n\n    public static void main(String[] args) {\n        int score = 10;\n    }\n}\n",
           "readOnly": false
-        }
+        },
+        "continueFromPracticeId": "variables-declare-score"
       }
     },
     {
@@ -117,7 +118,8 @@
           "language": "java",
           "starterCode": "public class Main {\n\n    public static void main(String[] args) {\n        int score = 25;\n    }\n}\n",
           "readOnly": false
-        }
+        },
+        "continueFromPracticeId": "variables-change-score"
       }
     }
   ]

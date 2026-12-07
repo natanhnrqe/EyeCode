@@ -24,7 +24,7 @@ class ResourceLearningCatalogTest {
 
     @Test void exposesExplicitKindsForTheExecutableFundamentalsLessons() {
         ResourceLearningCatalog catalog = new ResourceLearningCatalog();
-        assertEquals(LessonKind.THEORY, catalog.lesson("java.fundamentals.how-java-works").orElseThrow().kind());
+        assertEquals(LessonKind.PRACTICE, catalog.lesson("java.fundamentals.how-java-works").orElseThrow().kind());
         assertEquals(LessonKind.PRACTICE, catalog.lesson("java.fundamentals.first-program").orElseThrow().kind());
         assertEquals(LessonKind.PRACTICE, catalog.lesson("java.fundamentals.variables.int").orElseThrow().kind());
         assertTrue(catalog.lesson("java.fundamentals.variables").isPresent());
@@ -32,7 +32,7 @@ class ResourceLearningCatalogTest {
         assertTrue(catalog.lesson("java.fundamentals.arithmetic").isPresent());
         assertTrue(catalog.lesson("java.fundamentals.assignment").isPresent());
         assertTrue(catalog.lesson("java.fundamentals.comparison").isPresent());
-        assertEquals(java.util.List.of("Como um programa Java funciona", "Seu primeiro programa Java"),
+        assertEquals(java.util.List.of("Como Java roda", "Seu primeiro programa Java"),
                 catalog.lessonsForTopic("java.fundamentals").stream().limit(2).map(LessonDescriptor::title).toList());
     }
 
@@ -42,7 +42,7 @@ class ResourceLearningCatalogTest {
         assertEquals(java.util.List.of("Primeiros passos", "Variáveis e tipos", "Operadores"),
                 fundamentals.roadmapSections().stream().map(LearningRoadmapSection::title).toList());
         assertEquals(1, fundamentals.roadmapSections().stream().flatMap(section -> section.items().stream())
-                .filter(item -> "Tipos primitivos".equals(item.title())).count());
+                .filter(item -> "Tipos Primitivos".equals(item.title())).count());
         assertTrue(catalog.lesson("java.fundamentals.variables.int").isPresent());
     }
 

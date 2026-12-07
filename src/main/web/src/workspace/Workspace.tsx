@@ -62,9 +62,13 @@ type EditorSurfaceBounds = { key: string; left: number; top: number; width: numb
 const emptyRunState: RunState = { running: false, phase: 'IDLE', finished: false, exitCode: null, stopped: false, rerunAvailable: false, configurations: [], selectedConfigurationId: '' };
 const emptyTerminalState: TerminalState = { requested: false, running: false, workingDirectory: '' };
 
-export type WorkspaceChallengeContext = ChallengeWorkspaceData & { id: string; onExit(): void; onLeave(): void };
+export type WorkspaceChallengeContext = ChallengeWorkspaceData & { id: string; onExit(): void; onWelcome(): void; onLeave(): void };
 
-export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: () => void; challenge?: WorkspaceChallengeContext | null } = {}) {
+export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge }: {
+  onOpenChallenges?: () => void;
+  onReturnToWelcome?: () => void;
+  challenge?: WorkspaceChallengeContext | null;
+} = {}) {
   const service = useRef(new MonacoWorkspaceService()).current;
   const challengeController = useChallenge(challenge, () => service.saveWorkspaceDocuments());
   const lessonEditor = useRef(new LessonEditorController(service)).current;
@@ -86,6 +90,8 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   const [treeRefreshRevision, setTreeRefreshRevision] = useState(0);
   const [runState, setRunState] = useState<RunState>(emptyRunState);
   const [runOutputState, setRunOutputState] = useState<RunOutputState>(emptyRunOutput());
+  const [lessonHasRun, setLessonHasRun] = useState(false);
+  const [lessonOutputStale, setLessonOutputStale] = useState(false);
   const [lessonTrace, setLessonTrace] = useState<LessonTracePayload | null>(null);
   const [lessonTraceCapturing, setLessonTraceCapturing] = useState(false);
   const expectedTraceIdRef = useRef(0);
@@ -220,6 +226,17 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
 
   useEffect(() => {
     service.setDocumentChangeHandler(document => { updateDocument(document); if (document.dirty) setMessage(''); });
+    service.setLessonEditHandler(() => {
+      const session = lessonSessionRef.current;
+      if (session?.phase !== 'PRACTICE') return;
+      setPracticeVerification(null);
+      setLessonOutputStale(true);
+      if (session.practiceCompleted) {
+        const updated = { ...session, practiceCompleted: false, canNext: false };
+        lessonSessionRef.current = updated;
+        setLessonSession(updated);
+      }
+    });
     service.setCaretPositionHandler(setCaret);
     service.setErrorHandler(setMessage);
     service.setCompletionStateHandler(setCompletion);
@@ -227,6 +244,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
     service.setLearningStateHandler(setLearning);
     service.setSignatureStateHandler(setSignature);
     return () => {
+      service.setLessonEditHandler(null);
       service.setCaretPositionHandler(null);
       service.setCompletionStateHandler(null);
       service.setDiagnosticsStateHandler(null);
@@ -596,32 +614,46 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
     catch (error) { setMessage(formatError(error)); }
   }
 
+  function lessonExecutionPayload(session: LessonSession) {
+    const practice = session.phase === 'PRACTICE' ? session.practice : undefined;
+    return {
+      context: 'lesson',
+      sessionId: session.sessionId,
+      practiceId: practice?.id ?? '',
+      lessonWorkspace: { files: lessonEditor.executionFiles(), mainClass: practice?.mainClass ?? session.workspace!.mainClass }
+    };
+  }
+
   async function run(name: 'run' | 'rerun' | 'stop') {
     if (challenge && name !== 'stop') setChallengeOutputVisible(false);
-    const lessonRunnable = mode === 'LEARN' && lessonSession?.phase === 'PRACTICE'
-      && lessonSession.workspace && lessonEditor.lessonUri() && lessonEditor.executionFiles().length > 0;
-    const payload = lessonRunnable ? {
-      context: 'lesson',
-      lessonWorkspace: { files: lessonEditor.executionFiles(), mainClass: lessonSession.workspace!.mainClass }
-    } : {};
-    if (lessonRunnable && name !== 'stop') setLearnContextTab('output');
+    const session = lessonSessionRef.current;
+    const lessonPayload = name !== 'stop' && lessonRunAvailable && session ? lessonExecutionPayload(session) : null;
+    if (mode === 'LEARN' && name !== 'stop' && !lessonPayload) return;
+    if (lessonPayload) setLearnContextTab('output');
     try {
-      await bridge.request('run', name, payload);
-      if (lessonRunnable && name !== 'stop') {
-        setLessonTrace(null);
-        setLessonTraceCapturing(true);
-        bridge.request<{ started: boolean; traceId: number }>('run', 'trace', payload).then(response => {
-          if (response?.started) {
-            expectedTraceIdRef.current = response.traceId;
-          } else {
-            expectedTraceIdRef.current = 0;
-            setLessonTraceCapturing(false);
-          }
-        }, () => {
+      const response = await bridge.request<{ started?: boolean }>('run', name, lessonPayload ?? {});
+      const activeSession = lessonSessionRef.current;
+      if (!lessonPayload || !response.started || !session || activeSession?.sessionId !== session.sessionId
+          || activeSession.currentStep !== session.currentStep || activeSession.phase !== session.phase) return;
+      setLessonHasRun(true);
+      setLessonOutputStale(JSON.stringify(lessonPayload.lessonWorkspace.files) !== JSON.stringify(lessonEditor.executionFiles()));
+      setLessonTrace(null);
+      expectedTraceIdRef.current = 0;
+      if (session.phase !== 'PRACTICE' || session.practice?.checksOutput) return;
+      setLessonTraceCapturing(true);
+      bridge.request<{ started: boolean; traceId: number }>('run', 'trace', lessonPayload).then(result => {
+        if (lessonSessionRef.current?.sessionId !== session.sessionId) return;
+        if (result?.started) {
+          expectedTraceIdRef.current = result.traceId;
+        } else {
           expectedTraceIdRef.current = 0;
           setLessonTraceCapturing(false);
-        });
-      }
+        }
+      }, () => {
+        if (lessonSessionRef.current?.sessionId !== session.sessionId) return;
+        expectedTraceIdRef.current = 0;
+        setLessonTraceCapturing(false);
+      });
     } catch (error) { setMessage(formatError(error)); }
   }
 
@@ -647,8 +679,10 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
     if (!terminalState.requested) void terminal('show');
   }, [challengePath, currentProjectPath, mode, terminalState.requested]);
 
-  async function exitChallenge() {
-    if (!challenge || leavingChallenge || challengeController?.operation === 'restoring' || challengeController?.operation === 'saving') return;
+  const challengeExitBlocked = leavingChallenge || challengeController?.operation === 'restoring' || challengeController?.operation === 'saving';
+
+  async function exitChallenge(destination: 'challenges' | 'welcome' = 'challenges') {
+    if (!challenge || challengeExitBlocked || lessonControlsBusy) return;
     setLeavingChallenge(true);
     try {
       if (!await service.saveWorkspaceDocuments()) {
@@ -659,7 +693,8 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
       if (lessonSessionRef.current) await closeLesson();
       await bridge.request('workspace', 'closeProject', { path: challenge.path });
       closedChallengePath.current = challenge.path;
-      challenge.onExit();
+      if (destination === 'welcome') challenge.onWelcome();
+      else challenge.onExit();
     } catch (error) {
       setMessage(formatError(error));
     } finally {
@@ -694,10 +729,15 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
     setMode('LEARN');
   }
 
-  async function leaveProject() {
+  async function returnToWelcome() {
     if (lessonControlsBusy) return;
+    if (challenge) {
+      await exitChallenge('welcome');
+      return;
+    }
     if (lessonSessionRef.current) await closeLesson();
     setMode('WELCOME');
+    onReturnToWelcome?.();
   }
 
   function selectSidePanel(id: SidePanelId) {
@@ -720,20 +760,22 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
       const session = await bridge.request<LessonSession>('lessons', 'session/start', { lessonId: lesson.id });
       if (requestId !== lessonRequest.current) return;
       setLessonPresentationReady(false);
+      setLessonHasRun(false);
+      setLessonOutputStale(false);
       if (session.kind === 'THEORY') lessonEditor.exit();
       else if (session.workspace) openLessonWorkspace(session);
       setActiveLessonFileId(lessonEditor.activeFileId());
       lessonSessionRef.current = session;
       setLessonSession(session);
       setLearnNavigation({ screen: 'LESSON' });
-      setLearnContextTab('problems');
+      setLearnContextTab(session.canRunExample ? 'output' : 'problems');
     } catch (error) { if (requestId === lessonRequest.current) setMessage(formatError(error)); }
     finally { if (requestId === lessonRequest.current) setLessonBusy(false); }
   }
 
   async function changeLessonStep(action: 'next' | 'previous') {
     const current = lessonSessionRef.current;
-    if (!current || lessonControlsBusy || !(action === 'next' ? current.canNext : current.canPrevious)) return;
+    if (!current || lessonControlsBusy || runState.running || !(action === 'next' ? current.canNext : current.canPrevious)) return;
     lessonEditor.cancelAnimation();
     setPracticeVerification(null);
     setPracticeVerifying(false);
@@ -744,7 +786,14 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
       if (requestId !== lessonRequest.current || lessonSessionRef.current?.sessionId !== session.sessionId) return;
       if (session.kind === 'THEORY') lessonEditor.exit();
       else if (!lessonEditor.lessonUri() && session.workspace) openLessonWorkspace(session);
-      else lessonEditor.applySession(session);
+      else {
+        lessonEditor.applySession(session);
+        syncLessonDocuments();
+      }
+      setLessonOutputStale(true);
+      setLessonTrace(null);
+      setLessonTraceCapturing(false);
+      expectedTraceIdRef.current = 0;
       lessonSessionRef.current = session;
       setLessonSession(session);
       setActiveLessonFileId(lessonEditor.activeFileId());
@@ -755,18 +804,20 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   async function verifyPractice() {
     const current = lessonSessionRef.current;
     const source = lessonEditor.practiceSource();
-    if (!current || current.phase !== 'PRACTICE' || !current.practice || source === null || lessonControlsBusy) return;
+    if (!current || current.phase !== 'PRACTICE' || !current.practice || source === null || lessonControlsBusy || runState.running) return;
     const requestId = ++lessonRequest.current;
     const sessionId = current.sessionId;
     const practiceId = current.practice.id;
+    const execution = lessonExecutionPayload(current);
+    const sources = JSON.stringify(execution.lessonWorkspace.files);
     setPracticeVerification(null);
     setPracticeVerifying(true);
     try {
       const response = await bridge.request<LessonVerificationResponse>('lessons', 'session/verify', {
-        sessionId, practiceId, source
+        ...execution, sessionId, practiceId, source
       });
       if (requestId !== lessonRequest.current || lessonSessionRef.current?.sessionId !== sessionId
-          || lessonEditor.practiceSource() !== source || response.session.sessionId !== sessionId
+          || JSON.stringify(lessonEditor.executionFiles()) !== sources || response.session.sessionId !== sessionId
           || response.session.phase !== 'PRACTICE' || response.session.practice?.id !== practiceId) return;
       lessonSessionRef.current = response.session;
       setLessonSession(response.session);
@@ -808,9 +859,13 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   }
 
   async function leaveLearn() {
+    if (!challenge) {
+      await returnToWelcome();
+      return;
+    }
     if (lessonControlsBusy) return;
     await closeLesson();
-    setMode(challenge ? 'PROJECT' : 'WELCOME');
+    setMode('PROJECT');
   }
 
   async function returnToLearnTopic() {
@@ -834,10 +889,16 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   }
 
   function openLessonWorkspace(session: LessonSession): void {
-    lessonEditor.openWorkspace(session).forEach(updateDocument);
-    const uri = lessonEditor.lessonUri();
-    if (!uri || !activateLessonFile(uri)) return;
+    lessonEditor.openWorkspace(session);
     lessonEditor.applySession(session);
+    syncLessonDocuments();
+  }
+
+  function syncLessonDocuments(): void {
+    const tabs = lessonEditor.documents().map(({ content, ...tab }) => tab);
+    setDocuments(items => [...items.filter(item => item.kind !== 'lesson'), ...tabs]);
+    setActiveUri(lessonEditor.lessonUri());
+    setActiveLessonFileId(lessonEditor.activeFileId());
   }
 
   async function returnToLearnHome() {
@@ -898,7 +959,10 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   const learnNavigationVisible = learnMode && learnNavigation.screen !== 'LESSON';
   const editorVisible = (projectMode && activeDocument?.kind !== 'documentation' && activeDocument?.kind !== 'guide')
     || (learnMode && !learnNavigationVisible && lessonSession?.kind !== 'THEORY');
-  const lessonRunAvailable = learnMode && lessonSession?.phase === 'PRACTICE' && !!lessonSession.workspace && !!lessonEditor.lessonUri() && !lessonControlsBusy;
+  const lessonRunAvailable = learnMode && !!lessonSession?.workspace && !!lessonEditor.lessonUri() && !lessonControlsBusy
+    && (lessonSession.phase === 'PRACTICE' || !!lessonSession.canRunExample && lessonPresentationReady);
+  const lessonMainClass = (lessonSession?.phase === 'PRACTICE' ? lessonSession.practice?.mainClass : undefined)
+    ?? lessonSession?.workspace?.mainClass;
   const runAvailable = projectMode ? runState.configurations.length > 0 : lessonRunAvailable;
   useEffect(() => {
     if (!challengeMode || !challengeController?.tests.length) return;
@@ -913,9 +977,12 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   }, [challengeMode, challengeController, runState.running]);
 
   const toolbar = <TopToolbar learnMode={learnMode} projectName={projectMode || challenge ? workspace.project?.name : undefined} projectPath={projectMode ? workspace.project?.path : undefined} recentProjects={workspace.recentProjects} runState={runState} runAvailable={runAvailable}
-    lessonMainClass={learnMode ? lessonSession?.workspace?.mainClass : undefined}
+    lessonMainClass={learnMode ? lessonMainClass : undefined}
     onNewProject={() => setNewProjectOpen(true)} onOpenProject={() => void openProject()} onNewFile={() => void newDocument()}
-    onOpenRecentProject={path => void openProject(path)} onRemoveRecentProject={path => void removeRecentProject(path)} onWelcome={() => challenge ? learnMode ? void leaveLearn() : void exitChallenge() : void leaveProject()} onRun={() => void run('run')} onRerun={() => void run('rerun')}
+    onOpenRecentProject={path => void openProject(path)} onRemoveRecentProject={path => void removeRecentProject(path)}
+    onWelcome={mode === 'WELCOME' ? undefined : () => void returnToWelcome()}
+    welcomeDisabled={lessonControlsBusy || challengeExitBlocked}
+    onRun={() => void run('run')} onRerun={() => void run('rerun')}
     onStop={() => void run('stop')} onSelectConfiguration={id => void selectConfiguration(id)}
     onOpenSearch={() => setSidePanel('search')} onOpenSettings={() => setSidePanel('settings')}
     onWindowAction={action => void windowAction(action)}
@@ -1017,8 +1084,9 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
         </div>
       </section>;
     }
-    if (paneId === 'bottom') return learnMode ? <LearnContextPanel active={learnContextTab} output={runOutputState.chunks} outputDropped={runOutputState.droppedChars} runState={runState} diagnostics={diagnostics} documents={documents}
-      mainClass={lessonSession?.workspace?.mainClass}
+    if (paneId === 'bottom') return learnMode ? <LearnContextPanel active={learnContextTab} output={lessonHasRun ? runOutputState.chunks : []}
+      outputDropped={lessonHasRun ? runOutputState.droppedChars : 0} runState={lessonHasRun ? runState : emptyRunState}
+      staleOutput={lessonOutputStale} mainClass={lessonMainClass} diagnostics={diagnostics} documents={documents}
       trace={lessonTrace} capturing={lessonTraceCapturing} onSelect={selectLearnContextTab}
       onNavigateProblem={(uri, diagnostic) => void navigateProblem(uri, diagnostic)}
       onOpenRelated={id => { void openDocumentationPage(id).then(opened => { if (opened) setDocsFullscreen(true); }); }} /> : <BottomPanel active={bottomPanel} output={runOutputState.chunks} outputDropped={runOutputState.droppedChars} runState={runState} terminalState={terminalState}
@@ -1039,7 +1107,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
             : <ChallengeRightPanel controller={challengeController} onCollapse={() => setChallengePanelCollapsed(true)}
                 onRun={verifyChallenge} runBlocked={runState.running || leavingChallenge} onOpenDocumentation={id => { void openDocumentationPage(id); }} />;
       }
-      return lessonSession ? <LearningPanel session={lessonSession} lessonTitle={selectedLearnLesson?.title} busy={lessonBusy}
+      return lessonSession ? <LearningPanel session={lessonSession} lessonTitle={selectedLearnLesson?.title} busy={lessonBusy || runState.running}
         verification={practiceVerification} verifying={practiceVerifying} onVerify={() => void verifyPractice()} onPrevious={() => void changeLessonStep('previous')}
         onNext={() => void changeLessonStep('next')} onFinish={finishLesson} hasDiagnostics={(diagnostics?.results ?? []).some(result => result.diagnostics.length > 0)}
         category={learnPath[0]} topic={learnPath[1]}
@@ -1133,7 +1201,7 @@ export function Workspace({ onOpenChallenges, challenge }: { onOpenChallenges?: 
   if (challenge && (!workspace.project || !isSameProjectPath(challenge.path, workspace.project.root.path) || mode === 'WELCOME')) {
     return <main className="challenge-arena-gate" role={message && !leavingChallenge ? 'alert' : undefined} aria-busy={leavingChallenge || !message}>
       {(!message || leavingChallenge) && <span className="challenge-spinner" aria-hidden="true" />}
-      <p>{leavingChallenge ? 'Voltando aos desafios…' : message || 'Preparando o ambiente do desafio...'}</p>
+      <p>{leavingChallenge ? 'Fechando o ambiente do desafio…' : message || 'Preparando o ambiente do desafio...'}</p>
       {!leavingChallenge && message && <button type="button" className="quiet-action" onClick={() => void openProject(challenge.path)}>Tentar novamente</button>}
       {!leavingChallenge && <button type="button" className="quiet-action" onClick={challenge.onExit}>Voltar aos desafios</button>}
     </main>;

@@ -99,6 +99,7 @@ export class MonacoWorkspaceService {
   private suppressContentChange = false;
   private disposed = false;
   private onDocumentChange: DocumentChangeHandler | null = null;
+  private onLessonEdit: (() => void) | null = null;
   private onCaretPosition: CaretPositionHandler | null = null;
   private onError: ((message: string) => void) | null = null;
   private onDiagnosticsState: ((state: DiagnosticsViewState | null) => void) | null = null;
@@ -136,6 +137,10 @@ export class MonacoWorkspaceService {
 
   setDocumentChangeHandler(handler: DocumentChangeHandler): void {
     this.onDocumentChange = handler;
+  }
+
+  setLessonEditHandler(handler: (() => void) | null): void {
+    this.onLessonEdit = handler;
   }
 
   setCaretPositionHandler(handler: CaretPositionHandler | null): void {
@@ -340,7 +345,9 @@ export class MonacoWorkspaceService {
 
   focus(): void { this.editor?.focus(); }
 
-  ephemeralModelValue(uri: string): string | null { return this.ephemeralModels.get(uri)?.getValue() ?? null; }
+  ephemeralModelValue(uri: string): string | null {
+    return this.ephemeralModels.get(uri)?.getValue() ?? this.pendingEphemeralModels.get(uri)?.content ?? null;
+  }
 
   async playPresentationProgram(uri: string, program: PresentationProgram): Promise<boolean> {
     this.cancelLessonTyping();
@@ -937,7 +944,10 @@ export class MonacoWorkspaceService {
 
   private forwardContentChange(uri: string, model: MonacoModel): void {
     if (this.suppressContentChange) return;
-    if (this.ephemeralModels.get(uri) === model) return;
+    if (this.ephemeralModels.get(uri) === model) {
+      if (this.lessonPracticeUris.has(uri)) this.onLessonEdit?.();
+      return;
+    }
     const content = model.getValue();
     const language = model.getLanguageId?.() ?? 'plaintext';
     const previous = this.changeQueues.get(uri) ?? Promise.resolve();

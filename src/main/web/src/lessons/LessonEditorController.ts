@@ -1,6 +1,6 @@
 import type { DocumentSnapshot } from '../document/protocol';
 import { MonacoWorkspaceService } from '../monaco/MonacoWorkspaceService';
-import type { LessonEditorCommand, LessonFile, LessonSession, PresentationProgram } from './protocol';
+import type { LessonEditorCommand, LessonFile, LessonPractice, LessonSession, PresentationProgram } from './protocol';
 
 type LessonDocument = { file: LessonFile; uri: string };
 
@@ -8,8 +8,10 @@ export class LessonEditorController {
   private activeUri: string | null = null;
   private previousUri: string | null = null;
   private readonly documentsByUri = new Map<string, LessonDocument>();
+  private readonly drafts = new Map<string, Map<string, string>>();
+  private entryUri: string | null = null;
   private commandGeneration = 0;
-  private practiceStarted = false;
+  private practiceId: string | null = null;
   private presentation: { step: number; index: number; canonicalCode: string } | null = null;
   private presentationReadyHandler: ((ready: boolean) => void) | null = null;
 
@@ -33,12 +35,12 @@ export class LessonEditorController {
       content: this.service.ephemeralModelValue(uri) ?? file.starterCode,
       version: 0,
       dirty: false,
-      readOnly: file.readOnly,
+      readOnly: !this.practiceId || file.readOnly,
       kind: 'lesson'
     }));
   }
 
-  practiceSource(): string | null { return this.activeUri ? this.service.ephemeralModelValue(this.activeUri) : null; }
+  practiceSource(): string | null { return this.entryUri ? this.service.ephemeralModelValue(this.entryUri) : null; }
 
   executionFiles(): { name: string; source: string; uri: string }[] {
     return [...this.documentsByUri.values()].map(({ file, uri }) => ({
@@ -58,37 +60,53 @@ export class LessonEditorController {
 
   openWorkspace(session: LessonSession): DocumentSnapshot[] {
     this.exit();
-    this.practiceStarted = false;
-
     const workspace = session.workspace;
     if (!workspace) return [];
 
     this.previousUri = this.service.activeModelUri();
-
-    for (const file of workspace.files) {
-      const uri = this.lessonUriForSession(session, file);
-
-      this.documentsByUri.set(uri, { file, uri });
-
-      this.service.registerLessonFile(
-        uri,
-        file.starterCode,
-        file.language,
-        true
-      );
-    }
-
-    this.activeUri = this.lessonUriFor(workspace.entryFileId);
-    if (this.activeUri) {
-      this.service.activateLessonFile(this.activeUri);
-    }
-
+    this.loadFiles(session, workspace.files, workspace.entryFileId);
     return this.documents();
   }
 
   applySession(session: LessonSession): void {
-    if (session.phase === 'PRACTICE') this.enterPractice();
-    else this.applyPresentation(session);
+    if (session.phase === 'PRACTICE' && session.practice) {
+      this.enterPractice(session, session.practice);
+      return;
+    }
+    if (this.practiceId && session.workspace) {
+      this.rememberDraft();
+      this.practiceId = null;
+      this.loadFiles(session, session.workspace.files, session.workspace.entryFileId);
+    }
+    if (this.entryUri && this.activeUri !== this.entryUri) this.activateLessonFile(this.entryUri);
+    this.applyPresentation(session);
+  }
+
+  private loadFiles(session: LessonSession, files: LessonFile[], entryFileId: string, draft?: ReadonlyMap<string, string>): void {
+    const next = new Map(files.map(file => [this.lessonUriForSession(session, file), file]));
+    const removed = [...this.documentsByUri.values()].filter(({ uri, file }) => next.get(uri)?.language !== file.language);
+    this.service.disposeLessonWorkspace(removed.map(document => document.uri));
+    for (const document of removed) this.documentsByUri.delete(document.uri);
+    for (const [uri, file] of next) {
+      const content = draft?.get(file.id) ?? file.starterCode;
+      if (this.documentsByUri.has(uri)) {
+        this.service.setLessonPracticeIntelligence(uri, false);
+        this.service.setEphemeralReadOnly(uri, true);
+        this.service.updateLessonFile(uri, content);
+      } else {
+        this.service.registerLessonFile(uri, content, file.language, true);
+      }
+      this.documentsByUri.set(uri, { uri, file });
+    }
+    this.entryUri = this.lessonUriFor(entryFileId);
+    this.activeUri = this.entryUri;
+    if (this.activeUri) this.service.activateLessonFile(this.activeUri);
+  }
+
+  private rememberDraft(): void {
+    if (!this.practiceId) return;
+    this.drafts.set(this.practiceId, new Map([...this.documentsByUri.values()].map(({ file, uri }) =>
+      [file.id, this.service.ephemeralModelValue(uri) ?? file.starterCode])));
   }
 
   private applyPresentation(session: LessonSession): void {
@@ -160,23 +178,15 @@ export class LessonEditorController {
     this.presentationReadyHandler?.(true);
   }
 
-  enterPractice(): void {
-    if (!this.activeUri) return;
-
+  private enterPractice(session: LessonSession, practice: LessonPractice): void {
     this.cancelAnimation();
-
-    const active = this.documentsByUri.get(this.activeUri);
-    if (!active) return;
-
+    this.rememberDraft();
+    const draft = this.drafts.get(practice.id)
+      ?? (practice.continueFromPracticeId ? this.drafts.get(practice.continueFromPracticeId) : undefined);
+    this.practiceId = practice.id;
+    this.presentation = null;
+    this.loadFiles(session, practice.files, practice.entryFileId, draft);
     this.documentsByUri.forEach(document => this.service.clearEphemeralDecorations(document.uri));
-
-    if (!this.practiceStarted || this.service.ephemeralModelValue(this.activeUri) !== active.file.starterCode) {
-      this.service.updateLessonFile(
-        this.activeUri,
-        active.file.starterCode
-      );
-      this.practiceStarted = true;
-    }
 
     this.documentsByUri.forEach(document => {
       this.service.setEphemeralReadOnly(
@@ -193,8 +203,6 @@ export class LessonEditorController {
         this.service.setEphemeralDecorations(document.uri, [document.file.editableRange]);
       }
     });
-
-    this.service.activateLessonFile(this.activeUri);
 
     this.service.focus();
   }
@@ -216,8 +224,11 @@ export class LessonEditorController {
     const previousUri = this.previousUri;
     const uris = [...this.documentsByUri.keys()];
     this.activeUri = null;
+    this.entryUri = null;
     this.previousUri = null;
-    this.practiceStarted = false;
+    this.practiceId = null;
+    this.presentation = null;
+    this.drafts.clear();
     this.documentsByUri.clear();
     this.service.disposeLessonWorkspace(uris);
     if (previousUri) this.service.activate(previousUri);

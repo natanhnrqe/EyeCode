@@ -6,7 +6,11 @@ import { createRoot, type Root } from 'react-dom/client';
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
-type WorkspaceProps = { challenge?: { id: string; path: string; onExit(): void; onLeave(): void } | null; onOpenChallenges?: () => void };
+type WorkspaceProps = {
+  challenge?: { id: string; path: string; onExit(): void; onWelcome(): void; onLeave(): void } | null;
+  onOpenChallenges?: () => void;
+  onReturnToWelcome?: () => void;
+};
 
 const harness = vi.hoisted(() => ({
   workspaceProps: [] as WorkspaceProps[],
@@ -54,12 +58,12 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function renderArena(onBack: () => void): void {
+function renderArena(onBack: () => void, onWelcome = () => {}): void {
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
   act(() => {
-    root!.render(createElement(ChallengeArena, { challengeId: 'cnpj-validator', onBack }));
+    root!.render(createElement(ChallengeArena, { challengeId: 'cnpj-validator', onBack, onWelcome }));
   });
 }
 
@@ -74,7 +78,8 @@ test('gate is shown while the challenge environment is being ensured', () => {
 
 test('workspace receives the challenge context once the environment is ready', async () => {
   const onBack = vi.fn();
-  renderArena(onBack);
+  const onWelcome = vi.fn();
+  renderArena(onBack, onWelcome);
   await act(async () => {
     harness.pendingRequests[0].resolve(environment);
   });
@@ -83,6 +88,9 @@ test('workspace receives the challenge context once the environment is ready', a
   expect(props.challenge?.id).toBe('cnpj-validator');
   expect(props.challenge?.path).toBe('C:\\Users\\dev\\.eyecode\\challenges\\cnpj-validator');
   props.challenge?.onExit();
+  expect(onBack).toHaveBeenCalledTimes(1);
+  props.challenge?.onWelcome();
+  expect(onWelcome).toHaveBeenCalledOnce();
   expect(onBack).toHaveBeenCalledTimes(1);
   expect(props.onOpenChallenges).toBe(onBack);
 });

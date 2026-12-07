@@ -24,5 +24,16 @@ public record LessonContent(String id, int version, LessonKind kind, String titl
         if (kind == LessonKind.THEORY && workspace != null) {
             throw new IllegalArgumentException("Aula teórica não pode possuir workspace");
         }
+        var precedingPractices = new HashSet<String>();
+        for (LessonStep step : steps) {
+            LessonPractice practice = step.practice();
+            if (practice == null) continue;
+            if (practice.continueFromPracticeId() != null && !precedingPractices.contains(practice.continueFromPracticeId())) {
+                throw new IllegalArgumentException("Prática de origem não pertence a uma etapa anterior");
+            }
+            if (!precedingPractices.add(practice.id())) {
+                throw new IllegalArgumentException("IDs de práticas duplicados");
+            }
+        }
     }
 }

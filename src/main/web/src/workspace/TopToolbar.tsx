@@ -42,7 +42,8 @@ type Props = {
   onNewFile(): void;
   onOpenRecentProject(path: string): void;
   onRemoveRecentProject(path: string): void;
-  onWelcome(): void;
+  onWelcome?(): void;
+  welcomeDisabled?: boolean;
   onRun(): void;
   onRerun(): void;
   onStop(): void;
@@ -52,7 +53,7 @@ type Props = {
   onWindowAction(action: 'windowMinimize' | 'windowToggleMaximize' | 'windowClose'): void;
 };
 
-export function TopToolbar({ learnMode = false, projectName, projectPath, branch, recentProjects, runState, runAvailable, lessonMainClass, learnBack, challenge, onNewProject, onOpenProject, onNewFile, onOpenRecentProject, onRemoveRecentProject, onWelcome, onRun, onRerun, onStop, onSelectConfiguration, onOpenSearch, onOpenSettings, onWindowAction }: Props) {
+export function TopToolbar({ learnMode = false, projectName, projectPath, branch, recentProjects, runState, runAvailable, lessonMainClass, learnBack, challenge, onNewProject, onOpenProject, onNewFile, onOpenRecentProject, onRemoveRecentProject, onWelcome, welcomeDisabled, onRun, onRerun, onStop, onSelectConfiguration, onOpenSearch, onOpenSettings, onWindowAction }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [maximized, setMaximized] = useState(false);
@@ -66,6 +67,7 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
   }, []);
   const otherRecentProjects = recentProjects.filter(project => project.path !== projectPath);
   const runClassName = challenge?.className ?? lessonMainClass;
+  const challengeExitDisabled = challenge?.operation === 'saving' || challenge?.operation === 'restoring' || challenge?.operation === 'leaving';
   const startDrag = (event: React.PointerEvent<HTMLElement>) => {
     if ((event.target as HTMLElement).closest('button,a,input,select,textarea,summary,[role="button"],[role="tab"]')) return;
     dragPointer.current = event.pointerId;
@@ -83,14 +85,15 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
   return <header className="app-toolbar" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
     <div className="toolbar-brand">
       <div className="toolbar-menu">
-        <button type="button" className="toolbar-icon" aria-label="Menu principal" onClick={() => setMenuOpen(value => !value)}>
+        <button type="button" className="toolbar-icon" aria-label="Menu principal" aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}>
           <img src={ToolbarMenu} alt="" width={16} height={16} aria-hidden />
         </button>
         {menuOpen && <div className="toolbar-menu-popover">
           <button type="button" onClick={() => { setMenuOpen(false); onNewProject(); }}>Novo Projeto</button>
           <button type="button" onClick={() => { setMenuOpen(false); onOpenProject(); }}>Abrir Projeto</button>
           <button type="button" onClick={() => { setMenuOpen(false); onNewFile(); }}>Novo Arquivo Java</button>
-          {projectName && <button type="button" onClick={() => { setMenuOpen(false); onWelcome(); }}>{challenge ? 'Voltar aos desafios' : 'Voltar à tela inicial'}</button>}
+          {challenge && <button type="button" disabled={challengeExitDisabled} onClick={() => { setMenuOpen(false); challenge.onBack(); }}>Voltar aos desafios</button>}
+          {onWelcome && <button type="button" disabled={welcomeDisabled} onClick={() => { setMenuOpen(false); onWelcome(); }}>Voltar à tela inicial</button>}
         </div>}
       </div>
       <div className="toolbar-brand-ec">
@@ -115,7 +118,8 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
           <div className="project-switcher-actions">
             <button type="button" onClick={() => { setSwitcherOpen(false); onNewProject(); }}>Novo Projeto</button>
             <button type="button" onClick={() => { setSwitcherOpen(false); onOpenProject(); }}>Abrir Projeto</button>
-            {projectName && <button type="button" onClick={() => { setSwitcherOpen(false); onWelcome(); }}>{challenge ? 'Voltar aos desafios' : 'Voltar à tela inicial'}</button>}
+            {challenge && <button type="button" disabled={challengeExitDisabled} onClick={() => { setSwitcherOpen(false); challenge.onBack(); }}>Voltar aos desafios</button>}
+            {onWelcome && <button type="button" disabled={welcomeDisabled} onClick={() => { setSwitcherOpen(false); onWelcome(); }}>Voltar à tela inicial</button>}
           </div>
         </div>}
       </div>
@@ -149,7 +153,7 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
         aria-label={runState.running ? learnMode ? 'Reexecutando...' : 'Rerun' : learnMode ? 'Executar' : 'Run'}
         title={runState.running ? 'Rerun' : 'Run'}>
         {learnMode ? <Play size={15} aria-hidden /> : <img src={runState.running ? ToolbarRun : ToolbarFolderOpen} alt="" width={15} height={15} aria-hidden />}
-        <span className="toolbar-run-label">{runState.running ? 'Rerun' : 'Run'}</span>
+        <span className="toolbar-run-label">{runState.running ? learnMode ? 'Reexecutar' : 'Rerun' : learnMode ? 'Executar' : 'Run'}</span>
       </button>}
       {!learnMode && <button type="button" className="toolbar-icon" disabled aria-label="Debug" title="Debug (em breve)">
         <img src={ToolbarDebug} alt="" width={16} height={16} aria-hidden />
@@ -185,7 +189,7 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
         </span>
         {challenge.canRun && <kbd className="toolbar-challenge-shortcut">Shift F10</kbd>}
         <button type="button" className="toolbar-challenge-back" onClick={challenge.onBack}
-          disabled={challenge.operation === 'saving' || challenge.operation === 'restoring' || challenge.operation === 'leaving'} title="Voltar aos desafios">
+          disabled={challengeExitDisabled} title="Voltar aos desafios">
           <ArrowLeft size={15} aria-hidden /><span>{challenge.operation === 'leaving' ? 'Voltando…' : 'Voltar aos desafios'}</span>
         </button>
       </> : <>

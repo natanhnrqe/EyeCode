@@ -25,7 +25,7 @@ class PracticeLessonVisualSourceTest {
         assertTrue(panel.contains("is-practice-completed"));
         assertTrue(panel.contains("lesson-practice-header"));
         assertTrue(panel.contains("lesson-practice-title"));
-        assertTrue(panel.contains("lesson-practice-lead\">{session.message}</p>"));
+        assertTrue(panel.contains("lesson-practice-lead\">{parseInline(session.message)}</p>"));
         assertTrue(panel.contains("practiceActive ? <PracticeSupport blocks={session.contentBlocks} />"));
         assertTrue(panel.contains("{theory && <header className=\"lesson-chapter-header\""));
         assertFalse(panel.contains("{practice && <header className=\"lesson-chapter-header\""));
@@ -43,6 +43,7 @@ class PracticeLessonVisualSourceTest {
         String styles = WebShellStyles.all();
         String panel = Files.readString(Path.of("src/main/web/src/diagnostics/ProblemsPanel.tsx"));
         String context = Files.readString(Path.of("src/main/web/src/lessons/LearnContextPanel.tsx"));
+        String markdown = Files.readString(Path.of("src/main/web/src/learning/Markdown.tsx"));
 
         for (String token : List.of("comment", "keyword", "string", "number", "type")) {
             for (String container : List.of(".learn-problem-pattern", ".learn-problem-example",
@@ -51,13 +52,13 @@ class PracticeLessonVisualSourceTest {
                         "the education containers must reuse the shared token rule for " + token);
             }
         }
-        assertTrue(panel.contains("dangerouslySetInnerHTML={{ __html: correctedHtml }}"),
+        assertTrue(panel.contains("<HighlightedCode source={education.correctedPattern} language=\"java\" />"),
                 "correctedPattern must render through the shared highlighter");
-        assertTrue(panel.contains("dangerouslySetInnerHTML={{ __html: patternHtml }}"),
+        assertTrue(panel.contains("<HighlightedCode source={education.pattern} language=\"java\" />"),
                 "pattern must render through the shared highlighter");
-        assertTrue(context.contains("dangerouslySetInnerHTML={{ __html: patternHtml }}"),
+        assertTrue(context.contains("<HighlightedCode source={education.pattern} language=\"java\" />"),
                 "the understand tab must render through the shared highlighter");
-        assertTrue(panel.contains("useMemo(() => education?.pattern ? highlightLearningJavaSource"),
+        assertTrue(markdown.contains("useMemo(() => java ? highlightLearningJavaSource(source)"),
                 "highlighting must not recompute on every render");
     }
 
@@ -81,7 +82,7 @@ class PracticeLessonVisualSourceTest {
         String panel = Files.readString(Path.of("src/main/web/src/lessons/LessonPanel.tsx"));
         String styles = WebShellStyles.all();
 
-        assertTrue(panel.contains("highlightLearningJavaSource(block.code ?? '')"));
+        assertTrue(panel.contains("<HighlightedCode source={block.code ?? ''} language={block.language} />"));
         assertTrue(panel.contains("return <aside className=\"lesson-callout\""));
         assertTrue(styles.contains(".lesson-callout {"));
         assertTrue(styles.contains("background: color-mix(in srgb, var(--eyecode-accent-soft) 28%, transparent);"));
@@ -92,7 +93,7 @@ class PracticeLessonVisualSourceTest {
         String controller = Files.readString(Path.of("src/main/web/src/lessons/LessonEditorController.ts"));
         String panel = Files.readString(Path.of("src/main/web/src/lessons/LearningPanel.tsx"));
 
-        assertTrue(controller.contains("if (session.phase === 'PRACTICE') this.enterPractice();"));
+        assertTrue(controller.contains("this.enterPractice(session, session.practice);"));
         assertTrue(controller.contains("this.documentsByUri.forEach(document => this.service.clearEphemeralDecorations(document.uri));"));
         assertTrue(controller.contains("!document.file.readOnly && document.file.editableRange"));
         assertTrue(controller.contains("document.file.editableRange"));
@@ -115,7 +116,7 @@ class PracticeLessonVisualSourceTest {
         assertTrue(firstProgram.contains("\"startLineNumber\": 3"));
         assertTrue(firstProgram.contains("\"endLineNumber\": 3"));
         assertTrue(comparison.contains("\"editableRange\": {"));
-        assertTrue(comparison.contains("\"startLineNumber\": 4"));
+        assertTrue(comparison.contains("\"startLineNumber\": 6"));
         assertTrue(controller.contains("!document.file.readOnly && document.file.editableRange"));
         assertFalse(controller.contains("startLineNumber: 1,\n    startColumn: 1"));
     }

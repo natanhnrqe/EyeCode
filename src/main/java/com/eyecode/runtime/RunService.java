@@ -13,8 +13,10 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
+import java.util.stream.Collectors;
 
 public final class RunService {
+    public record LessonRunResult(int exitCode, boolean stopped, String stdout) { }
 
     @FunctionalInterface
     interface ExecutionResolver {
@@ -257,6 +259,13 @@ public final class RunService {
         return hasCompletion && lastStopped;
     }
 
+    public synchronized LessonRunResult finishedLessonRun(LessonRunRequest request) {
+        if (!hasCompletion || isRunning() || !request.equals(lastLessonRequest)) return null;
+        String stdout = outputHistory.stream().filter(chunk -> !chunk.error())
+                .map(RunOutputChunk::text).collect(Collectors.joining());
+        return new LessonRunResult(lastExitCode, lastStopped, stdout);
+    }
+
     public List<RunConfiguration> configurations() {
         return configurations;
     }
@@ -336,14 +345,17 @@ public final class RunService {
     }
 
     private void publishFinished(int exitCode, boolean stopped) {
-        if (!completionPublished.compareAndSet(false, true)) {
-            return;
+        synchronized (this) {
+            if (!completionPublished.compareAndSet(false, true)) return;
+            cancelLessonWatchdog();
+            lastExitCode = exitCode;
+            lastStopped = stopped;
+            hasCompletion = true;
+            phase = RunPhase.IDLE;
         }
-        cancelLessonWatchdog();
-        publishPhase(RunPhase.IDLE);
-        lastExitCode = exitCode;
-        lastStopped = stopped;
-        hasCompletion = true;
+        for (Listener listener : listeners) {
+            listener.onPhase(RunPhase.IDLE);
+        }
         for (Listener listener : listeners) {
             listener.onFinished(exitCode, stopped);
         }

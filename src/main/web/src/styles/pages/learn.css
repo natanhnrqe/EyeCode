@@ -988,12 +988,12 @@
   gap: 7px;
   margin: 0 0 9px;
   color: var(--accent-bright);
-  font: 650 13px/1.4 var(--font-ui);
+  font: 600 12px/1.4 var(--font-heading);
 }
 
-.exercise-task p {
-  margin: 0;
+.exercise-task .statement-markdown {
   color: var(--text);
+  font: 400 12px/1.55 var(--font-ui);
   overflow-wrap: anywhere;
 }
 
@@ -1662,11 +1662,6 @@
   background: var(--eyecode-code-bg);
   color: var(--eyecode-accent-bright);
   font: 12px var(--eyecode-font-code);
-}
-
-.lesson-inline-link {
-  color: var(--eyecode-accent-bright);
-  text-decoration: underline;
 }
 
 .lesson-callout {

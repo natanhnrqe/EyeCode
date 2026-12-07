@@ -52,7 +52,7 @@ public final class LessonMarkdownNormalizer {
     private static LessonContentBlock listBlock(Node list, boolean ordered) {
         List<String> items = new ArrayList<>();
         for (Node item = list.getFirstChild(); item != null; item = item.getNext()) {
-            if (item instanceof ListItem) items.add(plain(inline(firstParagraph(item))));
+            if (item instanceof ListItem) items.add(firstParagraph(item).getChars().toString().trim());
         }
         return new LessonContentBlock(LessonContentBlockType.LIST, null, null, null, null, items, List.of(), ordered);
     }

@@ -110,13 +110,13 @@
           "id": "main",
           "name": "Main.java",
           "language": "java",
-          "starterCode": "public class Main {\n\n    public static void main(String[] args) {\n\n    }\n}\n",
+          "starterCode": "public class Main {\n\n    public static void main(String[] args) {\n        int nota = 70;\n        boolean ativo = true;\n        \n    }\n}\n",
           "readOnly": false,
           "editableRange": {
-            "startLineNumber": 4,
+            "startLineNumber": 6,
             "startColumn": 1,
-            "endLineNumber": 4,
-            "endColumn": 5
+            "endLineNumber": 6,
+            "endColumn": 9
           }
         }
       }

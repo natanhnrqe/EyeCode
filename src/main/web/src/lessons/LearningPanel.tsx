@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleHelp, Code2, Lightbulb, ListChecks } from 'lucide-react';
 import type { LessonContentBlock, LessonSession, PracticeVerificationResult } from './protocol';
-import { InlineContent, LessonBlock, LessonBlocks } from './LessonPanel';
+import { LessonBlock, LessonBlocks, LessonPracticeInstruction } from './LessonPanel';
+import { Markdown, parseInline } from '../learning/Markdown';
 import { DockPane } from '../workspace/DockPane';
 import { panelIdFor, tabIdFor, useAriaTabs } from '../workspace/ariaTabs';
 import { canFinishLesson } from './learnExplorerModel';
@@ -98,7 +99,7 @@ export function LearningPanel({
           <ChevronLeft size={15} aria-hidden="true" /><span>Anterior</span>
         </button>
         {awaitingVerification ? <button type="button" className="primary-action" onClick={verify} disabled={controlsDisabled}>
-          {verifying ? 'Verificando…' : 'Verificar resposta'}
+          {verifying ? 'Verificando…' : practice.checksOutput ? 'Conferir saída' : 'Verificar resposta'}
         </button> : <button type="button" className="primary-action" onClick={canFinish ? onFinish : onNext}
           disabled={controlsDisabled || (!canFinish && !session.canNext)}>
           {canFinish ? 'Concluir aula' : 'Próximo'}
@@ -137,13 +138,13 @@ function ExerciseTab({ session, hints, verification, showTitle, onShowQuestions 
   const completed = session.practiceCompleted;
   return <article className="learning-tab exercise-tab">
     {(showTitle || session.message) && <header className="exercise-header">
-      {showTitle && <h2>{session.title}</h2>}
-      {session.message && <p className="learning-tab-lead">{session.message}</p>}
+      {showTitle && <h2>{parseInline(session.title)}</h2>}
+      {session.message && <Markdown markdown={session.message} className="learning-tab-lead" />}
     </header>}
     {practice ? <>
       <section className="exercise-task">
         <h2><ListChecks size={16} aria-hidden="true" />Sua tarefa</h2>
-        <p><InlineContent content={practice.instruction} /></p>
+        <LessonPracticeInstruction practice={practice} />
       </section>
       {(verification || completed) && <Feedback verification={verification} />}
       {!completed && <div className="exercise-help-actions">
@@ -166,7 +167,7 @@ function Feedback({ verification }: { verification: PracticeVerificationResult |
     <Icon size={17} aria-hidden="true" />
     <div>
       <strong>{success ? 'Etapa verificada' : 'Revise sua resposta'}</strong>
-      {verification && <p>{verification.message}</p>}
+      {verification && <p>{verification.status === 'WRONG_OUTPUT' ? verification.message : parseInline(verification.message)}</p>}
     </div>
   </section>;
 }
@@ -190,7 +191,7 @@ function QuestionsTab({ practice, hints, hasDiagnostics, onShowProblems, onShowC
     {practice && <>
       <details>
         <summary>O que devo fazer?<ChevronDown size={14} aria-hidden="true" /></summary>
-        <p><InlineContent content={practice.instruction} /></p>
+        <LessonPracticeInstruction practice={practice} />
       </details>
       <details>
         <summary>Por onde começo?<ChevronDown size={14} aria-hidden="true" /></summary>

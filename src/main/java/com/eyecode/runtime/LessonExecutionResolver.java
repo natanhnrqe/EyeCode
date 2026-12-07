@@ -37,7 +37,8 @@ public final class LessonExecutionResolver {
             List<String> compile = new ArrayList<>(List.of(
                     toolchain.javacExecutable().toString(), "-encoding", "UTF-8", "-d", output.toString()));
             compile.addAll(javaSources);
-            List<String> launch = List.of(toolchain.javaExecutable().toString(), "-cp", output.toString(), request.mainClass());
+            List<String> launch = List.of(toolchain.javaExecutable().toString(), "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
+                    "-cp", output.toString(), request.mainClass());
             return new ResolvedExecution(ResolvedExecution.Kind.STANDARD_JAVA,
                     List.of(compile, launch), request.mainClass(),
                     List.of(RunPhase.COMPILING, RunPhase.RUNNING), () -> deleteRecursively(root));

@@ -25,7 +25,7 @@ class LessonSessionServiceTest {
         assertEquals(LessonSessionPhase.PRESENTATION, first.phase());
         assertTrue(first.practice() == null);
         assertEquals("tipos-primitivos", first.workspace().entryFileId());
-        assertEquals("TiposPrimitivos.java", first.workspace().files().getFirst().name());
+        assertEquals("Main.java", first.workspace().files().getFirst().name());
         LessonSessionSnapshot integersInt = service.next(first.sessionId());
         assertEquals(1, integersInt.currentStepIndex());
         assertEquals(0, integersInt.currentPresentationIndex());
@@ -106,7 +106,7 @@ class LessonSessionServiceTest {
         assertEquals(LessonSessionPhase.PRACTICE, session.phase());
         assertEquals("first-program-message", session.practice().id());
         assertFalse(session.canNext());
-        session = service.verifyPractice(session.sessionId(), "first-program-message", firstProgramSource("Olá, EyeCode!"), new PracticeValidator()).session();
+        session = verifyOutput(service, session, "Olá, EyeCode!\n");
         assertTrue(session.practiceCompleted());
         session = service.next(session.sessionId());
         assertEquals("second-instruction", session.presentation().id());
@@ -115,8 +115,31 @@ class LessonSessionServiceTest {
         assertEquals("first-program-second-line", session.practice().id());
         assertFalse(session.practiceCompleted());
         assertFalse(session.canNext());
-        session = service.verifyPractice(session.sessionId(), "first-program-second-line", firstProgramSource("Olá, EyeCode!", "Meu primeiro programa Java!"), new PracticeValidator()).session();
+        session = verifyOutput(service, session, "Olá, EyeCode!\nMeu primeiro programa Java!\n");
         assertTrue(session.practiceCompleted());
+    }
+
+    @Test void entersIntegratedPracticesDirectlyAndReopensThemWhenGoingBack() {
+        var service = new LessonSessionService(new LessonContentService());
+        var initial = service.start("java.fundamentals.how-java-works");
+        assertEquals(LessonSessionPhase.PRESENTATION, initial.phase());
+        assertTrue(initial.presentation().runnable());
+
+        var repair = service.next(initial.sessionId());
+        assertEquals(LessonSessionPhase.PRACTICE, repair.phase());
+        assertEquals("repair-first-run", repair.practice().id());
+        assertFalse(verifyOutput(service, repair, null).canNext());
+        assertTrue(verifyOutput(service, repair, "Olá, mundo!\n").canNext());
+
+        var make = service.next(initial.sessionId());
+        assertEquals(LessonSessionPhase.PRACTICE, make.phase());
+        assertEquals("make-first-run", make.practice().id());
+        assertTrue(verifyOutput(service, make, "Bem-vindo!\nUma mensagem minha\n").practiceCompleted());
+        assertFalse(verifyOutput(service, make, "Bem-vindo!\n").practiceCompleted());
+        var back = service.previous(initial.sessionId());
+        assertEquals(LessonSessionPhase.PRACTICE, back.phase());
+        assertEquals("repair-first-run", back.practice().id());
+        assertEquals(LessonSessionPhase.PRESENTATION, service.previous(initial.sessionId()).phase());
     }
 
     @Test void previousProvidesTheSameCompilerProgramInReverse() {
@@ -137,10 +160,8 @@ class LessonSessionServiceTest {
                 + declaration + "\n    }\n}\n";
     }
 
-    private static String firstProgramSource(String... lines) {
-        String body = java.util.Arrays.stream(lines)
-                .map(line -> "        System.out.println(\"" + line + "\");")
-                .collect(java.util.stream.Collectors.joining("\n"));
-        return "public class Main {\n    public static void main(String[] args) {\n" + body + "\n    }\n}\n";
+    private static LessonSessionSnapshot verifyOutput(LessonSessionService service, LessonSessionSnapshot session, String stdout) {
+        return service.verifyPractice(session.sessionId(), session.practice().id(),
+                practice -> new PracticeValidator().verifyOutput(practice, stdout)).session();
     }
 }

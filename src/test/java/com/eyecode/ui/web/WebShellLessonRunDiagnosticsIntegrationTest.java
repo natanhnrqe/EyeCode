@@ -2,6 +2,7 @@ package com.eyecode.ui.web;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -127,6 +128,63 @@ class WebShellLessonRunDiagnosticsIntegrationTest {
         } finally {
             controller.close();
         }
+    }
+
+    @Test
+    void verifiesOutputFromTheSamePracticeAndSource() throws Exception {
+        CapturingSurface surface = new CapturingSurface();
+        WebShellWorkspaceRuntime controller = WebShellWorkspaceComposition.create(
+                surface, target -> { }, WebShellNativeUi.unavailable());
+        try {
+            var started = lessonRequest(surface, "session/start",
+                    Map.of("lessonId", "java.fundamentals.how-java-works"));
+            assertEquals(true, started.payload().get("canRunExample"));
+            String sessionId = (String) started.payload().get("sessionId");
+            var repair = lessonRequest(surface, "session/next", Map.of("sessionId", sessionId));
+            assertEquals("PRACTICE", repair.payload().get("phase"));
+            String source = """
+                    public class Main {
+                        public static void main(String[] args) {
+                            String mensagem = "Olá, mundo!";
+                            System.out.println(mensagem);
+                        }
+                    }
+                    """;
+            var attempt = practiceAttempt(sessionId, "repair-first-run", source);
+            assertEquals("RUN_REQUIRED", verificationStatus(surface, attempt));
+
+            var run = WebShellEnvelope.request("run", "run", "pilot-run", attempt);
+            assertEquals(true, surface.handler("run", "run").handle(run).payload().get("started"));
+            assertTrue(surface.finishedLatch.await(30, TimeUnit.SECONDS));
+            assertEquals("SUCCESS", verificationStatus(surface, attempt));
+
+            assertEquals("RUN_REQUIRED", verificationStatus(surface, practiceAttempt(
+                    sessionId, "repair-first-run", source.replace("mundo", "turma"))));
+            assertEquals("SUCCESS", verificationStatus(surface, attempt));
+            var make = lessonRequest(surface, "session/next", Map.of("sessionId", sessionId));
+            assertEquals("PRACTICE", make.payload().get("phase"));
+            assertEquals("RUN_REQUIRED", verificationStatus(surface, practiceAttempt(sessionId, "make-first-run", source)));
+        } finally {
+            controller.close();
+        }
+    }
+
+    private static Map<String, Object> practiceAttempt(String sessionId, String practiceId, String source) {
+        var payload = new LinkedHashMap<>(request("snapshot", source).payload());
+        payload.put("sessionId", sessionId);
+        payload.put("practiceId", practiceId);
+        payload.put("source", source);
+        return payload;
+    }
+
+    private static String verificationStatus(CapturingSurface surface, Map<String, Object> attempt) {
+        var response = lessonRequest(surface, "session/verify", attempt);
+        assertEquals(null, response.error());
+        return (String) ((Map<?, ?>) response.payload().get("verification")).get("status");
+    }
+
+    private static WebShellEnvelope lessonRequest(CapturingSurface surface, String name, Map<String, Object> payload) {
+        return surface.handler("lessons", name).handle(WebShellEnvelope.request("lessons", name, name, payload));
     }
 
     private static WebShellEnvelope request(String requestId, String source) {

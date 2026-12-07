@@ -40,7 +40,7 @@ class WebShellSharedShellSourceTest {
         assertFalse(learnWorkspace.contains("MonacoHost"));
         assertTrue(workspace.contains("onClick={() => startLesson(selectedLearnLesson)}"));
         assertTrue(styles.contains(".workspace-empty > div:last-child, .workspace-empty > button"));
-        assertTrue(lessonPanel.contains("highlightLearningJavaSource"));
+        assertTrue(lessonPanel.contains("<HighlightedCode"));
         assertTrue(monaco.contains("animateEphemeralEdit"));
         assertTrue(monaco.contains("model.applyEdits([edit])"));
         assertFalse(monaco.contains("executeEdits('eyecode.lesson.typing'"));
@@ -123,23 +123,23 @@ class WebShellSharedShellSourceTest {
         String controller = Files.readString(Path.of("src/main/web/src/lessons/LessonEditorController.ts"));
         String monaco = Files.readString(Path.of("src/main/web/src/monaco/MonacoWorkspaceService.ts"));
 
-        assertTrue(monaco.contains("if (this.ephemeralModels.get(uri) === model) return;"));
-        assertTrue(monaco.indexOf("if (this.ephemeralModels.get(uri) === model) return;")
+        assertTrue(monaco.contains("if (this.ephemeralModels.get(uri) === model) {"));
+        assertTrue(monaco.indexOf("if (this.ephemeralModels.get(uri) === model) {")
                 < monaco.indexOf("bridge.request<{ document: DocumentSnapshot }>('document', 'change'"));
-        assertTrue(controller.contains("if (session.phase === 'PRACTICE') this.enterPractice();\n    else this.applyPresentation(session);"));
+        assertTrue(controller.contains("this.enterPractice(session, session.practice);"));
         assertTrue(workspace.contains("else if (!lessonEditor.lessonUri() && session.workspace)"));
-        assertTrue(workspace.contains("lessonEditor.openWorkspace(session).forEach(updateDocument);"));
+        assertTrue(workspace.contains("lessonEditor.openWorkspace(session);"));
+        assertTrue(workspace.contains("syncLessonDocuments();"));
         assertTrue(controller.contains("private readonly documentsByUri = new Map<string, LessonDocument>();"));
-        assertTrue(controller.contains("if (!this.practiceStarted || this.service.ephemeralModelValue(this.activeUri) !== active.file.starterCode)"));
+        assertTrue(controller.contains("const draft = this.drafts.get(practice.id)"));
         assertTrue(controller.contains("this.service.updateLessonFile("));
-        assertTrue(controller.contains("this.practiceStarted = true;"));
         assertTrue(controller.contains("this.service.setEphemeralReadOnly(document.uri, true);"));
         assertTrue(monaco.contains("focus(): void { this.editor?.focus(); }"));
         assertTrue(workspace.contains("const lessonDocuments = documents.filter(document => document.kind === 'lesson');"));
         assertTrue(workspace.contains("<EditorTabs documents={lessonDocuments} activeUri={activeUri}"));
         assertFalse(workspace.contains("documents={[lessonTab("));
-        assertTrue(controller.contains("for (const file of workspace.files)"));
-        assertTrue(controller.contains("this.service.registerLessonFile(\n        uri,\n        file.starterCode,"));
+        assertTrue(controller.contains("this.loadFiles(session, workspace.files, workspace.entryFileId);"));
+        assertTrue(controller.contains("this.service.registerLessonFile(uri, content, file.language, true);"));
         assertTrue(workspace.contains("function activateLessonFile(uri: string): boolean"));
         assertTrue(controller.contains("return this.service.activateLessonFile(uri);"));
     }
@@ -155,14 +155,14 @@ class WebShellSharedShellSourceTest {
 
         assertTrue(taskCard.contains("const practice = session.practice;"));
         assertTrue(panel.contains("lesson-practice-header"));
-        assertTrue(taskCard.contains("lesson-task-instruction\"><InlineContent content={practice.instruction} /></p>"));
+        assertTrue(taskCard.contains("<LessonPracticeInstruction practice={practice} className=\"lesson-task-instruction\" />"));
         assertTrue(controller.contains("this.service.setLessonPracticeIntelligence(document.uri, false);"));
         assertTrue(controller.contains("this.service.setLessonPracticeIntelligence(\n        document.uri,\n        true"));
         assertTrue(monaco.contains("private readonly lessonPracticeUris = new Set<string>();"));
         assertTrue(monaco.contains("uri.startsWith('lesson://') && !lessonPractice"));
         assertTrue(monaco.contains("lessonPractice,"));
         assertTrue(monaco.contains("lessonPractice: this.lessonPracticeUris.has(target.uri),"));
-        assertTrue(monaco.contains("if (this.ephemeralModels.get(uri) === model) return;"));
+        assertTrue(monaco.contains("if (this.ephemeralModels.get(uri) === model) {"));
         assertTrue(completion.contains("boolean lessonPractice = isLessonPracticeRequest(message.payload(), modelId);"));
         assertTrue(completion.contains("new LanguageDocument(modelId, session == null ? null : session.getFile(),"));
         assertTrue(completion.contains("new CompletionRequest(document,"));
@@ -180,15 +180,15 @@ class WebShellSharedShellSourceTest {
         String lessons = Files.readString(Path.of("src/main/java/com/eyecode/ui/web/WebShellLessonsController.java"));
 
         assertTrue(controller.contains("practiceSource(): string | null"));
-        assertTrue(controller.contains("this.service.ephemeralModelValue(this.activeUri)"));
+        assertTrue(controller.contains("this.service.ephemeralModelValue(this.entryUri)"));
         assertTrue(workspace.contains("lessonEditor.practiceSource()"));
         assertTrue(workspace.contains("'lessons', 'session/verify'"));
         assertTrue(workspace.contains("sessionId, practiceId, source"));
-        assertTrue(workspace.contains("lessonEditor.practiceSource() !== source"));
+        assertTrue(workspace.contains("JSON.stringify(lessonEditor.executionFiles()) !== sources"));
         assertTrue(workspace.contains("response.session.phase !== 'PRACTICE'"));
         assertTrue(taskCard.contains("onClick={onVerify}"));
         assertTrue(taskCard.contains("{verifying ? 'Verificando...' : 'Verificar'}"));
-        assertTrue(taskCard.contains("{verification.message}"));
+        assertTrue(taskCard.contains("parseInline(verification.message)"));
         assertTrue(lessons.contains("surface.registerHandler(\"lessons\", \"session/verify\", this::verify)"));
         assertTrue(lessons.contains("sessionService.verifyPractice(sessionId, practiceId, source, validator)"));
         assertTrue(lessons.contains("\"verification\", Map.of(\"status\""));
@@ -334,7 +334,7 @@ class WebShellSharedShellSourceTest {
         assertTrue(panel.contains("label: 'Exercício'"));
         assertTrue(panel.contains("<section className=\"exercise-task\">") && panel.contains("Sua tarefa"));
         assertTrue(panel.contains("onClick={verify}") && panel.contains("onVerify();"));
-        assertTrue(panel.contains("{verification.message}"));
+        assertTrue(panel.contains("parseInline(verification.message)"));
         assertTrue(controller.contains("this.service.setEphemeralReadOnly(\n        document.uri,\n        document.file.readOnly"));
         assertTrue(controller.contains("this.service.setLessonPracticeIntelligence(\n        document.uri,\n        true"));
         assertTrue(styles.contains(".learning-panel-content {"));
@@ -366,7 +366,7 @@ class WebShellSharedShellSourceTest {
     void enteringLearnPreservesTheActiveProjectModelForLessonRestoration() throws IOException {
         String workspace = Files.readString(Path.of("src/main/web/src/workspace/Workspace.tsx"));
         String controller = Files.readString(Path.of("src/main/web/src/lessons/LessonEditorController.ts"));
-        String openLessons = workspace.substring(workspace.indexOf("function openLessons()"), workspace.indexOf("async function leaveProject()"));
+        String openLessons = workspace.substring(workspace.indexOf("function openLessons()"), workspace.indexOf("async function returnToWelcome()"));
 
         assertFalse(openLessons.contains("clearActiveModel"));
         assertTrue(controller.contains("this.previousUri = this.service.activeModelUri();"));
@@ -526,7 +526,7 @@ class WebShellSharedShellSourceTest {
                 "the completed trace must be published as a run event with its request identity");
         assertTrue(execution.contains("traceService.close()"),
                 "the trace service lifecycle must follow the controller");
-        assertTrue(workspace.contains("bridge.request<{ started: boolean; traceId: number }>('run', 'trace', payload)"),
+        assertTrue(workspace.contains("bridge.request<{ started: boolean; traceId: number }>('run', 'trace', lessonPayload)"),
                 "lesson runs must also request the traced execution with an identity guard");
         assertTrue(workspace.contains("expectedTraceIdRef.current"),
                 "stale trace events from a previous run must be discarded by identity");
@@ -536,7 +536,7 @@ class WebShellSharedShellSourceTest {
                 "every runtime visualization must declare its data source");
         assertTrue(traceModel.contains("variablesLeavingScope") && traceModel.contains("variableChanges"),
                 "the variables tab must derive before/after state from the real trace");
-        assertTrue(problems.contains("highlightLearningJavaSource"),
+        assertTrue(problems.contains("<HighlightedCode"),
                 "education code blocks must reuse the shared highlighter instead of a second system");
         assertTrue(styles.contains(".learn-trace-source"),
                 "the data source label must be styled");

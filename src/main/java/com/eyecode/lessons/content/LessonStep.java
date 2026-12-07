@@ -14,5 +14,8 @@ public record LessonStep(String id, LessonStepType type, String title, String me
                 != new HashSet<>(presentations.stream().map(LessonPresentation::id).toList()).size()) {
             throw new IllegalArgumentException("Apresentações de aula inválidas");
         }
+        if (type == LessonStepType.PRACTICE && (practice == null || presentations.size() != 1)) {
+            throw new IllegalArgumentException("Etapa de prática inválida");
+        }
     }
 }

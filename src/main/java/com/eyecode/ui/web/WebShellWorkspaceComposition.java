@@ -104,7 +104,7 @@ public final class WebShellWorkspaceComposition {
                 editorManager, hover, signatureHelp, inlayHints);
         WebShellLearningController learningController = new WebShellLearningController(surface, editorManager,
                 documentController::openDocumentationTarget, documentController::openJdkSource);
-        WebShellLessonsController lessonsController = new WebShellLessonsController(surface);
+        WebShellLessonsController lessonsController = new WebShellLessonsController(surface, runService::finishedLessonRun);
         new WebShellDocumentationController(surface);
         WebShellNavigationController navigationController = new WebShellNavigationController(surface, editorManager, jdt);
         WebShellJdtDiagnosticsController jdtDiagnosticsController = new WebShellJdtDiagnosticsController(surface, jdt, education);

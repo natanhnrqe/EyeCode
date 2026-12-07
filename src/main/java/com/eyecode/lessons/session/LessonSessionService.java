@@ -3,9 +3,11 @@ package com.eyecode.lessons.session;
 import com.eyecode.lessons.content.LessonContentService;
 import com.eyecode.lessons.content.LessonPractice;
 import com.eyecode.lessons.practice.PracticeValidator;
+import com.eyecode.lessons.practice.PracticeVerificationResult;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Function;
 
 public final class LessonSessionService {
     private final LessonContentService contentService;
@@ -41,8 +43,13 @@ public final class LessonSessionService {
         return snapshot(session);
     }
 
+    public LessonPracticeVerification verifyPractice(String sessionId, String practiceId,
+                                                     String source, PracticeValidator validator) {
+        return verifyPractice(sessionId, practiceId, practice -> validator.verify(practice, source));
+    }
+
     public synchronized LessonPracticeVerification verifyPractice(String sessionId, String practiceId,
-                                                                  String source, PracticeValidator validator) {
+                                                                  Function<LessonPractice, PracticeVerificationResult> verify) {
         LessonSession session = active(sessionId);
         if (session.phase() != LessonSessionPhase.PRACTICE) {
             throw new IllegalStateException("A prática não está ativa");
@@ -51,8 +58,8 @@ public final class LessonSessionService {
         if (practice == null || !practice.id().equals(practiceId)) {
             throw new IllegalArgumentException("Prática de aula inválida");
         }
-        var verification = validator.verify(practice, source);
-        if (verification.successful()) session.completePractice();
+        var verification = verify.apply(practice);
+        session.recordPracticeVerification(verification.successful());
         return new LessonPracticeVerification(snapshot(session), verification);
     }
 
@@ -80,7 +87,7 @@ public final class LessonSessionService {
         int total = session.content().steps().size();
         var step = session.content().steps().get(index);
         int presentationIndex = session.currentPresentationIndex();
-        boolean canPrevious = index > 0 || presentationIndex > 0 || session.phase() != LessonSessionPhase.PRESENTATION;
+        boolean canPrevious = index > 0 || presentationIndex > 0 || session.canReturnToPresentation();
         boolean canNext = session.phase() == LessonSessionPhase.PRACTICE ? session.practiceCompleted()
                 : index < total - 1 || presentationIndex < step.presentations().size() - 1 || step.practice() != null;
         var presentation = step.presentations().get(presentationIndex);

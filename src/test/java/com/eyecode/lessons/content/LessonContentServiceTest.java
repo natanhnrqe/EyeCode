@@ -48,16 +48,17 @@ class LessonContentServiceTest {
         assertTrue(content.steps().getFirst().contentBlocks().stream().anyMatch(block -> "java".equals(block.language())));
     }
 
-    @Test void loadsTheHowJavaWorksTheoryAsPresentationOnly() {
+    @Test void loadsTheRunnableFirstLessonAndItsEditingSteps() {
         LessonContent content = service.load("java.fundamentals.how-java-works");
-        assertEquals(LessonKind.THEORY, content.kind());
-        assertEquals(5, content.steps().size());
-        assertTrue(content.steps().stream().allMatch(step -> step.practice() == null));
-        assertTrue(content.steps().stream().allMatch(step -> step.presentations().getFirst().commands().isEmpty()));
-        assertTrue(content.steps().stream().flatMap(step -> step.contentBlocks().stream())
-                .anyMatch(block -> "Main.java\n    ↓\njavac\n    ↓\nMain.class".equals(block.code())));
-        assertTrue(content.steps().stream().flatMap(step -> step.contentBlocks().stream())
-                .anyMatch(block -> block.text() != null && block.text().contains("JVM")));
+        assertEquals(LessonKind.PRACTICE, content.kind());
+        assertEquals(3, content.steps().size());
+        assertEquals("Main", content.workspace().mainClass());
+        assertTrue(content.steps().getFirst().presentations().getFirst().runnable());
+        assertEquals(LessonStepType.PRACTICE, content.steps().get(1).type());
+        assertEquals(List.of("Olá, mundo!"), content.steps().get(1).practice().expectedOutput().requiredLines());
+        var finalPractice = content.steps().getLast().practice();
+        assertEquals("repair-first-run", finalPractice.continueFromPracticeId());
+        assertEquals(1, finalPractice.expectedOutput().additionalLines());
     }
 
     @Test void loadsTheVariablesAndOperatorsBlockLessons() {
@@ -134,7 +135,8 @@ class LessonContentServiceTest {
 
     @Test void parsesPracticeFileIdentityAndKeepsTheLegacyStarterCodeCompatible() {
         LessonPractice implicit = service.load("java.fundamentals.variables.int").steps().get(1).practice();
-        assertEquals("TiposPrimitivos.java", implicit.file().name());
+        assertEquals("Main.java", implicit.file().name());
+        assertEquals("Main", implicit.mainClass());
 
         String lesson = "{\"id\":\"lesson\",\"version\":1,\"kind\":\"PRACTICE\",\"title\":\"Aula\",\"steps\":[{\"id\":\"one\",\"type\":\"DEMO\",\"title\":\"Passo\",\"message\":\"Texto\",\"presentations\":[{\"id\":\"one\",\"commands\":[]}],\"practice\":{\"id\":\"file\",\"instruction\":\"Edite `Main.java`\",\"file\":{\"id\":\"main\",\"name\":\"Main.java\",\"language\":\"java\",\"starterCode\":\"class Main {}\",\"readOnly\":false}}}]}";
         LessonPractice practice = service.parse(lesson, "lesson").steps().getFirst().practice();

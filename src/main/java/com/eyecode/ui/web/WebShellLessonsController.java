@@ -15,6 +15,11 @@ import com.eyecode.lessons.content.LessonFile;
 import com.eyecode.lessons.content.LessonInlineContent;
 import com.eyecode.lessons.session.LessonSessionService;
 import com.eyecode.lessons.session.LessonSessionSnapshot;
+import com.eyecode.lessons.session.LessonPracticeVerification;
+import com.eyecode.lessons.practice.PracticeVerificationResult;
+import com.eyecode.lessons.practice.PracticeVerificationStatus;
+import com.eyecode.runtime.LessonRunRequest;
+import com.eyecode.runtime.RunService.LessonRunResult;
 import com.eyecode.lessons.practice.PracticeValidator;
 import com.eyecode.lessons.presentation.PresentationOperation;
 import com.eyecode.lessons.presentation.PresentationProgram;
@@ -22,6 +27,7 @@ import com.eyecode.lessons.presentation.PresentationProgram;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 public final class WebShellLessonsController {
     private final LearningCatalog catalog;
@@ -29,8 +35,14 @@ public final class WebShellLessonsController {
     private final LessonContentService contentService;
     private final LessonSessionService sessionService;
     private final PracticeValidator practiceValidator;
+    private final Function<LessonRunRequest, LessonRunResult> finishedLessonRun;
 
     public WebShellLessonsController(WebShellSurface surface) {
+        this(surface, request -> null);
+    }
+
+    public WebShellLessonsController(WebShellSurface surface, Function<LessonRunRequest, LessonRunResult> finishedLessonRun) {
+        this.finishedLessonRun = finishedLessonRun;
         LearningCatalog loadedCatalog = null;
         String loadError = null;
         try {
@@ -149,8 +161,17 @@ public final class WebShellLessonsController {
 
     private WebShellEnvelope verify(WebShellEnvelope request) {
         try {
-            return request.response(verifyPayload(sessionService, practiceValidator, text(request, "sessionId"),
-                    text(request, "practiceId"), source(request)));
+            var verification = sessionService.verifyPractice(text(request, "sessionId"), text(request, "practiceId"), practice -> {
+                if (practice.expectedOutput() == null) return practiceValidator.verify(practice, source(request));
+                LessonRunResult run = request.payload().containsKey("lessonWorkspace")
+                        ? finishedLessonRun.apply(WebShellExecutionController.lessonRunRequest(request)) : null;
+                if (run != null && (run.exitCode() != 0 || run.stopped())) {
+                    return new PracticeVerificationResult(PracticeVerificationStatus.RUN_FAILED,
+                            "Confira o erro em Problemas ou em Saída, ajuste o código e execute de novo.");
+                }
+                return practiceValidator.verifyOutput(practice, run == null ? null : run.stdout());
+            });
+            return request.response(verificationPayload(verification));
         } catch (IllegalArgumentException | IllegalStateException exception) {
             return request.error(new WebShellError("LESSON_PRACTICE_INVALID", exception.getMessage(), true));
         }
@@ -158,7 +179,10 @@ public final class WebShellLessonsController {
 
     static Map<String, Object> verifyPayload(LessonSessionService sessionService, PracticeValidator validator,
                                              String sessionId, String practiceId, String source) {
-        var verification = sessionService.verifyPractice(sessionId, practiceId, source, validator);
+        return verificationPayload(sessionService.verifyPractice(sessionId, practiceId, source, validator));
+    }
+
+    private static Map<String, Object> verificationPayload(LessonPracticeVerification verification) {
         return Map.of("verification", Map.of("status", verification.verification().status().name(),
                         "message", verification.verification().message()),
                 "session", sessionPayload(verification.session()));
@@ -174,6 +198,7 @@ public final class WebShellLessonsController {
         payload.put("currentPresentation", snapshot.currentPresentationIndex());
         payload.put("presentationId", snapshot.presentation().id());
         if (snapshot.presentation().canonicalCode() != null) payload.put("canonicalCode", snapshot.presentation().canonicalCode());
+        if (snapshot.presentation().runnable()) payload.put("canRunExample", true);
         if (snapshot.transitionProgram() != null) payload.put("presentationProgram",
                 programPayload(snapshot.transitionProgram()));
         payload.put("navigationDirection", snapshot.navigationDirection().name());
@@ -183,9 +208,19 @@ public final class WebShellLessonsController {
         if (snapshot.workspace() != null) payload.put("workspace", Map.of(
                 "files", snapshot.workspace().files().stream().map(WebShellLessonsController::filePayload).toList(),
                 "entryFileId", snapshot.workspace().entryFileId(), "mainClass", snapshot.workspace().mainClass()));
-        if (snapshot.practice() != null) payload.put("practice", Map.of("id", snapshot.practice().id(),
-                "instruction", inlinePayload(snapshot.practice().instruction()), "files", snapshot.practice().files().stream().map(WebShellLessonsController::filePayload).toList(),
-                "entryFileId", snapshot.practice().entryFileId()));
+        if (snapshot.practice() != null) {
+            var practice = snapshot.practice();
+            Map<String, Object> practicePayload = new LinkedHashMap<>();
+            practicePayload.put("id", practice.id());
+            practicePayload.put("instruction", inlinePayload(practice.instruction()));
+            if (practice.instructionMarkdown() != null) practicePayload.put("instructionMarkdown", practice.instructionMarkdown());
+            practicePayload.put("files", practice.files().stream().map(WebShellLessonsController::filePayload).toList());
+            practicePayload.put("entryFileId", practice.entryFileId());
+            practicePayload.put("mainClass", practice.mainClass());
+            if (practice.continueFromPracticeId() != null) practicePayload.put("continueFromPracticeId", practice.continueFromPracticeId());
+            if (practice.expectedOutput() != null) practicePayload.put("checksOutput", true);
+            payload.put("practice", practicePayload);
+        }
         payload.put("title", snapshot.step().title());
         payload.put("message", snapshot.step().message());
         payload.put("canPrevious", snapshot.canPrevious());

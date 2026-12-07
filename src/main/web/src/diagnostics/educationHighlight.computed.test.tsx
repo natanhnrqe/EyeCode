@@ -31,7 +31,7 @@ const diagnostic: WebDiagnostic = {
   education: {
     title: 'Falta o ponto e vírgula',
     summary: 'Toda instrução termina com ;',
-    explanation: 'O compilador esperava um ; fechando a instrução.',
+    explanation: 'O compilador esperava um `;` fechando a instrução.',
     pattern: 'int idade = 15; // registro\nString nome = "Ana";',
     correctedPattern: 'int idade = 15;\nString nome = "Ana";',
     tip: 'Confira o fim da linha.',
@@ -96,6 +96,8 @@ test('a Cor de um token keyword é idêntica no bloco funcional e nos blocos edu
     const functionalKeyword = document.querySelector<HTMLElement>('.learning-body .learning-token-keyword');
     const patternBlock = document.querySelector<HTMLElement>('.learn-problem-pattern');
     const understandBlock = document.querySelector<HTMLElement>('.learn-diagnostic-understanding pre');
+    expect(document.querySelector('.learn-problem-detail p .inline-code')?.textContent).toBe(';');
+    expect(document.querySelector('.learn-diagnostic-understanding p .inline-code')?.textContent).toBe(';');
 
     expect(functionalKeyword, 'o bloco funcional de referência deve existir').not.toBeNull();
     expect(patternBlock, 'o bloco pattern deve existir').not.toBeNull();

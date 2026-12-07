@@ -7,9 +7,10 @@ import type { ChallengeWorkspaceData } from './types';
 type Props = {
   challengeId: string;
   onBack(): void;
+  onWelcome(): void;
 };
 
-export function ChallengeArena({ challengeId, onBack }: Props): React.ReactElement {
+export function ChallengeArena({ challengeId, onBack, onWelcome }: Props): React.ReactElement {
   const [environment, setEnvironment] = useState<ChallengeWorkspaceData | null>(null);
   const [error, setError] = useState('');
   const [left, setLeft] = useState(false);
@@ -38,16 +39,17 @@ export function ChallengeArena({ challengeId, onBack }: Props): React.ReactEleme
       ...environment,
       id: challengeId,
       onExit: onBack,
+      onWelcome,
       onLeave: () => setLeft(true)
     } : null),
-    [challengeId, environment, onBack]);
+    [challengeId, environment, onBack, onWelcome]);
 
   if (error) return <main className="challenge-arena-gate">
     <p role="alert">{error}</p>
     <button type="button" className="quiet-action" onClick={() => setAttempt(value => value + 1)}>Tentar novamente</button>
     <button type="button" className="quiet-action" onClick={onBack}>Voltar aos desafios</button>
   </main>;
-  if (left) return <Workspace key={challengeId} challenge={null} onOpenChallenges={onBack} />;
+  if (left) return <Workspace key={challengeId} challenge={null} onOpenChallenges={onBack} onReturnToWelcome={onWelcome} />;
   if (!context) return <main className="challenge-arena-gate" aria-busy="true">
     <span className="challenge-spinner" aria-hidden="true" />
     <p>Preparando o ambiente do desafio...</p>

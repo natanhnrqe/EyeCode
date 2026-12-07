@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, expect, test } from 'vitest';
-import { act, createElement } from 'react';
+import { afterEach, expect, test, vi } from 'vitest';
+import { act, createElement, type ComponentProps } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { TopToolbar } from './TopToolbar';
 import type { ElectronWindowControls } from '../bridge/EyeCodeBridge';
@@ -20,7 +20,7 @@ afterEach(() => {
   delete window.electronAPI;
 });
 
-function renderTopToolbar(): { container: HTMLElement; maximizeButton: HTMLButtonElement } {
+function renderTopToolbar(overrides: Partial<ComponentProps<typeof TopToolbar>> = {}): { container: HTMLElement; maximizeButton: HTMLButtonElement } {
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -41,6 +41,7 @@ function renderTopToolbar(): { container: HTMLElement; maximizeButton: HTMLButto
     onOpenSearch: () => {},
     onOpenSettings: () => {},
     onWindowAction: () => {},
+    ...overrides
   })));
   const maximizeButton = container.querySelector<HTMLButtonElement>('[aria-label="Maximizar"], [aria-label="Restaurar"]');
   if (!maximizeButton) throw new Error('Maximize/Restore button not found');
@@ -88,4 +89,32 @@ test('renders without the electron api in web mode', async () => {
   const { maximizeButton } = renderTopToolbar();
   await act(async () => {});
   expect(maximizeButton.getAttribute('aria-label')).toBe('Maximizar');
+});
+
+test.each(['[aria-label="Menu principal"]', '.project-switcher'])('offers Welcome without a project through %s', selector => {
+  const onWelcome = vi.fn();
+  const { container } = renderTopToolbar({ onWelcome, learnMode: true });
+  act(() => container.querySelector<HTMLButtonElement>(selector)!.click());
+  const back = Array.from(container.querySelectorAll('button')).find(button => button.textContent === 'Voltar à tela inicial');
+  expect(back).toBeDefined();
+  act(() => back!.click());
+  expect(onWelcome).toHaveBeenCalledOnce();
+});
+
+test('keeps the challenge lobby and Welcome as distinct menu actions', () => {
+  const onBack = vi.fn();
+  const onWelcome = vi.fn();
+  const { container } = renderTopToolbar({
+    onWelcome,
+    challenge: {
+      className: 'Main', operation: null, canRun: true, saved: true,
+      onRun: () => {}, onStop: () => {}, onRestore: () => {}, onBack
+    }
+  });
+  act(() => container.querySelector<HTMLButtonElement>('[aria-label="Menu principal"]')!.click());
+  const actions = Array.from(container.querySelectorAll<HTMLButtonElement>('.toolbar-menu-popover button'));
+  expect(actions.some(button => button.textContent === 'Voltar aos desafios')).toBe(true);
+  act(() => actions.find(button => button.textContent === 'Voltar à tela inicial')!.click());
+  expect(onWelcome).toHaveBeenCalledOnce();
+  expect(onBack).not.toHaveBeenCalled();
 });

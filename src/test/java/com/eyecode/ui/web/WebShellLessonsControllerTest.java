@@ -45,7 +45,8 @@ class WebShellLessonsControllerTest {
         assertEquals("PRACTICE", primitiveTypes.get("kind"));
         Map<String, Object> howJavaWorks = maps(fundamentals.get("lessons")).stream()
                 .filter(lesson -> "java.fundamentals.how-java-works".equals(lesson.get("id"))).findFirst().orElseThrow();
-        assertEquals("THEORY", howJavaWorks.get("kind"));
+        assertEquals("PRACTICE", howJavaWorks.get("kind"));
+        assertEquals("Como Java roda", howJavaWorks.get("title"));
         assertEquals(true, howJavaWorks.get("executable"));
         Map<String, Object> firstProgram = maps(fundamentals.get("lessons")).stream()
                 .filter(lesson -> "java.fundamentals.first-program".equals(lesson.get("id"))).findFirst().orElseThrow();
@@ -109,7 +110,7 @@ class WebShellLessonsControllerTest {
         assertFalse(payload.containsKey("practice"));
         Map<String, Object> workspace = map(payload.get("workspace"));
         assertEquals("tipos-primitivos", workspace.get("entryFileId"));
-        assertEquals("TiposPrimitivos.java", maps(workspace.get("files")).getFirst().get("name"));
+        assertEquals("Main.java", maps(workspace.get("files")).getFirst().get("name"));
     }
 
     @Test void serializesTheorySessionPayloadWithoutCommandsOrPractice() {
@@ -136,6 +137,8 @@ class WebShellLessonsControllerTest {
         @SuppressWarnings("unchecked")
         Map<String, Object> practicePayload = (Map<String, Object>) payload.get("practice");
         assertEquals("integer-score", practicePayload.get("id"));
+        assertEquals("Crie uma variável `int` chamada `score` com valor `100` dentro do método `main`.",
+                practicePayload.get("instructionMarkdown"));
         List<Map<String, Object>> instruction = maps(practicePayload.get("instruction"));
         assertEquals(List.of("TEXT", "CODE", "TEXT", "CODE", "TEXT", "CODE", "TEXT", "CODE", "TEXT"),
                 instruction.stream().map(part -> part.get("type")).toList());
@@ -143,7 +146,7 @@ class WebShellLessonsControllerTest {
                 instruction.get(3).get("text"), instruction.get(5).get("text"), instruction.get(7).get("text")));
         Map<String, Object> file = maps(practicePayload.get("files")).getFirst();
         assertEquals("tipos-primitivos", file.get("id"));
-        assertEquals("TiposPrimitivos.java", file.get("name"));
+        assertEquals("Main.java", file.get("name"));
         assertEquals("java", file.get("language"));
         assertEquals("public class Main {\n\n    public static void main(String[] args) {\n\n    }\n}\n", file.get("starterCode"));
         assertEquals("tipos-primitivos", practicePayload.get("entryFileId"));

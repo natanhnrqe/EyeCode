@@ -57,4 +57,9 @@ class LessonMarkdownNormalizerTest {
         assertEquals(List.of(LessonInlineContentType.TEXT), content.stream().map(LessonInlineContent::type).toList());
         assertEquals("Crie uma variável inteira.", content.getFirst().text());
     }
+
+    @Test void preservesInlineMarkupInListItems() {
+        List<LessonContentBlock> blocks = normalizer.normalize("- Abra `Main.java`\n- Confira **o resultado**");
+        assertEquals(List.of("Abra `Main.java`", "Confira **o resultado**"), blocks.getFirst().items());
+    }
 }

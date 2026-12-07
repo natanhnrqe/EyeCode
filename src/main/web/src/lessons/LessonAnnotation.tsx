@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from 'react';
+import { parseInline } from '../learning/Markdown';
 import type { MonacoWorkspaceService } from '../monaco/MonacoWorkspaceService';
 import type { LessonAnnotation as AnnotationData, LessonEditorRange } from './protocol';
 import type { LessonDiagnosticEducation } from './lessonEducationModel';
@@ -35,6 +36,6 @@ export function LessonAnnotation({ service, lessonUri, annotation, diagnostic }:
   return <aside className={`lesson-annotation${diagnostic ? ' is-diagnostic' : ''}`} style={position}
     aria-label={diagnostic ? `Erro no código: ${title}` : title}>
     {diagnostic && <span className="lesson-annotation-kicker">Erro no seu código</span>}
-    <strong>{title}</strong><p>{message}</p>
+    <strong>{parseInline(title)}</strong><p>{parseInline(message)}</p>
   </aside>;
 }

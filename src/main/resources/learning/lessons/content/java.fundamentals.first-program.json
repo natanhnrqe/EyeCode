@@ -194,6 +194,14 @@
             "endLineNumber": 3,
             "endColumn": 42
           }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "Olá, EyeCode!"
+          ]
+        },
+        "feedback": {
+          "success": "A execução imprimiu a saudação pedida."
         }
       }
     },
@@ -247,8 +255,18 @@
           "id": "main",
           "name": "Main.java",
           "language": "java",
-          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Olá, mundo!\");\n    }\n}\n",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Olá, EyeCode!\");\n    }\n}\n",
           "readOnly": false
+        },
+        "continueFromPracticeId": "first-program-message",
+        "expectedOutput": {
+          "requiredLines": [
+            "Olá, EyeCode!",
+            "Meu primeiro programa Java!"
+          ]
+        },
+        "feedback": {
+          "success": "O console mostra as duas mensagens na ordem esperada."
         }
       }
     }

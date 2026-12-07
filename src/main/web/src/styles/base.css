@@ -107,3 +107,52 @@ html, body, #root {
 *::-webkit-scrollbar-corner {
   background: transparent;
 }
+.inline-code {
+  color: var(--accent-bright);
+  font-family: var(--font-heading);
+}
+
+.markdown-link {
+  color: var(--accent-bright);
+}
+
+.statement-markdown > :where(p, ul, ol) {
+  margin: 0;
+}
+
+.statement-markdown > :where(ul, ol) {
+  padding-inline-start: 17px;
+}
+
+.statement-markdown > * + *,
+.statement-markdown + .statement-markdown {
+  margin-block-start: 4px;
+}
+
+.statement-markdown :where(h1, h2, h3) {
+  margin: 0;
+  color: var(--text);
+  font: 600 12px/1.4 var(--font-heading);
+}
+
+.statement-markdown > pre {
+  max-width: 100%;
+  overflow: auto;
+  margin-inline: 0;
+  margin-block-end: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  background: var(--surface-editor);
+  font: 12px/1.55 var(--font-editor);
+}
+
+.statement-markdown > pre:first-child {
+  margin-block-start: 0;
+}
+
+pre .syntax-java,
+.statement-markdown > pre code {
+  font-family: inherit;
+}

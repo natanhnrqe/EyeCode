@@ -37,7 +37,8 @@ export function App() {
       onOpenChallenge={challengeId => setRoute({ name: 'challenge-arena', challengeId })} />;
   }
   if (route.name === 'challenge-arena') {
-    return <ChallengeArena challengeId={route.challengeId} onBack={() => setRoute({ name: 'challenge-lobby' })} />;
+    return <ChallengeArena challengeId={route.challengeId} onBack={() => setRoute({ name: 'challenge-lobby' })}
+      onWelcome={() => setRoute({ name: 'workspace' })} />;
   }
   return <Workspace onOpenChallenges={() => setRoute({ name: 'challenge-lobby' })} />;
 }

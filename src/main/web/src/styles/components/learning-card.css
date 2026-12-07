@@ -423,6 +423,7 @@ img.learning-icon {
 /* Java Syntax Highlight */
 /* ========================================================================== */
 
+.syntax-java .learning-token-comment,
 .learning-body pre code .learning-token-comment,
 .docs-article-content pre code .learning-token-comment,
 .learn-problem-source code .learning-token-comment,
@@ -432,6 +433,7 @@ img.learning-icon {
   color: #8f9aa7;
 }
 
+.syntax-java .learning-token-keyword,
 .learning-body pre code .learning-token-keyword,
 .docs-article-content pre code .learning-token-keyword,
 .learn-problem-source code .learning-token-keyword,
@@ -443,6 +445,7 @@ img.learning-icon {
   font-weight: 500;
 }
 
+.syntax-java .learning-token-string,
 .learning-body pre code .learning-token-string,
 .docs-article-content pre code .learning-token-string,
 .learn-problem-source code .learning-token-string,
@@ -452,6 +455,7 @@ img.learning-icon {
   color: #9bd49f;
 }
 
+.syntax-java .learning-token-number,
 .learning-body pre code .learning-token-number,
 .docs-article-content pre code .learning-token-number,
 .learn-problem-source code .learning-token-number,
@@ -461,6 +465,7 @@ img.learning-icon {
   color: #62d3db;
 }
 
+.syntax-java .learning-token-type,
 .learning-body pre code .learning-token-type,
 .docs-article-content pre code .learning-token-type,
 .learn-problem-source code .learning-token-type,

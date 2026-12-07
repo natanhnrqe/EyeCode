@@ -1,7 +1,7 @@
 import { ArrowUpRight, BookOpen, Lightbulb } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { CHALLENGE_DIFFICULTY_LABEL } from './catalog';
-import { parseInline } from './ChallengeMarkdown';
+import { Markdown, parseInline } from '../learning/Markdown';
 import { legacyStatementFor, validDocumentationReference } from './statement';
 import type { Challenge } from './types';
 
@@ -32,8 +32,8 @@ export function ChallengeStatement({ challenge, testCases, onOpenDocumentation }
     </div>}
     {(instructions || objective || content?.formula) && <section className="challenge-statement-section">
       <h3>O que implementar</h3>
-      {instructions && <p>{parseInline(instructions)}</p>}
-      {objective && objective !== instructions && !content?.formula && <p>{parseInline(objective)}</p>}
+      {instructions && <Markdown markdown={instructions} />}
+      {objective && objective !== instructions && !content?.formula && <Markdown markdown={objective} />}
       {content?.formula && <pre className="challenge-formula"><code>{content.formula}</code></pre>}
     </section>}
     {rules.length > 0 && <section className="challenge-statement-section">

@@ -12,18 +12,16 @@ import com.eyecode.editor.v2.language.java.parser.ParserException;
 import com.eyecode.language.ast.AstNode;
 import com.eyecode.language.ast.AstNodeKind;
 import com.eyecode.language.ast.AstNodes;
+import com.eyecode.language.Token;
 import com.eyecode.language.java.JavaLexerService;
 import com.eyecode.language.java.JavaTokenType;
 import com.eyecode.lessons.content.LessonPractice;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 public final class PracticeValidator {
     private static final String INTEGER_SCORE = "integer-score";
-    private static final String FIRST_PROGRAM_MESSAGE = "first-program-message";
-    private static final String FIRST_PROGRAM_SECOND_LINE = "first-program-second-line";
-    private static final String EYE_CODE_GREETING = "Olá, EyeCode!";
-    private static final String FIRST_PROGRAM_SECOND_MESSAGE = "Meu primeiro programa Java!";
     private static final String VARIABLES_DECLARE_SCORE = "variables-declare-score";
     private static final String VARIABLES_CHANGE_SCORE = "variables-change-score";
     private static final String VARIABLES_PRINT_SCORE = "variables-print-score";
@@ -46,6 +44,7 @@ public final class PracticeValidator {
         if (practice == null) {
             throw new IllegalArgumentException("Unsupported practice");
         }
+        if (practice.expectedOutput() != null) return result(PracticeVerificationStatus.RUN_REQUIRED);
 
         PracticeVerificationResult verification = switch (practice.id()) {
             case INTEGER_SCORE -> verifyIntegerScore(source);
@@ -53,15 +52,47 @@ public final class PracticeValidator {
             case VARIABLES_CHANGE_SCORE -> verifyAssignment(source, "score", "25");
             case VARIABLES_PRINT_SCORE -> verifyPrintVariable(source, "score");
             case STRINGS_TEXT -> verifyStrings(source);
-            case ARITHMETIC_CALCULATION -> verifyOperators(source, List.of("+", "-", "*", "/", "%"), PracticeVerificationStatus.MISSING_OPERATOR);
-            case ASSIGNMENT_UPDATE -> verifyOperators(source, List.of("=", "+=", "-=", "++", "--"), PracticeVerificationStatus.MISSING_OPERATOR);
-            case COMPARISON_LOGIC -> verifyOperators(source, List.of(">=", "&&"), PracticeVerificationStatus.MISSING_COMPARISON);
-            case FIRST_PROGRAM_MESSAGE -> verifyProgramOutput(FIRST_PROGRAM_MESSAGE, source, List.of(EYE_CODE_GREETING));
-            case FIRST_PROGRAM_SECOND_LINE -> verifyProgramOutput(FIRST_PROGRAM_SECOND_LINE, source, List.of(EYE_CODE_GREETING, FIRST_PROGRAM_SECOND_MESSAGE));
+            case ARITHMETIC_CALCULATION -> verifyStatements(source,
+                    statements -> statements.contains(List.of("int", "total", "=", "8", "+", "2", "-", "3", "*", "4", "/", "2", "%", "3", ";")),
+                    new PracticeVerificationResult(PracticeVerificationStatus.WRONG_INITIALIZER,
+                            "Confira se você declarou `int total` e usou a expressão do enunciado como valor inicial."));
+            case ASSIGNMENT_UPDATE -> verifyStatements(source, PracticeValidator::hasPointUpdates,
+                    new PracticeVerificationResult(PracticeVerificationStatus.WRONG_ASSIGNMENT,
+                            "Comece com `int pontos = 10` e aplique, na ordem do enunciado, as quatro alterações em `pontos`."));
+            case COMPARISON_LOGIC -> verifyStatements(source, statements -> statements.stream().anyMatch(statement ->
+                            statement.size() == 9 && statement.getFirst().equals("boolean")
+                                    && statement.subList(2, 9).equals(List.of("=", "nota", ">=", "60", "&&", "ativo", ";"))),
+                    new PracticeVerificationResult(PracticeVerificationStatus.MISSING_COMPARISON,
+                            "Guarde `nota >= 60 && ativo` em uma variável `boolean`. As duas condições precisam estar juntas."));
             default -> throw new IllegalArgumentException("Unsupported practice");
         };
         return verification.successful()
                 ? new PracticeVerificationResult(verification.status(), successMessage(practice)) : verification;
+    }
+
+    public PracticeVerificationResult verifyOutput(LessonPractice practice, String stdout) {
+        var expected = practice.expectedOutput();
+        if (expected == null) throw new IllegalArgumentException("Prática sem saída esperada");
+        if (stdout == null) return result(PracticeVerificationStatus.RUN_REQUIRED);
+        List<String> actual = stdout.lines().toList();
+        int expectedCount = expected.requiredLines().size() + expected.additionalLines();
+        if (actual.isEmpty()) return new PracticeVerificationResult(PracticeVerificationStatus.MISSING_OUTPUT,
+                "O programa terminou sem escrever no console. Confira a instrução que deve imprimir a mensagem.");
+        for (int i = 0; i < Math.min(expected.requiredLines().size(), actual.size()); i++) {
+            String required = expected.requiredLines().get(i);
+            if (!required.equals(actual.get(i))) {
+                String observed = actual.get(i);
+                if (observed.length() > 80) observed = observed.substring(0, 80) + "…";
+                return new PracticeVerificationResult(PracticeVerificationStatus.WRONG_OUTPUT,
+                        "Na linha " + (i + 1) + ", esperava “" + required + "” e apareceu “" + observed + "”.");
+            }
+        }
+        if (actual.size() != expectedCount || actual.stream().anyMatch(String::isBlank)) {
+            return new PracticeVerificationResult(
+                    expectedCount == 2 && actual.size() == 1 ? PracticeVerificationStatus.MISSING_SECOND_OUTPUT : PracticeVerificationStatus.WRONG_OUTPUT,
+                    "Confira a saída. O exercício pede " + (expectedCount == 1 ? "uma linha." : expectedCount + " linhas com texto."));
+        }
+        return new PracticeVerificationResult(PracticeVerificationStatus.SUCCESS, successMessage(practice));
     }
 
     private PracticeVerificationResult verifyDeclaration(String source, String name, String type, String value) {
@@ -110,19 +141,27 @@ public final class PracticeValidator {
         return result(character && string && printed ? PracticeVerificationStatus.SUCCESS : PracticeVerificationStatus.WRONG_INITIALIZER);
     }
 
-    private PracticeVerificationResult verifyOperators(String source, List<String> operators, PracticeVerificationStatus missing) {
+    private PracticeVerificationResult verifyStatements(String source, Predicate<List<List<String>>> matches,
+                                                        PracticeVerificationResult mismatch) {
         JavaFileModel model;
         try { model = parse(source); } catch (ParserException exception) { return result(PracticeVerificationStatus.SYNTAX_ERROR); }
         JavaMethodModel main = mainMethod(model);
         if (main == null) return result(PracticeVerificationStatus.INVALID_CONTEXT);
-        List<String> found = AstNodes.descendants(model.getAstRoot()).stream()
-                .filter(n -> n.kind() == AstNodeKind.OPERATOR && main.getRange().contains(n.range()))
-                .filter(n -> n.token() != null).map(n -> n.token().text()).toList();
-        if (!found.contains("=") && main.getLocalVariables().stream().anyMatch(v -> "pontos".equals(v.getName()))) {
-            found = new java.util.ArrayList<>(found);
-            found.add("=");
-        }
-        return result(operators.stream().allMatch(found::contains) ? PracticeVerificationStatus.SUCCESS : missing);
+        var block = AstNodes.descendants(model.getAstRoot()).stream()
+                .filter(node -> node.kind() == AstNodeKind.BLOCK && main.getRange().contains(node.range()))
+                .findFirst().orElse(null);
+        if (block == null) return result(PracticeVerificationStatus.INVALID_CONTEXT);
+        var tokens = lexerService.lex(DocumentSnapshot.oneShot(source)).tokens().stream()
+                .filter(token -> token.type() != JavaTokenType.WHITESPACE && token.type() != JavaTokenType.COMMENT).toList();
+        var statements = block.children().stream().map(statement -> tokens.stream()
+                .filter(token -> statement.range().contains(token.range())).map(Token::text).toList()).toList();
+        return matches.test(statements) ? result(PracticeVerificationStatus.SUCCESS) : mismatch;
+    }
+
+    private static boolean hasPointUpdates(List<List<String>> statements) {
+        var required = List.of(List.of("int", "pontos", "=", "10", ";"), List.of("pontos", "+=", "10", ";"),
+                List.of("pontos", "++", ";"), List.of("pontos", "-=", "1", ";"), List.of("pontos", "--", ";"));
+        return java.util.Collections.indexOfSubList(statements, required) >= 0;
     }
 
     private static JavaMethodModel mainMethod(JavaFileModel model) {
@@ -139,6 +178,7 @@ public final class PracticeValidator {
     private static String successMessage(LessonPractice practice) {
         if (practice.feedback() != null) return practice.feedback().successMessage();
         String instruction = practice.instruction().stream().map(content -> content.text()).collect(java.util.stream.Collectors.joining());
+        if (instruction.isBlank()) return result(PracticeVerificationStatus.SUCCESS).message();
         return "Correto. Você concluiu a tarefa: " + instruction;
     }
 
@@ -178,40 +218,6 @@ public final class PracticeValidator {
         return result(PracticeVerificationStatus.MISSING_DECLARATION);
     }
 
-    private PracticeVerificationResult verifyProgramOutput(String practiceId, String source, List<String> expectedMessages) {
-        JavaFileModel model;
-        try {
-            model = parse(source);
-        } catch (ParserException exception) {
-            return result(practiceId, PracticeVerificationStatus.SYNTAX_ERROR);
-        }
-
-        JavaClassModel mainClass = model.getTypes().stream()
-                .filter(type -> "Main".equals(type.getName()))
-                .findFirst().orElse(null);
-        if (mainClass == null) return result(practiceId, PracticeVerificationStatus.INVALID_CONTEXT);
-
-        JavaMethodModel main = mainClass.getMethods().stream()
-                .filter(method -> "main".equals(method.getName()))
-                .findFirst().orElse(null);
-        if (main == null) return result(practiceId, PracticeVerificationStatus.INVALID_CONTEXT);
-
-        List<String> printedMessages = AstNodes.descendants(model.getAstRoot()).stream()
-                .filter(node -> node.kind() == AstNodeKind.METHOD_CALL_EXPRESSION)
-                .filter(node -> main.getRange().contains(node.range()))
-                .map(PracticeValidator::printlnLiteral)
-                .flatMap(java.util.Optional::stream)
-                .toList();
-        if (printedMessages.isEmpty()) return result(practiceId, PracticeVerificationStatus.MISSING_OUTPUT);
-        if (expectedMessages.size() == 2 && printedMessages.size() < 2) {
-            return result(practiceId, PracticeVerificationStatus.MISSING_SECOND_OUTPUT);
-        }
-        if (!printedMessages.subList(0, expectedMessages.size()).equals(expectedMessages)) {
-            return result(practiceId, PracticeVerificationStatus.WRONG_OUTPUT);
-        }
-        return result(practiceId, PracticeVerificationStatus.SUCCESS);
-    }
-
     private JavaFileModel parse(String source) {
         String safeSource = source == null ? "" : source;
         return new JavaParser(new JavaTokenStream(
@@ -240,21 +246,6 @@ public final class PracticeValidator {
                         && node.token() != null
                         && node.token().type() == JavaTokenType.NUMBER
                         && expected.equals(node.token().text()));
-    }
-
-    private static java.util.Optional<String> printlnLiteral(AstNode call) {
-        if (call.children().size() != 2 || !isSystemOutPrintln(call.children().getFirst())) {
-            return java.util.Optional.empty();
-        }
-        AstNode argument = call.children().get(1);
-        if (argument.kind() != AstNodeKind.LITERAL_EXPRESSION || argument.token() == null
-                || argument.token().type() != JavaTokenType.STRING) {
-            return java.util.Optional.empty();
-        }
-        String literal = argument.token().text();
-        return literal.length() >= 2
-                ? java.util.Optional.of(literal.substring(1, literal.length() - 1))
-                : java.util.Optional.empty();
     }
 
     private static boolean isSystemOutPrintln(AstNode target) {
@@ -292,22 +283,8 @@ public final class PracticeValidator {
             case MISSING_OPERATOR -> "Use todos os operadores pedidos na expressão.";
             case MISSING_COMPARISON -> "Adicione a comparação solicitada e combine seu resultado lógico.";
             case MISSING_LOGICAL_OPERATOR -> "Adicione um operador lógico à condição.";
+            case RUN_REQUIRED -> "Execute o código desta etapa e confira a saída da versão atual.";
+            case RUN_FAILED -> "Confira o erro em Problemas ou em Saída, ajuste o código e execute de novo.";
         });
-    }
-
-    private static PracticeVerificationResult result(String practiceId, PracticeVerificationStatus status) {
-        if (INTEGER_SCORE.equals(practiceId)) return result(status);
-        String message = switch (status) {
-            case SUCCESS -> FIRST_PROGRAM_MESSAGE.equals(practiceId)
-                    ? "Correto. A mensagem foi alterada para `Olá, EyeCode!`."
-                    : "Correto. A segunda mensagem foi adicionada na ordem esperada.";
-            case SYNTAX_ERROR -> "O código Java ainda está incompleto ou possui um erro de sintaxe.";
-            case INVALID_CONTEXT -> "Mantenha as instruções dentro do método `main`.";
-            case MISSING_OUTPUT -> "Adicione uma instrução `System.out.println` dentro de `main`.";
-            case WRONG_OUTPUT -> "O método `main` ainda não imprime a mensagem esperada.";
-            case MISSING_SECOND_OUTPUT -> "Adicione uma segunda instrução `System.out.println` dentro de `main`.";
-            default -> "Revise a instrução solicitada para esta prática.";
-        };
-        return new PracticeVerificationResult(status, message);
     }
 }

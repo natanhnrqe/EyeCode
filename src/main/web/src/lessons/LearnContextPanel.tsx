@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Boxes, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Table2, Terminal } from 'lucide-react';
 import { ProblemsPanel, toProblems, type Problem } from '../diagnostics/ProblemsPanel';
 import type { DiagnosticsViewState, WebDiagnostic } from '../diagnostics/protocol';
-import { highlightLearningJavaSource } from '../learning/highlightJava';
+import { HighlightedCode, parseInline } from '../learning/Markdown';
 import { DockPane } from '../workspace/DockPane';
 import type { RunOutputChunk, RunState } from '../workspace/protocol';
 import type { LessonTracePayload, LessonTraceVariable } from './protocol';
@@ -20,6 +20,7 @@ type Props = {
   output: RunOutputChunk[];
   outputDropped: number;
   runState: RunState;
+  staleOutput?: boolean;
   mainClass?: string;
   diagnostics: DiagnosticsViewState | null;
   documents: DocumentLabel[];
@@ -40,7 +41,7 @@ const tabs = [
 
 const LEARN_CONTEXT_PANEL_ID = 'learn-context-panel';
 
-export function LearnContextPanel({ active, output, outputDropped, runState, mainClass, diagnostics, documents, trace, capturing, onSelect, onNavigateProblem, onOpenRelated }: Props) {
+export function LearnContextPanel({ active, output, outputDropped, runState, staleOutput, mainClass, diagnostics, documents, trace, capturing, onSelect, onNavigateProblem, onOpenRelated }: Props) {
   const problems = useMemo(() => toProblems(diagnostics, documents), [diagnostics, documents]);
   const [selectedProblemKey, setSelectedProblemKey] = useState<string | null>(null);
   useEffect(() => {
@@ -95,7 +96,7 @@ export function LearnContextPanel({ active, output, outputDropped, runState, mai
     </>}>
     {active === 'problems' ? <ProblemsPanel state={diagnostics} documents={documents} onNavigate={onNavigateProblem} learnMode selectedKey={selectedProblem?.key}
       onSelectProblem={(problem: Problem) => setSelectedProblemKey(problem.key)} onUnderstand={() => onSelect('understand')} onOpenRelated={onOpenRelated} />
-      : active === 'output' ? <LearnOutput output={output} outputDropped={outputDropped} runState={runState} mainClass={mainClass} />
+      : active === 'output' ? <LearnOutput output={output} outputDropped={outputDropped} runState={runState} staleOutput={staleOutput} mainClass={mainClass} />
         : active === 'understand' ? <DiagnosticUnderstanding problem={selectedProblem} />
           : active === 'variables' ? <LessonVariablesTab phase={tracePhase} view={traceView} trace={trace} selectedStep={selectedStep}
             onSelectStep={setSelectedStepIndex} />
@@ -272,24 +273,23 @@ function VisualizedVariable({ variable }: { variable: LessonTraceVariable }) {
 
 function DiagnosticUnderstanding({ problem }: { problem: Problem | null }) {
   const education = problem?.education;
-  const patternHtml = useMemo(() => education?.pattern ? highlightLearningJavaSource(education.pattern) : '', [education?.pattern]);
   if (!problem || !education) return <ContextEmpty title="Entenda seu código" message="Selecione um problema com explicação pedagógica para ver como raciocinar sobre ele." />;
   return <article className="learn-diagnostic-understanding">
-    <header><code>{problem.fileName}:{problem.startLine}:{problem.startColumn}</code><h2>{education.title}</h2></header>
+    <header><code>{problem.fileName}:{problem.startLine}:{problem.startColumn}</code><h2>{parseInline(education.title)}</h2></header>
     <div className="learn-understanding-grid">
-      <section><h3>O que aconteceu?</h3><p>{education.explanation}</p>
-        {education.summary && education.summary !== education.explanation && <p>{education.summary}</p>}
+      <section><h3>O que aconteceu?</h3><p>{parseInline(education.explanation)}</p>
+        {education.summary && education.summary !== education.explanation && <p>{parseInline(education.summary)}</p>}
       </section>
       {education.pattern && <figure><figcaption>Padrão do diagnóstico</figcaption>
-        <pre><code className="language-java" dangerouslySetInnerHTML={{ __html: patternHtml }} /></pre>
+        <pre><HighlightedCode source={education.pattern} language="java" /></pre>
       </figure>}
     </div>
-    {education.tip && <aside className="learn-problem-tip"><strong>Dica</strong><span>{education.tip}</span></aside>}
+    {education.tip && <aside className="learn-problem-tip"><strong>Dica</strong><span>{parseInline(education.tip)}</span></aside>}
     <details className="learn-problem-technical"><summary>Detalhes técnicos</summary><p>{problem.message}</p></details>
   </article>;
 }
 
-function LearnOutput({ output, outputDropped, runState, mainClass }: Pick<Props, 'output' | 'outputDropped' | 'runState' | 'mainClass'>) {
+function LearnOutput({ output, outputDropped, runState, staleOutput, mainClass }: Pick<Props, 'output' | 'outputDropped' | 'runState' | 'staleOutput' | 'mainClass'>) {
   const outputRef = useRef<HTMLPreElement>(null);
   const visible = useMemo(() => windowRunOutput(output), [output]);
   useEffect(() => { if (outputRef.current) outputRef.current.scrollTop = outputRef.current.scrollHeight; }, [output]);
@@ -315,6 +315,7 @@ function LearnOutput({ output, outputDropped, runState, mainClass }: Pick<Props,
         {status}
       </p>
       {runState.finished && runState.exitCode !== null && <dl><div><dt>Código de saída</dt><dd>{runState.exitCode}</dd></div></dl>}
+      {staleOutput && <p className="learn-output-status">Saída de uma tentativa anterior. Execute para atualizar.</p>}
     </aside>}
   </section>;
 }
