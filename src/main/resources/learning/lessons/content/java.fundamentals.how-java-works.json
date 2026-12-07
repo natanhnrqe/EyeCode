@@ -27,6 +27,10 @@
       "presentations": [
         {
           "id": "first-run",
+          "guide": [
+            "Encontre a linha `System.out.println` dentro de `main`. É ela que escreve na aba Saída.",
+            "Preveja o texto que vai aparecer e clique em Executar para conferir."
+          ],
           "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Olá, mundo!\");\n    }\n}\n",
           "runnable": true,
           "commands": [

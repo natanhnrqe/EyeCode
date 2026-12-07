@@ -61,6 +61,8 @@ class WebShellLessonsControllerTest {
         Map<String, Object> payload = WebShellLessonsController.sessionPayload(snapshot);
         assertEquals(1, payload.get("currentStep"));
         assertEquals(0, payload.get("currentPresentation"));
+        assertEquals(2, payload.get("totalPresentations"));
+        assertEquals(2, ((List<?>) payload.get("presentationGuide")).size());
         assertEquals("int", payload.get("presentationId"));
         assertEquals("PRACTICE", payload.get("kind"));
         assertEquals(6, payload.get("totalSteps"));
@@ -137,6 +139,7 @@ class WebShellLessonsControllerTest {
         @SuppressWarnings("unchecked")
         Map<String, Object> practicePayload = (Map<String, Object>) payload.get("practice");
         assertEquals("integer-score", practicePayload.get("id"));
+        assertEquals(2, ((List<?>) practicePayload.get("guideSteps")).size());
         assertEquals("Crie uma variável `int` chamada `score` com valor `100` dentro do método `main`.",
                 practicePayload.get("instructionMarkdown"));
         List<Map<String, Object>> instruction = maps(practicePayload.get("instruction"));

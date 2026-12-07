@@ -32,7 +32,9 @@ export type LessonWorkspace = { files: LessonFile[]; entryFileId: string; mainCl
 export type LessonPractice = {
   id: string; instruction: LessonInlineContent[]; files: LessonFile[]; entryFileId: string;
   mainClass?: string; continueFromPracticeId?: string; checksOutput?: boolean; instructionMarkdown?: string;
+  guideSteps?: string[];
 };
+export type PracticeGuideProgress = { practiceId: string; completedSteps: number };
 export type PracticeVerificationStatus = 'SUCCESS' | 'SYNTAX_ERROR' | 'INVALID_CONTEXT' | 'MISSING_DECLARATION'
   | 'WRONG_TYPE' | 'WRONG_NAME' | 'WRONG_INITIALIZER' | 'MISSING_OUTPUT' | 'WRONG_OUTPUT' | 'MISSING_SECOND_OUTPUT'
   | 'MISSING_ASSIGNMENT' | 'WRONG_ASSIGNMENT' | 'MISSING_OPERATOR' | 'MISSING_COMPARISON' | 'MISSING_LOGICAL_OPERATOR'
@@ -61,7 +63,9 @@ export type LessonSession = {
   kind: LessonKind;
   currentStep: number;
   currentPresentation: number;
+  totalPresentations?: number;
   presentationId: string;
+  presentationGuide?: string[];
   canonicalCode?: string;
   canRunExample?: boolean;
   presentationProgram?: PresentationProgram;

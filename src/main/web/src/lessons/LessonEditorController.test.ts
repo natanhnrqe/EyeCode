@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { MonacoWorkspaceService } from '../monaco/MonacoWorkspaceService';
 import { LessonEditorController } from './LessonEditorController';
 import type { LessonFile, LessonPractice, LessonSession } from './protocol';
@@ -21,6 +21,11 @@ function practiceStep(practice: LessonPractice, currentStep: number): LessonSess
 function editorFixture() {
   const models = new Map<string, string>();
   const readOnly = new Map<string, boolean>();
+  const playPresentationProgram = vi.fn(async (uri: string, program: NonNullable<LessonSession['presentationProgram']>) => {
+    if (models.get(uri) !== program.sourceCode) return false;
+    models.set(uri, program.targetCode);
+    return true;
+  });
   const service = {
     activeModelUri: () => null,
     registerLessonFile: (uri: string, content: string) => models.set(uri, content),
@@ -33,15 +38,35 @@ function editorFixture() {
     cancelLessonTyping: () => {},
     clearEphemeralDecorations: () => {},
     setLessonPracticeIntelligence: () => {},
+    playPresentationProgram,
     focus: () => {}
   } as unknown as MonacoWorkspaceService;
   const controller = new LessonEditorController(service);
   controller.openWorkspace(initial);
   controller.applySession(initial);
-  return { controller, models, readOnly };
+  return { controller, models, readOnly, playPresentationProgram };
 }
 
 describe('lesson drafts', () => {
+  it('replays the authored transition from its source and leaves practice edits alone', async () => {
+    const { controller, models, playPresentationProgram } = editorFixture();
+    const uri = controller.lessonUri()!;
+    const session: LessonSession = { ...initial, presentationProgram: {
+      sourceCode: '', targetCode: 'sample', operations: [
+        { type: 'TYPE_TEXT', startOffset: 0, endOffset: 0, prefix: '', text: 'sample', suffix: '' }
+      ]
+    } };
+    controller.replayPresentation(session);
+    expect(playPresentationProgram).toHaveBeenCalledWith(uri, session.presentationProgram);
+    await expect(playPresentationProgram.mock.results[0].value).resolves.toBe(true);
+    expect(models.get(uri)).toBe('sample');
+    controller.applySession(practiceStep(repair, 1));
+    models.set(uri, 'practice draft');
+    controller.replayPresentation({ ...session, phase: 'PRACTICE' });
+    expect(models.get(uri)).toBe('practice draft');
+    expect(playPresentationProgram).toHaveBeenCalledOnce();
+  });
+
   it('keeps a corrected file into the next activity and restores distinct drafts on revisit', () => {
     const { controller, models, readOnly } = editorFixture();
     const uri = controller.lessonUri()!;

@@ -125,6 +125,35 @@ class PracticeValidatorTest {
                 source("boolean limite = 1 >= 2; boolean valor = true && false;")).status());
     }
 
+    @Test void guidesPointsUpdatesInTheOrderOfTheExercise() {
+        var update = practice("assignment-update");
+        assertEquals(5, PracticeValidator.guideSteps(update).size());
+        String outOfOrder = source("int pontos = 10; pontos++; pontos += 10; pontos -= 1; pontos--;");
+        assertEquals(1, validator.completedGuideSteps(update, outOfOrder, null));
+        assertEquals(PracticeVerificationStatus.WRONG_ASSIGNMENT, validator.verify(update, outOfOrder).status());
+        assertEquals(3, validator.completedGuideSteps(update, source("int pontos = 10; pontos += 10; pontos++;"), null));
+        String correct = source("int pontos = 10; pontos += 10; pontos++; pontos -= 1; pontos--;");
+        assertEquals(5, validator.completedGuideSteps(update, correct, null));
+        assertTrue(validator.verify(update, correct).successful());
+    }
+
+    @Test void marksDeclarationBeforeInitializerAndRevokesWhenTheTypeChanges() {
+        assertEquals(1, validator.completedGuideSteps(practice, source("int score;"), null));
+        assertEquals(1, validator.completedGuideSteps(practice, source("int score = 99;"), null));
+        assertEquals(2, validator.completedGuideSteps(practice, source("int score = 100;"), null));
+        assertEquals(0, validator.completedGuideSteps(practice, source("long score = 100L;"), null));
+    }
+
+    @Test void marksOutputStepsOnlyForACompleteMatchingRun() {
+        var output = new LessonContentService().load("java.fundamentals.first-program").steps().getLast().practice();
+        assertEquals(3, PracticeValidator.guideSteps(output).size());
+        assertEquals(0, validator.completedGuideSteps(output, "", null));
+        assertEquals(1, validator.completedGuideSteps(output, "", "Meu primeiro programa Java!\n"));
+        assertEquals(2, validator.completedGuideSteps(output, "", "Olá, EyeCode!\n"));
+        assertEquals(2, validator.completedGuideSteps(output, "", "Olá, EyeCode!\nMeu primeiro programa Java!\nOutra linha\n"));
+        assertEquals(3, validator.completedGuideSteps(output, "", "Olá, EyeCode!\nMeu primeiro programa Java!\n"));
+    }
+
     @Test void keepsFeedbackBoundToThePracticeThatWasValidated() {
         LessonContentService content = new LessonContentService();
         LessonPractice score = content.load("java.fundamentals.variables").steps().getFirst().practice();

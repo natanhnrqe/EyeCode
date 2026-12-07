@@ -164,8 +164,15 @@ public final class LessonContentService {
         try { transition = object.get("transition") instanceof String value
                 ? LessonPresentationTransition.valueOf(value) : LessonPresentationTransition.AUTO; }
         catch (IllegalArgumentException exception) { throw new IllegalArgumentException("Transição de apresentação inválida", exception); }
+        List<String> guide = new ArrayList<>();
+        if (object.get("guide") != null) {
+            for (Object entry : array(object, "guide")) {
+                if (!(entry instanceof String text) || text.isBlank()) throw new IllegalArgumentException("Instrução do guia visual inválida");
+                guide.add(text);
+            }
+        }
         return new LessonPresentation(required(object, "id"), commands, annotation, canonicalCode, transition, null, null,
-                Boolean.TRUE.equals(object.get("runnable")));
+                Boolean.TRUE.equals(object.get("runnable")), guide);
     }
 
     private static LessonContentBlock block(Map<?, ?> object) {

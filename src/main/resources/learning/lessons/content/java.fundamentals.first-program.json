@@ -27,6 +27,10 @@
       "presentations": [
         {
           "id": "program-overview",
+          "guide": [
+            "Localize `Main` no começo do arquivo. É a classe que reúne o código deste programa.",
+            "As chaves indicam onde começa e termina o bloco da classe."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n    }\n}\n",
           "commands": [
             {
@@ -59,6 +63,10 @@
       "presentations": [
         {
           "id": "class",
+          "guide": [
+            "Reconheça o nome `Main` depois da palavra `class`.",
+            "Veja como o nome coincide com o arquivo `Main.java`."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n    }\n}\n"
         }
       ]
@@ -86,6 +94,10 @@
       "presentations": [
         {
           "id": "main",
+          "guide": [
+            "Encontre o método `main`. É por ele que começa este programa.",
+            "A linha `println` imprime o texto entre aspas e passa para a linha seguinte."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        System.out.println(\"Olá, mundo!\");\n    }\n}\n",
           "commands": [
             {
@@ -127,6 +139,10 @@
       "presentations": [
         {
           "id": "blocks-and-output",
+          "guide": [
+            "Observe as duas chamadas a `println` dentro de `main`.",
+            "Compare a ordem dessas chamadas com a ordem em que as mensagens aparecem no console."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        System.out.println(\"Olá, mundo!\");\n        System.out.println(\"Segunda linha\");\n    }\n}\n",
           "commands": [
             {
@@ -175,7 +191,11 @@
       ],
       "presentations": [
         {
-          "id": "change-message"
+          "id": "change-message",
+          "guide": [
+            "Localize o texto entre aspas na chamada a `println`.",
+            "Abra a prática e mude apenas esse texto. Depois execute para conferir a mudança."
+          ]
         }
       ],
       "practice": {
@@ -244,7 +264,11 @@
       ],
       "presentations": [
         {
-          "id": "second-instruction"
+          "id": "second-instruction",
+          "guide": [
+            "Repare que cada chamada a `println` produz uma linha no console.",
+            "Na prática, mantenha a saudação anterior e acrescente a segunda chamada logo abaixo."
+          ]
         }
       ],
       "practice": {

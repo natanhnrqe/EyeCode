@@ -17,6 +17,8 @@ import type { LearningPopupState } from '../learning/protocol';
 import { LearnExplorer, LearnWorkspace, type LearnNavigationState } from '../lessons/LearnWorkspace';
 import { canFinishLesson } from '../lessons/learnExplorerModel';
 import { LessonAnnotation } from '../lessons/LessonAnnotation';
+import { LessonPresentationGuide } from '../lessons/LessonGuides';
+import type { PracticeGuideProgress } from '../lessons/protocol';
 import { selectLessonDiagnosticEducation } from '../lessons/lessonEducationModel';
 import { LessonEditorController } from '../lessons/LessonEditorController';
 import { LearningPanel } from '../lessons/LearningPanel';
@@ -120,6 +122,10 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge }: {
   const [lessonsError, setLessonsError] = useState('');
   const [practiceVerification, setPracticeVerification] = useState<PracticeVerificationResult | null>(null);
   const [practiceVerifying, setPracticeVerifying] = useState(false);
+  const [lessonRevision, setLessonRevision] = useState(0);
+  const [practiceGuide, setPracticeGuide] = useState<(PracticeGuideProgress & { sessionId: string; revision: number }) | null>(null);
+  const practiceSessionId = lessonSession?.phase === 'PRACTICE' ? lessonSession.sessionId : undefined;
+  const activePracticeId = lessonSession?.phase === 'PRACTICE' ? lessonSession.practice?.id : undefined;
   const lessonControlsBusy = lessonBusy || practiceVerifying;
   const [projectDockLayout, setProjectDockLayout] = useState<DockNode>(() => projectDockTree);
   const [learnPracticeDockLayout, setLearnPracticeDockLayout] = useState<DockNode>(() => learnPracticeDockTree);
@@ -229,6 +235,7 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge }: {
     service.setLessonEditHandler(() => {
       const session = lessonSessionRef.current;
       if (session?.phase !== 'PRACTICE') return;
+      setLessonRevision(revision => revision + 1);
       setPracticeVerification(null);
       setLessonOutputStale(true);
       if (session.practiceCompleted) {
@@ -252,6 +259,34 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge }: {
       service.setSignatureStateHandler(null);
     };
   }, [service, updateDocument]);
+
+  useEffect(() => {
+    const session = lessonSessionRef.current;
+    if (lessonBusy || session?.phase !== 'PRACTICE' || !session.practice?.guideSteps?.length
+        || (session.practice.checksOutput && runState.running)) return;
+    const practiceId = session.practice.id;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      const source = lessonEditor.practiceSource();
+      if (source === null) return;
+      const execution = lessonExecutionPayload(session);
+      const sources = JSON.stringify(execution.lessonWorkspace.files);
+      void bridge.request<PracticeGuideProgress>('lessons', 'session/practiceGuide', {
+        ...execution, practiceId, source
+      }).then(progress => {
+        const current = lessonSessionRef.current;
+        if (!cancelled && current?.sessionId === session.sessionId && current.phase === 'PRACTICE'
+            && current.practice?.id === practiceId && progress.practiceId === practiceId
+            && JSON.stringify(lessonEditor.executionFiles()) === sources) {
+          setPracticeGuide({ ...progress, sessionId: session.sessionId, revision: lessonRevision });
+        }
+      }).catch(() => undefined);
+    }, 160);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [practiceSessionId, activePracticeId, lessonRevision, runState.running, runState.finished, lessonBusy, lessonEditor]);
 
   useEffect(() => {
     if (completion) service.hideSignatureHelp();
@@ -784,6 +819,7 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge }: {
     try {
       const session = await bridge.request<LessonSession>('lessons', `session/${action}`, { sessionId: current.sessionId });
       if (requestId !== lessonRequest.current || lessonSessionRef.current?.sessionId !== session.sessionId) return;
+      setLessonRevision(revision => revision + 1);
       if (session.kind === 'THEORY') lessonEditor.exit();
       else if (!lessonEditor.lessonUri() && session.workspace) openLessonWorkspace(session);
       else {
@@ -961,6 +997,11 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge }: {
     || (learnMode && !learnNavigationVisible && lessonSession?.kind !== 'THEORY');
   const lessonRunAvailable = learnMode && !!lessonSession?.workspace && !!lessonEditor.lessonUri() && !lessonControlsBusy
     && (lessonSession.phase === 'PRACTICE' || !!lessonSession.canRunExample && lessonPresentationReady);
+  const completedGuideSteps = practiceGuide && practiceGuide.sessionId === practiceSessionId
+    && practiceGuide.practiceId === activePracticeId && practiceGuide.revision === lessonRevision
+    && !(lessonSession?.practice?.checksOutput && runState.running) ? practiceGuide.completedSteps : 0;
+  const lessonDiagnostic = learnMode && lessonPresentationReady
+    ? selectLessonDiagnosticEducation(diagnostics, lessonEditor.lessonUri()) : null;
   const lessonMainClass = (lessonSession?.phase === 'PRACTICE' ? lessonSession.practice?.mainClass : undefined)
     ?? lessonSession?.workspace?.mainClass;
   const runAvailable = projectMode ? runState.configurations.length > 0 : lessonRunAvailable;
@@ -1081,6 +1122,11 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge }: {
             aria-labelledby={editorTabStripMounted && activeUri && (projectMode ? documents : lessonDocuments).some(document => document.uri === activeUri) ? tabIdFor(EDITOR_TABS_LIST_ID, activeUri) : undefined}>
             {renderGroupNode(editorGroupTree, '')}
           </div>
+          {learnMode && lessonSession?.phase === 'PRESENTATION' && lessonSession.workspace &&
+            <LessonPresentationGuide session={lessonSession} ready={lessonPresentationReady} busy={lessonControlsBusy || runState.running}
+              onFocus={range => { lessonEditor.focusExample(range); syncLessonDocuments(); }}
+              onReplay={() => { lessonEditor.replayPresentation(lessonSession); syncLessonDocuments(); }}
+              onPrevious={() => void changeLessonStep('previous')} onNext={() => void changeLessonStep('next')} onFinish={finishLesson} />}
         </div>
       </section>;
     }
@@ -1108,7 +1154,8 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge }: {
                 onRun={verifyChallenge} runBlocked={runState.running || leavingChallenge} onOpenDocumentation={id => { void openDocumentationPage(id); }} />;
       }
       return lessonSession ? <LearningPanel session={lessonSession} lessonTitle={selectedLearnLesson?.title} busy={lessonBusy || runState.running}
-        verification={practiceVerification} verifying={practiceVerifying} onVerify={() => void verifyPractice()} onPrevious={() => void changeLessonStep('previous')}
+        verification={practiceVerification} completedGuideSteps={completedGuideSteps}
+        verifying={practiceVerifying} onVerify={() => void verifyPractice()} onPrevious={() => void changeLessonStep('previous')}
         onNext={() => void changeLessonStep('next')} onFinish={finishLesson} hasDiagnostics={(diagnostics?.results ?? []).some(result => result.diagnostics.length > 0)}
         category={learnPath[0]} topic={learnPath[1]}
         onShowProblems={() => selectLearnContextTab('problems')} /> : null;
@@ -1269,7 +1316,7 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge }: {
       {completion && <CompletionPopup state={completion} onSelect={selectCompletion} onAccept={acceptCompletion} />}
       {learning && !signature && <LearningCard state={learning} onNavigate={identifier => service.navigateLearning(identifier)}
         onAction={action => service.openLearningAction(action)} onHover={hovered => service.setLearningHovered(hovered)} />}
-      {learnMode && lessonSession?.kind === 'PRACTICE' && lessonPresentationReady && <LessonAnnotation service={service} lessonUri={lessonEditor.lessonUri()} annotation={lessonSession.annotation} diagnostic={selectLessonDiagnosticEducation(diagnostics, lessonEditor.lessonUri())} />}
+      {lessonDiagnostic && <LessonAnnotation service={service} lessonUri={lessonEditor.lessonUri()} diagnostic={lessonDiagnostic} />}
       {newProjectOpen && <NewProjectDialog onCancel={() => setNewProjectOpen(false)} onBrowse={chooseProjectLocation} onCreate={createProject} />}
       {newJavaClassOpen && <NewJavaClassDialog onCancel={() => setNewJavaClassOpen(false)} onCreate={createJavaClass} />}
     </div>

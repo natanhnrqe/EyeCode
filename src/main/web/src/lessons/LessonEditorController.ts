@@ -1,6 +1,6 @@
 import type { DocumentSnapshot } from '../document/protocol';
 import { MonacoWorkspaceService } from '../monaco/MonacoWorkspaceService';
-import type { LessonEditorCommand, LessonFile, LessonPractice, LessonSession, PresentationProgram } from './protocol';
+import type { LessonEditorCommand, LessonEditorRange, LessonFile, LessonPractice, LessonSession, PresentationProgram } from './protocol';
 
 type LessonDocument = { file: LessonFile; uri: string };
 
@@ -127,6 +127,23 @@ export class LessonEditorController {
     this.play(program, session.commands);
   }
 
+  replayPresentation(session: LessonSession): void {
+    const program = session.presentationProgram;
+    const uri = this.entryUri;
+    if (session.phase !== 'PRESENTATION' || !uri || !program || program.targetCode !== session.canonicalCode
+        || !program.operations.some(operation => operation.type !== 'MATERIALIZE')) return;
+    if (!this.activateLessonFile(uri)) return;
+    this.play(program, session.commands, true);
+  }
+
+  focusExample(range: LessonEditorRange): void {
+    const uri = this.entryUri;
+    if (!uri || !this.activateLessonFile(uri)) return;
+    this.service.setEphemeralDecorations(uri, [range]);
+    this.service.revealEphemeralRange(uri, range);
+    this.service.focus();
+  }
+
   private materializeCanonical(canonicalCode: string, commands: LessonEditorCommand[]): void {
     if (!this.activeUri) return;
     this.cancelAnimation();
@@ -139,10 +156,11 @@ export class LessonEditorController {
     this.presentationReadyHandler?.(true);
   }
 
-  private play(program: PresentationProgram, commands: LessonEditorCommand[]): void {
+  private play(program: PresentationProgram, commands: LessonEditorCommand[], replay = false): void {
     if (!this.activeUri) return;
     this.cancelAnimation();
     const uri = this.activeUri;
+    if (replay) this.service.setEphemeralModelValue(uri, program.sourceCode);
     this.documentsByUri.forEach(document => {
       this.service.setLessonPracticeIntelligence(document.uri, false);
       this.service.setEphemeralReadOnly(document.uri, true);

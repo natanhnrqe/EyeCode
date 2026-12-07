@@ -23,6 +23,10 @@
       "presentations": [
         {
           "id": "multiply",
+          "guide": [
+            "Leia os valores de `preco` e `quantidade` nas duas primeiras declarações.",
+            "O `*` multiplica `10` por `3` e guarda `30` na variável `total`."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int preco = 10;\n        int quantidade = 3;\n        int total = preco * quantidade;\n    }\n}\n"
         }
       ]
@@ -46,6 +50,10 @@
       "presentations": [
         {
           "id": "sum",
+          "guide": [
+            "Observe a expressão `20 + 5 - 3`. Soma e subtração têm a mesma precedência.",
+            "Some primeiro `20 + 5`, depois tire `3`. O saldo fica `22`."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int saldo = 20 + 5 - 3;\n    }\n}\n"
         }
       ]
@@ -70,6 +78,10 @@
       "presentations": [
         {
           "id": "division",
+          "guide": [
+            "Em `5 / 2`, os operandos são inteiros. A parte fracionária do resultado é descartada e fica `2`.",
+            "Em `7 % 2`, o resultado é o que sobra da divisão. `7` deixa resto `1`."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int resultado = 5 / 2;\n        int resto = 7 % 2;\n    }\n}\n"
         }
       ]
@@ -87,7 +99,11 @@
       ],
       "presentations": [
         {
-          "id": "practice"
+          "id": "practice",
+          "guide": [
+            "Abra a prática e declare a variável que recebe o resultado.",
+            "A lista verifica se a expressão completa foi usada como valor inicial de `total`."
+          ]
         }
       ],
       "practice": {

@@ -27,6 +27,10 @@
       "presentations": [
         {
           "id": "declarar",
+          "guide": [
+            "Leia a linha em três partes. `int` é o tipo, `idade` é o nome e `20` é o valor inicial.",
+            "O nome permite usar esse valor em outra instrução."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int idade = 20;\n    }\n}\n",
           "commands": [
             {
@@ -66,6 +70,10 @@
       "presentations": [
         {
           "id": "alterar",
+          "guide": [
+            "Encontre a declaração de `idade` que já está no editor.",
+            "Uma atribuição posterior usa o nome da variável sem repetir `int`, como em `idade = 25;`."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int idade = 20;\n    }\n}\n"
         }
       ],
@@ -101,6 +109,10 @@
       "presentations": [
         {
           "id": "usar",
+          "guide": [
+            "Veja que `println(idade)` lê o valor guardado na variável.",
+            "As aspas mudariam o sentido. `println(\"idade\")` imprimiria a palavra idade."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int idade = 20;\n        System.out.println(idade);\n    }\n}\n",
           "commands": [
             {

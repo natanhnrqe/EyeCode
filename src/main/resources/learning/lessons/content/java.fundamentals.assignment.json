@@ -23,6 +23,10 @@
       "presentations": [
         {
           "id": "assignment",
+          "guide": [
+            "Veja `pontos` começar com `10` na primeira linha.",
+            "Na segunda, o lado direito soma `5` primeiro. O `=` guarda o novo valor, `15`, em `pontos`."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int pontos = 10;\n        pontos = pontos + 5;\n    }\n}\n"
         }
       ]
@@ -46,6 +50,10 @@
       "presentations": [
         {
           "id": "shortcut",
+          "guide": [
+            "Compare `pontos += 5` com `pontos = pontos + 5`.",
+            "Neste exemplo, os dois somam `5` ao valor já guardado em `pontos`."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int pontos = 10;\n        pontos += 5;\n    }\n}\n",
           "commands": [
             {
@@ -74,6 +82,10 @@
       "presentations": [
         {
           "id": "counter",
+          "guide": [
+            "Leia `contador++` como acrescentar um ao contador.",
+            "A linha seguinte, `contador--`, tira um. O valor volta a `0`."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int contador = 0;\n        contador++;\n        contador--;\n    }\n}\n"
         }
       ]
@@ -91,7 +103,11 @@
       ],
       "presentations": [
         {
-          "id": "practice"
+          "id": "practice",
+          "guide": [
+            "Abra a prática e siga os comandos na ordem em que devem executar.",
+            "Cada alteração depende do valor que ficou em `pontos` na linha anterior."
+          ]
         }
       ],
       "practice": {

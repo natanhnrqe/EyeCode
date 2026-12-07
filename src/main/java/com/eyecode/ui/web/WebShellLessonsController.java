@@ -61,6 +61,7 @@ public final class WebShellLessonsController {
         surface.registerHandler("lessons", "session/previous", this::previous);
         surface.registerHandler("lessons", "session/close", this::close);
         surface.registerHandler("lessons", "session/verify", this::verify);
+        surface.registerHandler("lessons", "session/practiceGuide", this::practiceGuide);
     }
 
     public void closeActiveSession() {
@@ -163,8 +164,7 @@ public final class WebShellLessonsController {
         try {
             var verification = sessionService.verifyPractice(text(request, "sessionId"), text(request, "practiceId"), practice -> {
                 if (practice.expectedOutput() == null) return practiceValidator.verify(practice, source(request));
-                LessonRunResult run = request.payload().containsKey("lessonWorkspace")
-                        ? finishedLessonRun.apply(WebShellExecutionController.lessonRunRequest(request)) : null;
+                LessonRunResult run = matchingRun(request);
                 if (run != null && (run.exitCode() != 0 || run.stopped())) {
                     return new PracticeVerificationResult(PracticeVerificationStatus.RUN_FAILED,
                             "Confira o erro em Problemas ou em Saída, ajuste o código e execute de novo.");
@@ -175,6 +175,24 @@ public final class WebShellLessonsController {
         } catch (IllegalArgumentException | IllegalStateException exception) {
             return request.error(new WebShellError("LESSON_PRACTICE_INVALID", exception.getMessage(), true));
         }
+    }
+
+    private WebShellEnvelope practiceGuide(WebShellEnvelope request) {
+        try {
+            String practiceId = text(request, "practiceId");
+            var practice = sessionService.activePractice(text(request, "sessionId"), practiceId);
+            LessonRunResult run = practice.expectedOutput() == null ? null : matchingRun(request);
+            String stdout = run != null && run.exitCode() == 0 && !run.stopped() ? run.stdout() : null;
+            int completed = practiceValidator.completedGuideSteps(practice, source(request), stdout);
+            return request.response(Map.of("practiceId", practiceId, "completedSteps", completed));
+        } catch (IllegalArgumentException | IllegalStateException exception) {
+            return request.error(new WebShellError("LESSON_PRACTICE_INVALID", exception.getMessage(), true));
+        }
+    }
+
+    private LessonRunResult matchingRun(WebShellEnvelope request) {
+        return request.payload().containsKey("lessonWorkspace")
+                ? finishedLessonRun.apply(WebShellExecutionController.lessonRunRequest(request)) : null;
     }
 
     static Map<String, Object> verifyPayload(LessonSessionService sessionService, PracticeValidator validator,
@@ -196,7 +214,9 @@ public final class WebShellLessonsController {
         payload.put("currentStep", snapshot.currentStepIndex());
         payload.put("totalSteps", snapshot.totalSteps());
         payload.put("currentPresentation", snapshot.currentPresentationIndex());
+        payload.put("totalPresentations", snapshot.step().presentations().size());
         payload.put("presentationId", snapshot.presentation().id());
+        if (!snapshot.presentation().guide().isEmpty()) payload.put("presentationGuide", snapshot.presentation().guide());
         if (snapshot.presentation().canonicalCode() != null) payload.put("canonicalCode", snapshot.presentation().canonicalCode());
         if (snapshot.presentation().runnable()) payload.put("canRunExample", true);
         if (snapshot.transitionProgram() != null) payload.put("presentationProgram",
@@ -212,6 +232,7 @@ public final class WebShellLessonsController {
             var practice = snapshot.practice();
             Map<String, Object> practicePayload = new LinkedHashMap<>();
             practicePayload.put("id", practice.id());
+            practicePayload.put("guideSteps", PracticeValidator.guideSteps(practice));
             practicePayload.put("instruction", inlinePayload(practice.instruction()));
             if (practice.instructionMarkdown() != null) practicePayload.put("instructionMarkdown", practice.instructionMarkdown());
             practicePayload.put("files", practice.files().stream().map(WebShellLessonsController::filePayload).toList());

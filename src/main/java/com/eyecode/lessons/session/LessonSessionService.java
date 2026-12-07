@@ -51,6 +51,16 @@ public final class LessonSessionService {
     public synchronized LessonPracticeVerification verifyPractice(String sessionId, String practiceId,
                                                                   Function<LessonPractice, PracticeVerificationResult> verify) {
         LessonSession session = active(sessionId);
+        var verification = verify.apply(activePractice(session, practiceId));
+        session.recordPracticeVerification(verification.successful());
+        return new LessonPracticeVerification(snapshot(session), verification);
+    }
+
+    public synchronized LessonPractice activePractice(String sessionId, String practiceId) {
+        return activePractice(active(sessionId), practiceId);
+    }
+
+    private static LessonPractice activePractice(LessonSession session, String practiceId) {
         if (session.phase() != LessonSessionPhase.PRACTICE) {
             throw new IllegalStateException("A prática não está ativa");
         }
@@ -58,9 +68,7 @@ public final class LessonSessionService {
         if (practice == null || !practice.id().equals(practiceId)) {
             throw new IllegalArgumentException("Prática de aula inválida");
         }
-        var verification = verify.apply(practice);
-        session.recordPracticeVerification(verification.successful());
-        return new LessonPracticeVerification(snapshot(session), verification);
+        return practice;
     }
 
     public synchronized LessonSessionSnapshot close(String sessionId) {

@@ -36,6 +36,10 @@
       "presentations": [
         {
           "id": "intro",
+          "guide": [
+            "Encontre o corpo de `main`, entre as chaves. As próximas declarações entram ali.",
+            "Compare o tipo e o valor escolhidos em cada exemplo antes de escrever sua própria declaração."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n    }\n}\n",
           "commands": [
             {
@@ -81,6 +85,10 @@
       "presentations": [
         {
           "id": "int",
+          "guide": [
+            "Leia `int age = 20;` da esquerda para a direita. `int` guarda um número inteiro e `age` é o nome.",
+            "O `= 20` dá o primeiro valor à variável. O ponto e vírgula termina a instrução."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int age = 20;\n    }\n}\n",
           "annotation": {
             "title": "int",
@@ -118,6 +126,10 @@
         },
         {
           "id": "long",
+          "guide": [
+            "Compare a nova declaração com a anterior. O tipo agora é `long`, que comporta inteiros maiores que `int`.",
+            "O `L` indica que o literal é `long`. Os sublinhados ajudam a ler os grupos de dígitos."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        long population = 8_000_000_000L;\n    }\n}\n",
           "annotation": {
             "title": "long",
@@ -197,6 +209,10 @@
       "presentations": [
         {
           "id": "float",
+          "guide": [
+            "Observe o ponto em `36.5F`. Ele separa a parte inteira da fracionária.",
+            "O sufixo `F` faz o literal ser `float`, o mesmo tipo da variável `temperature`."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        float temperature = 36.5F;\n    }\n}\n",
           "annotation": {
             "title": "float",
@@ -234,6 +250,10 @@
         },
         {
           "id": "double",
+          "guide": [
+            "Veja `19.99` sem sufixo. Um literal decimal escrito assim tem tipo `double` em Java.",
+            "`double price` dá um nome ao valor para que ele possa ser usado depois."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        double price = 19.99;\n    }\n}\n",
           "annotation": {
             "title": "double",
@@ -298,6 +318,10 @@
       "presentations": [
         {
           "id": "char",
+          "guide": [
+            "Localize as aspas simples em `'A'`. Elas delimitam o literal de tipo `char`.",
+            "Aspas duplas criariam uma `String`, mesmo se o texto tivesse apenas uma letra."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        char grade = 'A';\n    }\n}\n",
           "annotation": {
             "title": "char",
@@ -363,6 +387,10 @@
       "presentations": [
         {
           "id": "boolean",
+          "guide": [
+            "Veja `true` sem aspas. É um valor lógico, não um texto.",
+            "Uma variável `boolean` guarda `true` ou `false`, como uma indicação de ativo ou inativo."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        boolean active = true;\n    }\n}\n",
           "annotation": {
             "title": "boolean",
@@ -432,6 +460,10 @@
       "presentations": [
         {
           "id": "summary",
+          "guide": [
+            "Compare os exemplos no editor. Inteiros e decimais têm tipos distintos.",
+            "Observe como as aspas e os sufixos ajudam a identificar o tipo de um literal."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        byte smallNumber = 100;\n        short mediumNumber = 30_000;\n        int age = 20;\n        long population = 8_000_000_000L;\n        float temperature = 36.5F;\n        double price = 19.99;\n        char grade = 'A';\n        boolean active = true;\n    }\n}\n",
           "commands": [
             {

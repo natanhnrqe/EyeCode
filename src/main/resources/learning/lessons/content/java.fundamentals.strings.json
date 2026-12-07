@@ -27,6 +27,10 @@
       "presentations": [
         {
           "id": "character",
+          "guide": [
+            "Procure o `char` e as aspas simples de `'A'`.",
+            "O literal fornece o valor inicial para a variável `letra`."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        char letra = 'A';\n    }\n}\n"
         }
       ]
@@ -54,6 +58,10 @@
       "presentations": [
         {
           "id": "text",
+          "guide": [
+            "Compare com o exemplo anterior. `String` guarda texto entre aspas duplas.",
+            "Aqui, `nome` dá acesso ao texto `\"Ana\"`."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        String nome = \"Ana\";\n    }\n}\n"
         }
       ]
@@ -78,6 +86,10 @@
       "presentations": [
         {
           "id": "use",
+          "guide": [
+            "Veja que `nome` aparece sem aspas dentro de `println`.",
+            "A saída usa o valor guardado, `Ana`, em vez do nome da variável."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        String nome = \"Ana\";\n        System.out.println(nome);\n    }\n}\n"
         }
       ]
@@ -102,6 +114,10 @@
       "presentations": [
         {
           "id": "concatenation",
+          "guide": [
+            "Identifique as duas partes à direita de `println`. Uma é um texto fixo e a outra é `nome`.",
+            "O `+` junta as duas partes e o espaço depois da vírgula vem do primeiro texto."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        String nome = \"Ana\";\n        System.out.println(\"Olá, \" + nome);\n    }\n}\n"
         }
       ]
@@ -121,6 +137,10 @@
       "presentations": [
         {
           "id": "variation",
+          "guide": [
+            "Compare `nivel`, que usa `char`, com `curso`, que usa `String`.",
+            "A impressão combina o rótulo `\"Curso: \"` com o valor de `curso`."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        char nivel = 'A';\n        String curso = \"Java\";\n        System.out.println(\"Curso: \" + curso);\n    }\n}\n"
         }
       ]
@@ -138,7 +158,11 @@
       ],
       "presentations": [
         {
-          "id": "practice"
+          "id": "practice",
+          "guide": [
+            "Abra a prática para trabalhar com um caractere e um texto no mesmo arquivo.",
+            "A lista guia a declaração de cada variável e depois a impressão de `nome`."
+          ]
         }
       ],
       "practice": {

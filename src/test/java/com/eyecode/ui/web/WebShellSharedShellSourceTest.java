@@ -59,7 +59,8 @@ class WebShellSharedShellSourceTest {
         assertFalse(workspace.contains("LessonAnimationTrace"));
         assertFalse(styles.contains("lesson-animation-trace"));
         assertTrue(workspace.contains("lessonPresentationReady"));
-        assertTrue(workspace.contains("lessonSession?.kind === 'PRACTICE' && lessonPresentationReady && <LessonAnnotation"));
+        assertTrue(workspace.contains("<LessonPresentationGuide session={lessonSession} ready={lessonPresentationReady}"));
+        assertTrue(workspace.contains("{lessonDiagnostic && <LessonAnnotation"));
         assertTrue(styles.contains(".lesson-reading-article"));
     }
 

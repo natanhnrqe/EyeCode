@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleHelp, Code2, Lightbulb, ListChecks } from 'lucide-react';
 import type { LessonContentBlock, LessonSession, PracticeVerificationResult } from './protocol';
 import { LessonBlock, LessonBlocks, LessonPracticeInstruction } from './LessonPanel';
+import { LessonPracticeGuide } from './LessonGuides';
 import { Markdown, parseInline } from '../learning/Markdown';
 import { DockPane } from '../workspace/DockPane';
 import { panelIdFor, tabIdFor, useAriaTabs } from '../workspace/ariaTabs';
@@ -13,6 +14,7 @@ type Props = {
   lessonTitle?: string;
   busy?: boolean;
   verification: PracticeVerificationResult | null;
+  completedGuideSteps?: number;
   verifying: boolean;
   onVerify(): void;
   onPrevious(): void;
@@ -34,7 +36,7 @@ const tabs = [
 const LEARNING_PANEL_LIST_ID = 'learning-panel';
 
 export function LearningPanel({
-  session, lessonTitle, busy = false, verification, verifying, onVerify, onPrevious, onNext, onFinish,
+  session, lessonTitle, busy = false, verification, completedGuideSteps = 0, verifying, onVerify, onPrevious, onNext, onFinish,
   hasDiagnostics, onShowProblems, category, topic
 }: Props) {
   const [activeTab, setActiveTab] = useState<LearningPanelTab>('exercise');
@@ -109,7 +111,8 @@ export function LearningPanel({
     </>}>
     <div ref={exercisePanelRef} role="tabpanel" id={panelIdFor(LEARNING_PANEL_LIST_ID, 'exercise')}
       aria-labelledby={tabIdFor(LEARNING_PANEL_LIST_ID, 'exercise')} hidden={activeTab !== 'exercise'}>
-      <ExerciseTab key={stepKey} session={session} hints={hints} verification={verification} showTitle={session.title !== title}
+      <ExerciseTab key={stepKey} session={session} hints={hints} verification={verification}
+        completedGuideSteps={completedGuideSteps} showTitle={session.title !== title}
         onShowQuestions={() => setActiveTab('faq')} />
     </div>
     {activeTab === 'concepts' && <div key={`concepts:${stepKey}`} role="tabpanel" id={panelIdFor(LEARNING_PANEL_LIST_ID, 'concepts')}
@@ -128,8 +131,9 @@ function isLessonHint(block: LessonContentBlock): boolean {
   return block.type === 'CALLOUT' && block.title?.trim().toLocaleLowerCase() === 'dica';
 }
 
-function ExerciseTab({ session, hints, verification, showTitle, onShowQuestions }: Pick<Props, 'session' | 'verification'> & {
+function ExerciseTab({ session, hints, verification, completedGuideSteps, showTitle, onShowQuestions }: Pick<Props, 'session' | 'verification'> & {
   hints: LessonContentBlock[];
+  completedGuideSteps: number;
   showTitle: boolean;
   onShowQuestions(): void;
 }) {
@@ -146,6 +150,8 @@ function ExerciseTab({ session, hints, verification, showTitle, onShowQuestions 
         <h2><ListChecks size={16} aria-hidden="true" />Sua tarefa</h2>
         <LessonPracticeInstruction practice={practice} />
       </section>
+      {!!practice.guideSteps?.length && <LessonPracticeGuide steps={practice.guideSteps}
+        completedSteps={completed ? practice.guideSteps.length : completedGuideSteps} />}
       {(verification || completed) && <Feedback verification={verification} />}
       {!completed && <div className="exercise-help-actions">
         {revealedHints < hints.length && <button type="button" onClick={() => setRevealedHints(count => count + 1)}>

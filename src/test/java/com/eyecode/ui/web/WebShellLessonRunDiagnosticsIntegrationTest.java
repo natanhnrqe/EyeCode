@@ -152,14 +152,17 @@ class WebShellLessonRunDiagnosticsIntegrationTest {
                     """;
             var attempt = practiceAttempt(sessionId, "repair-first-run", source);
             assertEquals("RUN_REQUIRED", verificationStatus(surface, attempt));
+            assertEquals(0, lessonRequest(surface, "session/practiceGuide", attempt).payload().get("completedSteps"));
 
             var run = WebShellEnvelope.request("run", "run", "pilot-run", attempt);
             assertEquals(true, surface.handler("run", "run").handle(run).payload().get("started"));
             assertTrue(surface.finishedLatch.await(30, TimeUnit.SECONDS));
+            assertEquals(2, lessonRequest(surface, "session/practiceGuide", attempt).payload().get("completedSteps"));
             assertEquals("SUCCESS", verificationStatus(surface, attempt));
 
-            assertEquals("RUN_REQUIRED", verificationStatus(surface, practiceAttempt(
-                    sessionId, "repair-first-run", source.replace("mundo", "turma"))));
+            var edited = practiceAttempt(sessionId, "repair-first-run", source.replace("mundo", "turma"));
+            assertEquals(0, lessonRequest(surface, "session/practiceGuide", edited).payload().get("completedSteps"));
+            assertEquals("RUN_REQUIRED", verificationStatus(surface, edited));
             assertEquals("SUCCESS", verificationStatus(surface, attempt));
             var make = lessonRequest(surface, "session/next", Map.of("sessionId", sessionId));
             assertEquals("PRACTICE", make.payload().get("phase"));

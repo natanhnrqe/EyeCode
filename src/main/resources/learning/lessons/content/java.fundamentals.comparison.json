@@ -19,6 +19,10 @@
       "presentations": [
         {
           "id": "age",
+          "guide": [
+            "Encontre a variável `idade` e o valor inicial `20`.",
+            "Esse valor será comparado com a idade mínima no exemplo seguinte."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int idade = 20;\n    }\n}\n"
         }
       ]
@@ -38,6 +42,10 @@
       "presentations": [
         {
           "id": "boolean",
+          "guide": [
+            "Leia `idade >= 18` como idade maior ou igual a dezoito.",
+            "Como o valor é `20`, o resultado é `true` e vai para `maiorDeIdade`."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int idade = 20;\n        boolean maiorDeIdade = idade >= 18;\n    }\n}\n"
         }
       ]
@@ -57,6 +65,10 @@
       "presentations": [
         {
           "id": "ticket",
+          "guide": [
+            "Repare na nova variável `possuiIngresso`. Ela representa uma condição separada.",
+            "Por enquanto, `maiorDeIdade` e `possuiIngresso` têm valor `true`."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int idade = 20;\n        boolean maiorDeIdade = idade >= 18;\n        boolean possuiIngresso = true;\n    }\n}\n"
         }
       ]
@@ -80,6 +92,10 @@
       "presentations": [
         {
           "id": "and",
+          "guide": [
+            "Veja os dois valores à esquerda e à direita de `&&`.",
+            "`podeEntrar` só fica `true` quando as duas condições são verdadeiras."
+          ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int idade = 20;\n        boolean maiorDeIdade = idade >= 18;\n        boolean possuiIngresso = true;\n        boolean podeEntrar = maiorDeIdade && possuiIngresso;\n    }\n}\n"
         }
       ]
@@ -97,7 +113,11 @@
       ],
       "presentations": [
         {
-          "id": "practice"
+          "id": "practice",
+          "guide": [
+            "Abra a prática e use `nota` e `ativo`, que já vêm no arquivo.",
+            "O resultado deve ser um `boolean` que combine as duas condições numa mesma expressão."
+          ]
         }
       ],
       "practice": {
