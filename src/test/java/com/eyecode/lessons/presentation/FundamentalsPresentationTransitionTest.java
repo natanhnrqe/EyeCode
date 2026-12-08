@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FundamentalsPresentationTransitionTest {
-    private static final List<String> LESSONS = List.of("java.fundamentals.first-program", "java.fundamentals.variables",
+    private static final List<String> LESSONS = List.of("java.fundamentals.how-java-works", "java.fundamentals.first-program", "java.fundamentals.variables",
             "java.fundamentals.variables.int", "java.fundamentals.strings", "java.fundamentals.arithmetic",
             "java.fundamentals.assignment", "java.fundamentals.comparison");
 

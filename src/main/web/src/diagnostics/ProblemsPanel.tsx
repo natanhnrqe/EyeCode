@@ -98,15 +98,15 @@ function LearnProblemsExperience({ problems, selected, onSelect, onUnderstand, o
         </button>}
       </div>}
       {(selected.sourceExcerpt || education?.pattern || exampleOpen && education?.correctedPattern) && <div className="learn-problem-comparison">
-        {selected.sourceExcerpt && <figure>
+        {selected.sourceExcerpt && <figure className="code-block-frame">
           <figcaption>Trecho com o problema</figcaption>
           <SourceExcerpt excerpt={selected.sourceExcerpt} />
         </figure>}
-        {education?.pattern && <figure>
+        {education?.pattern && <figure className="code-block-frame">
           <figcaption>Padrão do diagnóstico</figcaption>
           <pre className="learn-problem-pattern"><HighlightedCode source={education.pattern} language="java" /></pre>
         </figure>}
-        {exampleOpen && education?.correctedPattern && <figure className="learn-problem-correction">
+        {exampleOpen && education?.correctedPattern && <figure className="code-block-frame learn-problem-correction">
           <figcaption>Exemplo corrigido</figcaption>
           <pre className="learn-problem-example"><HighlightedCode source={education.correctedPattern} language="java" /></pre>
         </figure>}

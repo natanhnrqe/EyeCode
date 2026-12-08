@@ -125,6 +125,10 @@ class LessonSessionServiceTest {
         assertEquals(LessonSessionPhase.PRESENTATION, initial.phase());
         assertTrue(initial.presentation().runnable());
 
+        var secondExample = service.next(initial.sessionId());
+        assertEquals(LessonSessionPhase.PRESENTATION, secondExample.phase());
+        assertEquals("outra-linha", secondExample.presentation().id());
+        assertTrue(secondExample.presentation().runnable());
         var repair = service.next(initial.sessionId());
         assertEquals(LessonSessionPhase.PRACTICE, repair.phase());
         assertEquals("repair-first-run", repair.practice().id());

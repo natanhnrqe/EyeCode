@@ -8,12 +8,21 @@
       "id": "age",
       "type": "DEMO",
       "title": "Comparar produz boolean",
-      "message": "Uma comparação resulta em true ou false.",
+      "message": "Uma comparação transforma dois valores em uma resposta lógica.",
       "contentBlocks": [
         {
           "type": "CODE",
           "language": "java",
           "code": "int idade = 20;"
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "Leia `>=` como maior ou igual. Se o limite é 18, tanto `18` quanto `19` satisfazem `idade >= 18`. O valor `17` fica de fora."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "boolean noLimite = 18 >= 18;\nboolean abaixo = 17 >= 18;"
         }
       ],
       "presentations": [
@@ -37,6 +46,11 @@
           "type": "CODE",
           "language": "java",
           "code": "boolean maiorDeIdade = idade >= 18;"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Comparar ou guardar",
+          "text": "Em `boolean maiorDeIdade = idade >= 18;`, `>=` produz um `boolean`. O `=` guarda esse resultado sob o nome `maiorDeIdade`."
         }
       ],
       "presentations": [
@@ -60,6 +74,10 @@
           "type": "CODE",
           "language": "java",
           "code": "boolean possuiIngresso = true;"
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "A idade e o ingresso são condições separadas. Pense no caso em que só uma delas é verdadeira antes de combiná-las."
         }
       ],
       "presentations": [
@@ -77,26 +95,76 @@
       "id": "and",
       "type": "DEMO",
       "title": "Combinar condições",
-      "message": "&& exige que as duas condições sejam verdadeiras.",
+      "message": "Preveja se a entrada é liberada quando a idade e o ingresso atendem à regra.",
       "contentBlocks": [
         {
           "type": "CODE",
           "language": "java",
-          "code": "boolean podeEntrar = maiorDeIdade && possuiIngresso;"
+          "code": "boolean podeEntrar = maiorDeIdade && possuiIngresso;\nSystem.out.println(podeEntrar);"
         },
         {
-          "type": "PARAGRAPH",
-          "text": "|| aceita uma condição ou outra. ! inverte um boolean."
+          "type": "CALLOUT",
+          "title": "As duas condições",
+          "text": "Com `&&`, basta uma das condições ser falsa para o resultado ser `false`. Rode o caso em que as duas são verdadeiras e observe `true`."
         }
       ],
       "presentations": [
         {
           "id": "and",
           "guide": [
-            "Veja os dois valores à esquerda e à direita de `&&`.",
-            "`podeEntrar` só fica `true` quando as duas condições são verdadeiras."
+            "Identifique os valores que chegam de cada lado de `&&`.",
+            "Preveja o valor guardado em `podeEntrar` e avance para conferir no console."
           ],
-          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int idade = 20;\n        boolean maiorDeIdade = idade >= 18;\n        boolean possuiIngresso = true;\n        boolean podeEntrar = maiorDeIdade && possuiIngresso;\n    }\n}\n"
+          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int idade = 20;\n        boolean maiorDeIdade = idade >= 18;\n        boolean possuiIngresso = true;\n        boolean podeEntrar = maiorDeIdade && possuiIngresso;\n    }\n}\n",
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 61
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 61
+              }
+            }
+          ]
+        },
+        {
+          "id": "and-in-console",
+          "guide": [
+            "A nova chamada escreve o valor guardado em `podeEntrar`.",
+            "Execute e compare a linha da aba Saída com a sua previsão."
+          ],
+          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int idade = 20;\n        boolean maiorDeIdade = idade >= 18;\n        boolean possuiIngresso = true;\n        boolean podeEntrar = maiorDeIdade && possuiIngresso;\n        System.out.println(podeEntrar);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 40
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 40
+              }
+            }
+          ]
         }
       ]
     },
@@ -109,6 +177,16 @@
         {
           "type": "PARAGRAPH",
           "text": "Declare os valores necessários e depois combine as condições."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int idade = 17;\nboolean acompanhado = true;\nboolean entradaLiberada = idade >= 16 && acompanhado;"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use os dois valores que já estão no arquivo e guarde a expressão em uma nova variável `boolean`. A autorização depende das duas condições juntas."
         }
       ],
       "presentations": [
@@ -138,6 +216,160 @@
             "endLineNumber": 6,
             "endColumn": 9
           }
+        }
+      }
+    },
+    {
+      "id": "ou-e-negacao",
+      "type": "DEMO",
+      "title": "Alternativas e bloqueio",
+      "message": "Compare uma regra com alternativas e outra que também verifica se existe bloqueio.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`||` aceita pelo menos uma das alternativas. `!` inverte um valor lógico. Combine com `&&` para exigir autorização e ausência de bloqueio."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "boolean autorizado = titular || convidado;\nboolean podeEntrar = autorizado && !bloqueado;"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Preveja a segunda linha",
+          "text": "Com `bloqueado = true`, `!bloqueado` vale `false`. Mesmo com autorização, a condição completa fica falsa."
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "Referência · [Operadores condicionais e lógicos na JLS](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html)"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "alternativas",
+          "guide": [
+            "Um titular ou um convidado pode ter autorização. Observe `titular` falso e `convidado` verdadeiro.",
+            "Preveja a saída de `||`, execute e confira."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        boolean titular = false;\n        boolean convidado = true;\n        boolean autorizado = titular || convidado;\n        System.out.println(autorizado);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 51
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 51
+              }
+            }
+          ]
+        },
+        {
+          "id": "negar-bloqueio",
+          "guide": [
+            "Veja a regra adicional funcionar depois da primeira impressão.",
+            "Execute e compare `true` com `false`. A autorização existe, mas o bloqueio impede a entrada."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        boolean titular = false;\n        boolean convidado = true;\n        boolean autorizado = titular || convidado;\n        System.out.println(autorizado);\n        boolean bloqueado = true;\n        System.out.println(autorizado && !bloqueado);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 54
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 54
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acesso-no-limite",
+      "type": "PRACTICE",
+      "title": "Teste o limite de acesso",
+      "message": "Decida quem entra quando a nota é pelo menos 60 e o cadastro está ativo.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A linha `return` entrega a resposta ao arquivo que roda os casos. Troque somente a expressão dessa linha. Os valores de `nota` e `ativo` já chegam ao trecho."
+        },
+        {
+          "type": "LIST",
+          "items": [
+            "Nota `60` e cadastro ativo devem liberar a entrada.",
+            "Nota `59` e cadastro ativo ficam abaixo do limite.",
+            "Nota `90` e cadastro inativo ainda bloqueiam a entrada."
+          ]
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int altura = 150;\nboolean acompanhado = true;\nboolean autorizado = altura >= 140 && acompanhado;"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Inclua o valor de fronteira usando maior ou igual. Combine o teste da nota com o estado do cadastro."
+        }
+      ],
+      "practice": {
+        "id": "acesso-no-limite",
+        "instruction": "Em `Entrada.java`, substitua `false` na linha `return` por uma condição que exija nota **maior ou igual a 60** e cadastro **ativo**. Use **Executar** para rodar os três casos. A saída deve ser `true`, `false`, `false`.",
+        "files": [
+          {
+            "id": "main",
+            "name": "Entrada.java",
+            "language": "java",
+            "starterCode": "public class Entrada {\n    static boolean podeEntrar(int nota, boolean ativo) {\n        return false;\n    }\n}\n",
+            "readOnly": false,
+            "editableRange": {
+              "startLineNumber": 3,
+              "startColumn": 1,
+              "endLineNumber": 3,
+              "endColumn": 22
+            }
+          },
+          {
+            "id": "casos",
+            "name": "CasosEntrada.java",
+            "language": "java",
+            "starterCode": "public class CasosEntrada {\n    public static void main(String[] args) {\n        System.out.println(Entrada.podeEntrar(60, true));\n        System.out.println(Entrada.podeEntrar(59, true));\n        System.out.println(Entrada.podeEntrar(90, false));\n    }\n}\n",
+            "readOnly": true
+          }
+        ],
+        "entryFileId": "main",
+        "mainClass": "CasosEntrada",
+        "expectedOutput": {
+          "requiredLines": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        "feedback": {
+          "success": "Os casos confirmam que o limite é inclusivo e que a nota sozinha não libera o acesso."
         }
       }
     }

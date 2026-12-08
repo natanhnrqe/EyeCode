@@ -8,7 +8,7 @@
       "id": "declarar",
       "type": "DEMO",
       "title": "Guardar informação",
-      "message": "Uma variável guarda um valor para uso posterior.",
+      "message": "Declare um valor e observe como o nome da variável permite lê-lo em outra instrução.",
       "contentBlocks": [
         {
           "type": "HEADING",
@@ -16,12 +16,31 @@
         },
         {
           "type": "PARAGRAPH",
-          "text": "int é o tipo, idade é o nome e 20 é o valor inicial."
+          "text": "Dentro de `main`, uma variável local permite guardar um valor e lê-lo em instruções posteriores do mesmo bloco."
         },
         {
           "type": "CODE",
           "language": "java",
           "code": "int idade = 20;"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Tipo, nome e valor",
+          "text": "`int idade = 20;` cria a variável no bloco. `int` define que tipo de valor ela guarda, `idade` é o nome e `20` é o primeiro valor."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int idade = 20;\nSystem.out.println(idade);"
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "Referência · [Variáveis na especificação do Java](https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.12)"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "No trecho de prática, declare `score` dentro das chaves de `main`. Termine a declaração com ponto e vírgula."
         }
       ],
       "presentations": [
@@ -35,6 +54,35 @@
           "commands": [
             {
               "type": "CLEAR_HIGHLIGHTS"
+            }
+          ]
+        },
+        {
+          "id": "ler-o-valor",
+          "guide": [
+            "A nova linha lê o valor pelo nome `idade`. Sem aspas, o Java procura a variável.",
+            "Execute e compare a saída `20` com o valor da declaração."
+          ],
+          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int idade = 20;\n        System.out.println(idade);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 35
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 35
+              }
             }
           ]
         }
@@ -55,7 +103,7 @@
       "id": "alterar",
       "type": "DEMO",
       "title": "Alterar um valor",
-      "message": "Uma variável pode receber outro valor depois de ser criada.",
+      "message": "Uma atribuição muda o valor guardado. Observe o mesmo nome antes e depois da mudança.",
       "contentBlocks": [
         {
           "type": "HEADING",
@@ -65,21 +113,85 @@
           "type": "CODE",
           "language": "java",
           "code": "score = 25;"
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "Depois de declarar, use `idade = 25;` para alterar o valor. Repetir `int idade` tentaria declarar outra variável com o mesmo nome no mesmo bloco."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int idade = 20;\nSystem.out.println(idade);\nidade = 25;\nSystem.out.println(idade);"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "A declaração de `score` já está no arquivo. Para atribuir um novo valor, use o nome `score` à esquerda de `=`."
         }
       ],
       "presentations": [
         {
           "id": "alterar",
           "guide": [
-            "Encontre a declaração de `idade` que já está no editor.",
-            "Uma atribuição posterior usa o nome da variável sem repetir `int`, como em `idade = 25;`."
+            "Rode o exemplo antes de alterar o valor. A saída mostra `20`.",
+            "Avance o Guia visual para comparar a saída depois da nova atribuição."
           ],
-          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int idade = 20;\n    }\n}\n"
+          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int idade = 20;\n        System.out.println(idade);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 35
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 35
+              }
+            }
+          ]
+        },
+        {
+          "id": "antes-e-depois",
+          "guide": [
+            "Veja a nova atribuição entrar sem repetir `int`.",
+            "Execute e confira as linhas `20` e `25`. O mesmo nome fornece valores diferentes em momentos diferentes."
+          ],
+          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int idade = 20;\n        System.out.println(idade);\n        idade = 25;\n        System.out.println(idade);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 20
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 20
+              }
+            }
+          ]
         }
       ],
       "practice": {
         "id": "variables-change-score",
-        "instruction": "Altere a variável `score` para o valor `25`.",
+        "instruction": "Mantenha a declaração de `score`. Em uma nova linha, atribua o valor `25` à mesma variável.",
         "file": {
           "id": "main",
           "name": "Main.java",
@@ -104,6 +216,16 @@
           "type": "CODE",
           "language": "java",
           "code": "System.out.println(idade);"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Inspecione o estado",
+          "text": "Depois de acrescentar a impressão na prática, clique em **Executar** e confira **Saída**. A aba **Variáveis** também permite observar `score` nos pontos de execução capturados."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Passe `score` como argumento de `println`, sem aspas. Com aspas, a saída seria a palavra score."
         }
       ],
       "presentations": [
@@ -116,9 +238,25 @@
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int idade = 20;\n        System.out.println(idade);\n    }\n}\n",
           "commands": [
             {
-              "type": "CLEAR_HIGHLIGHTS"
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 35
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 35
+              }
             }
-          ]
+          ],
+          "runnable": true
         }
       ],
       "practice": {
@@ -132,6 +270,79 @@
           "readOnly": false
         },
         "continueFromPracticeId": "variables-change-score"
+      }
+    },
+    {
+      "id": "saldo-fichas",
+      "type": "PRACTICE",
+      "title": "Atualize o saldo de fichas",
+      "message": "O mesmo trecho será executado com três pares de valores. Edite o cálculo e compare as três linhas de saída.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`saldo` e `recebidas` já chegam ao trecho como inteiros. O arquivo de casos fornece os valores e chama esse mesmo trecho três vezes. Concentre-se na atualização antes da impressão."
+        },
+        {
+          "type": "LIST",
+          "items": [
+            "`10` fichas e `15` recebidas devem resultar em `25`.",
+            "`10` fichas e `0` recebidas devem resultar em `10`.",
+            "`4` fichas e `7` recebidas devem resultar em `11`."
+          ]
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int pontos = 5;\nint ganhos = 2;\npontos = pontos + ganhos;\nSystem.out.println(pontos);"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Leia primeiro o lado direito da atribuição. Some o valor guardado em `saldo` ao número de fichas em `recebidas`."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Escreva o resultado de volta em `saldo` antes de `System.out.println(saldo)`. Execute e confira as três linhas."
+        }
+      ],
+      "practice": {
+        "id": "saldo-fichas",
+        "instruction": "Em `Saldo.java`, atualize `saldo` com as fichas `recebidas` antes da impressão. Execute os casos. A saída deve mostrar **25**, **10** e **11**, nessa ordem. `CasosSaldo.java` está disponível para leitura.",
+        "files": [
+          {
+            "id": "main",
+            "name": "Saldo.java",
+            "language": "java",
+            "starterCode": "public class Saldo {\n    static void mostrar(int saldo, int recebidas) {\n\n        System.out.println(saldo);\n    }\n}\n",
+            "readOnly": false,
+            "editableRange": {
+              "startLineNumber": 3,
+              "startColumn": 1,
+              "endLineNumber": 3,
+              "endColumn": 1
+            }
+          },
+          {
+            "id": "casos",
+            "name": "CasosSaldo.java",
+            "language": "java",
+            "starterCode": "public class CasosSaldo {\n    public static void main(String[] args) {\n        Saldo.mostrar(10, 15);\n        Saldo.mostrar(10, 0);\n        Saldo.mostrar(4, 7);\n    }\n}\n",
+            "readOnly": true
+          }
+        ],
+        "entryFileId": "main",
+        "mainClass": "CasosSaldo",
+        "expectedOutput": {
+          "requiredLines": [
+            "25",
+            "10",
+            "11"
+          ]
+        },
+        "feedback": {
+          "success": "O mesmo cálculo atualizou os três saldos, inclusive o caso em que nenhuma ficha chegou."
+        }
       }
     }
   ]

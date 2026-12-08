@@ -8,7 +8,7 @@
       "id": "assignment",
       "type": "DEMO",
       "title": "Atribuir outro valor",
-      "message": "= substitui o valor guardado.",
+      "message": "Separe a leitura do valor antigo da gravação do novo valor.",
       "contentBlocks": [
         {
           "type": "CODE",
@@ -18,16 +18,42 @@
         {
           "type": "PARAGRAPH",
           "text": "A expressão à direita é calculada e o resultado volta para pontos."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Leia antes de gravar",
+          "text": "Em `pontos = pontos + 5`, o lado direito lê o valor antigo e acrescenta `5`. A atribuição então guarda o resultado à esquerda."
         }
       ],
       "presentations": [
         {
           "id": "assignment",
           "guide": [
-            "Veja `pontos` começar com `10` na primeira linha.",
-            "Na segunda, o lado direito soma `5` primeiro. O `=` guarda o novo valor, `15`, em `pontos`."
+            "A primeira impressão ocorre antes da atualização.",
+            "Execute e compare `10` com `15`. O nome `pontos` continuou o mesmo."
           ],
-          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int pontos = 10;\n        pontos = pontos + 5;\n    }\n}\n"
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        int pontos = 10;\n        System.out.println(pontos);\n        pontos = pontos + 5;\n        System.out.println(pontos);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 29
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 29
+              }
+            }
+          ]
         }
       ]
     },
@@ -35,7 +61,7 @@
       "id": "shortcut",
       "type": "DEMO",
       "title": "Atalho de atribuição",
-      "message": "+= escreve a mesma atualização de forma curta.",
+      "message": "Acompanhe a troca da expressão por uma atribuição composta e compare as saídas.",
       "contentBlocks": [
         {
           "type": "CODE",
@@ -44,22 +70,47 @@
         },
         {
           "type": "PARAGRAPH",
-          "text": "As duas linhas somam 5 a pontos."
+          "text": "Neste exemplo de inteiros, escolha uma das duas linhas para acrescentar `5` a `pontos`. Executar ambas acrescentaria `10`."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int estoque = 8;\nestoque += 3;\nestoque -= 2;"
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "Referência · [Atribuições na especificação do Java](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.26)"
         }
       ],
       "presentations": [
         {
           "id": "shortcut",
           "guide": [
-            "Compare `pontos += 5` com `pontos = pontos + 5`.",
-            "Neste exemplo, os dois somam `5` ao valor já guardado em `pontos`."
+            "Observe a troca de `pontos = pontos + 5` para `pontos += 5`.",
+            "Preveja se algo muda no console. Execute para conferir os valores antes e depois."
           ],
-          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int pontos = 10;\n        pontos += 5;\n    }\n}\n",
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        int pontos = 10;\n        System.out.println(pontos);\n        pontos += 5;\n        System.out.println(pontos);\n    }\n}\n",
           "commands": [
             {
-              "type": "CLEAR_HIGHLIGHTS"
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 21
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 21
+              }
             }
-          ]
+          ],
+          "runnable": true
         }
       ]
     },
@@ -76,17 +127,43 @@
         },
         {
           "type": "PARAGRAPH",
-          "text": "+= e -= atualizam por uma quantidade; ++ e -- atualizam somente um."
+          "text": "Use `+=` e `-=` para somar ou subtrair uma quantidade. Com `++` e `--`, a variação é de uma unidade."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Uma mudança por linha",
+          "text": "Nestes exemplos, `contador++` e `contador--` são usados como instruções independentes. Assim você pode observar a mudança do contador depois de cada operação."
         }
       ],
       "presentations": [
         {
           "id": "counter",
           "guide": [
-            "Leia `contador++` como acrescentar um ao contador.",
-            "A linha seguinte, `contador--`, tira um. O valor volta a `0`."
+            "Anote o contador antes e depois de `++` e `--`.",
+            "Execute e confira a sequência `0`, `1`, `0`."
           ],
-          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int contador = 0;\n        contador++;\n        contador--;\n    }\n}\n"
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        int contador = 0;\n        System.out.println(contador);\n        contador++;\n        System.out.println(contador);\n        contador--;\n        System.out.println(contador);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 20
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 20
+              }
+            }
+          ]
         }
       ]
     },
@@ -99,6 +176,15 @@
         {
           "type": "PARAGRAPH",
           "text": "Primeiro declare pontos; depois aplique as quatro atualizações."
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "Depois de verificar o código, execute e abra **Variáveis**. Acompanhe `pontos` nos pontos de execução capturados e compare o valor que chega a cada instrução com o que chega à próxima."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Escreva cada atualização em sua própria linha e trabalhe sempre com `pontos`. A prática guiada confere a ordem."
         }
       ],
       "presentations": [
@@ -122,6 +208,72 @@
           "language": "java",
           "starterCode": "public class Main {\n\n    public static void main(String[] args) {\n\n    }\n}\n",
           "readOnly": false
+        }
+      }
+    },
+    {
+      "id": "movimento-estoque",
+      "type": "PRACTICE",
+      "title": "Acompanhe o estoque do balcão",
+      "message": "Complete as três atualizações antes das respectivas impressões. Depois compare as linhas como um histórico do dia.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "O balcão abre com 12 itens. Em seguida, chegam quatro itens, sai uma unidade e por fim saem três."
+        },
+        {
+          "type": "LIST",
+          "items": [
+            "Depois da reposição, o estoque deve ser `16`.",
+            "Depois da venda de uma unidade, deve ser `15`.",
+            "No fim, deve ser `12`."
+          ]
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int saldo = 7;\nsaldo += 2;\nsaldo--;\nsaldo -= 3;"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use `+=` para a reposição, `--` para retirar uma unidade e `-=` para a última saída."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Coloque a atualização no espaço que vem antes do `println` correspondente. Assim você vê o valor depois de cada movimento."
+        }
+      ],
+      "practice": {
+        "id": "movimento-estoque",
+        "instruction": "Mantenha a contagem inicial e as três impressões. Preencha os espaços para somar quatro, tirar um e tirar três, nessa ordem. Execute e confira `16`, `15` e `12`.",
+        "files": [
+          {
+            "id": "main",
+            "name": "Main.java",
+            "language": "java",
+            "starterCode": "public class Main {\n    public static void main(String[] args) {\n        int estoque = 12;\n\n        System.out.println(estoque);\n\n        System.out.println(estoque);\n\n        System.out.println(estoque);\n    }\n}\n",
+            "readOnly": false,
+            "editableRange": {
+              "startLineNumber": 4,
+              "startColumn": 1,
+              "endLineNumber": 8,
+              "endColumn": 1
+            }
+          }
+        ],
+        "entryFileId": "main",
+        "mainClass": "Main",
+        "expectedOutput": {
+          "requiredLines": [
+            "16",
+            "15",
+            "12"
+          ]
+        },
+        "feedback": {
+          "success": "O histórico mostra o estoque depois de cada movimento, na mesma ordem em que ocorreu."
         }
       }
     }

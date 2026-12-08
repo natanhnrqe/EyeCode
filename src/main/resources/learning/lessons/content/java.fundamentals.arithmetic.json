@@ -8,7 +8,7 @@
       "id": "multiply",
       "type": "DEMO",
       "title": "Calcular um total",
-      "message": "Variáveis deixam um cálculo mais legível.",
+      "message": "Leia primeiro os dados, calcule o total mentalmente e compare a sua previsão com a saída.",
       "contentBlocks": [
         {
           "type": "CODE",
@@ -18,16 +18,42 @@
         {
           "type": "PARAGRAPH",
           "text": "* multiplica preço por quantidade."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Preço × quantidade",
+          "text": "No exemplo, cada item custa `10` e são `3` itens. Use `*` para multiplicar e guarde o resultado antes de imprimi-lo."
         }
       ],
       "presentations": [
         {
           "id": "multiply",
           "guide": [
-            "Leia os valores de `preco` e `quantidade` nas duas primeiras declarações.",
-            "O `*` multiplica `10` por `3` e guarda `30` na variável `total`."
+            "Leia o preço `10` e a quantidade `3`.",
+            "Execute e confira se o valor guardado em `total` é `30`."
           ],
-          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int preco = 10;\n        int quantidade = 3;\n        int total = preco * quantidade;\n    }\n}\n"
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        int preco = 10;\n        int quantidade = 3;\n        int total = preco * quantidade;\n        System.out.println(total);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 40
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 40
+              }
+            }
+          ]
         }
       ]
     },
@@ -45,16 +71,46 @@
         {
           "type": "PARAGRAPH",
           "text": "A expressão é calculada antes de ser guardada em saldo."
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "`*`, `/` e `%` são avaliados antes de `+` e `-`, salvo quando os parênteses agrupam uma parte da expressão. Operadores aritméticos do mesmo nível associam-se da esquerda para a direita."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int semParenteses = 2 + 3 * 4;\nint comParenteses = (2 + 3) * 4;"
         }
       ],
       "presentations": [
         {
           "id": "sum",
           "guide": [
-            "Observe a expressão `20 + 5 - 3`. Soma e subtração têm a mesma precedência.",
-            "Some primeiro `20 + 5`, depois tire `3`. O saldo fica `22`."
+            "Some `20 + 5` e depois subtraia `3`.",
+            "Execute para conferir `22` na aba Saída."
           ],
-          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int saldo = 20 + 5 - 3;\n    }\n}\n"
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        int saldo = 20 + 5 - 3;\n        System.out.println(saldo);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 32
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 32
+              }
+            }
+          ]
         }
       ]
     },
@@ -73,16 +129,45 @@
           "type": "CALLOUT",
           "title": "Divisão inteira",
           "text": "Como os dois valores são int, 5 / 2 resulta em 2. O resto de 7 por 2 é 1."
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "Com dois inteiros, `/` trunca o quociente em direção a zero. `%` dá o resto: em `7 % 2`, formam-se três pares completos e sobra um."
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "Referência · [Divisão inteira e resto na JLS](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.17)"
         }
       ],
       "presentations": [
         {
           "id": "division",
           "guide": [
-            "Em `5 / 2`, os operandos são inteiros. A parte fracionária do resultado é descartada e fica `2`.",
-            "Em `7 % 2`, o resultado é o que sobra da divisão. `7` deixa resto `1`."
+            "Preveja o quociente inteiro de `5 / 2` e o resto de `7 % 2`.",
+            "Execute. A primeira linha mostra `2` e a segunda mostra `1`."
           ],
-          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        int resultado = 5 / 2;\n        int resto = 7 % 2;\n    }\n}\n"
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        int resultado = 5 / 2;\n        int resto = 7 % 2;\n        System.out.println(resultado);\n        System.out.println(resto);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 31
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 31
+              }
+            }
+          ]
         }
       ]
     },
@@ -95,6 +180,20 @@
         {
           "type": "PARAGRAPH",
           "text": "Use uma variável chamada total e os operadores apresentados."
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "Resolva as operações de multiplicação, divisão e resto antes de combinar os resultados com a soma e a subtração."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int exemplo = 4 + 3 * 2 - 5 % 2;"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Declare `total` como um `int` dentro de `main`. Use a expressão completa do enunciado como valor inicial."
         }
       ],
       "presentations": [
@@ -118,6 +217,79 @@
           "language": "java",
           "starterCode": "public class Main {\n\n    public static void main(String[] args) {\n\n    }\n}\n",
           "readOnly": false
+        }
+      }
+    },
+    {
+      "id": "grupos-e-sobras",
+      "type": "PRACTICE",
+      "title": "Calcule grupos e sobras",
+      "message": "O arquivo de casos executa o mesmo cálculo com três quantidades diferentes de participantes.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Para cada caso, calcule quantos grupos completos cabem e quantas pessoas ficam sem grupo. O tamanho do grupo é sempre maior que zero."
+        },
+        {
+          "type": "LIST",
+          "items": [
+            "`17` participantes em grupos de `5` devem produzir `3:2`.",
+            "`20` em grupos de `5` devem produzir `4:0`.",
+            "`3` em grupos de `5` devem produzir `0:3`."
+          ]
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int quociente = 12 / 4;\nint resto = 12 % 4;"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use `/` para calcular grupos completos a partir de `participantes` e `capacidade`."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use `%` com os mesmos valores para encontrar as sobras. O `println` já junta os dois resultados com dois-pontos."
+        }
+      ],
+      "practice": {
+        "id": "grupos-e-sobras",
+        "instruction": "Edite as duas declarações destacadas em `Grupos.java`. Calcule `grupos` e `sobras` usando `participantes` e `capacidade`. Execute os casos e confira se as três linhas são `3:2`, `4:0` e `0:3`.",
+        "files": [
+          {
+            "id": "main",
+            "name": "Grupos.java",
+            "language": "java",
+            "starterCode": "public class Grupos {\n    static void mostrar(int participantes, int capacidade) {\n        int grupos = 0;\n        int sobras = 0;\n        System.out.println(grupos + \":\" + sobras);\n    }\n}\n",
+            "readOnly": false,
+            "editableRange": {
+              "startLineNumber": 3,
+              "startColumn": 1,
+              "endLineNumber": 4,
+              "endColumn": 24
+            }
+          },
+          {
+            "id": "casos",
+            "name": "CasosGrupos.java",
+            "language": "java",
+            "starterCode": "public class CasosGrupos {\n    public static void main(String[] args) {\n        Grupos.mostrar(17, 5);\n        Grupos.mostrar(20, 5);\n        Grupos.mostrar(3, 5);\n    }\n}\n",
+            "readOnly": true
+          }
+        ],
+        "entryFileId": "main",
+        "mainClass": "CasosGrupos",
+        "expectedOutput": {
+          "requiredLines": [
+            "3:2",
+            "4:0",
+            "0:3"
+          ]
+        },
+        "feedback": {
+          "success": "O cálculo funcionou para sobras, divisão exata e quantidade menor que a capacidade."
         }
       }
     }

@@ -413,10 +413,10 @@
   margin-top: 9px;
 }
 
-.learn-problem-comparison figure,
-.learn-understanding-grid > * {
+.learn-understanding-grid > section {
   min-width: 0;
   margin: 0;
+  padding: 8px 9px;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -425,26 +425,6 @@
 
 .learn-problem-comparison figure:has(.learn-problem-source) {
   border-color: color-mix(in srgb, var(--diagnostic-accent) 31%, var(--border));
-}
-
-.learn-problem-comparison figcaption,
-.learn-understanding-grid figcaption {
-  padding: 6px 9px 0;
-  color: var(--text-muted);
-  font: 11px/1.4 var(--font-ui);
-}
-
-.learn-problem-source,
-.learn-problem-pattern,
-.learn-problem-example,
-.learn-diagnostic-understanding pre {
-  margin: 0;
-  padding: 6px 9px 8px;
-  overflow: auto;
-  color: var(--text);
-  font: 12px/1.55 var(--font-editor);
-  font-family: var(--eyecode-font-code, "JetBrains Mono", "Cascadia Code", Consolas, monospace);
-  white-space: pre;
 }
 
 .learn-problem-source > span { display: block; }
@@ -560,10 +540,6 @@
   margin-bottom: 4px;
   color: var(--text-muted);
   font: 11px var(--font-editor);
-}
-
-.learn-understanding-grid > section {
-  padding: 8px 9px;
 }
 
 .learn-output {

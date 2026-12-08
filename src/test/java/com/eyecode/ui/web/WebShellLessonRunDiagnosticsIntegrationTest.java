@@ -140,6 +140,9 @@ class WebShellLessonRunDiagnosticsIntegrationTest {
                     Map.of("lessonId", "java.fundamentals.how-java-works"));
             assertEquals(true, started.payload().get("canRunExample"));
             String sessionId = (String) started.payload().get("sessionId");
+            var nextExample = lessonRequest(surface, "session/next", Map.of("sessionId", sessionId));
+            assertEquals("outra-linha", nextExample.payload().get("presentationId"));
+            assertEquals(true, nextExample.payload().get("canRunExample"));
             var repair = lessonRequest(surface, "session/next", Map.of("sessionId", sessionId));
             assertEquals("PRACTICE", repair.payload().get("phase"));
             String source = """
@@ -167,6 +170,47 @@ class WebShellLessonRunDiagnosticsIntegrationTest {
             var make = lessonRequest(surface, "session/next", Map.of("sessionId", sessionId));
             assertEquals("PRACTICE", make.payload().get("phase"));
             assertEquals("RUN_REQUIRED", verificationStatus(surface, practiceAttempt(sessionId, "make-first-run", source)));
+        } finally {
+            controller.close();
+        }
+    }
+
+    @Test
+    void runsTheSameGroupsCalculationWithAllPublishedCases() throws Exception {
+        CapturingSurface surface = new CapturingSurface();
+        WebShellWorkspaceRuntime controller = WebShellWorkspaceComposition.create(
+                surface, target -> { }, WebShellNativeUi.unavailable());
+        try {
+            var session = lessonRequest(surface, "session/start", Map.of("lessonId", "java.fundamentals.arithmetic"));
+            String sessionId = (String) session.payload().get("sessionId");
+            for (int index = 0; index < 4; index++) {
+                session = lessonRequest(surface, "session/next", Map.of("sessionId", sessionId));
+            }
+            assertEquals("PRACTICE", session.payload().get("phase"));
+            assertEquals("SUCCESS", verificationStatus(surface, practiceAttempt(sessionId, "arithmetic-calculation",
+                    "public class Main { public static void main(String[] args) { int total = 8 + 2 - 3 * 4 / 2 % 3; } }")));
+            var practice = (Map<?, ?>) lessonRequest(surface, "session/next", Map.of("sessionId", sessionId)).payload().get("practice");
+            assertEquals("grupos-e-sobras", practice.get("id"));
+            assertEquals("CasosGrupos", practice.get("mainClass"));
+            var files = (List<?>) practice.get("files");
+            assertEquals(2, files.size());
+            var editable = (Map<?, ?>) files.getFirst();
+            var cases = (Map<?, ?>) files.getLast();
+            assertEquals(true, cases.get("readOnly"));
+            String source = ((String) editable.get("starterCode"))
+                    .replace("grupos = 0", "grupos = participantes / capacidade")
+                    .replace("sobras = 0", "sobras = participantes % capacidade");
+            Map<String, Object> attempt = Map.of(
+                    "context", "lesson", "sessionId", sessionId, "practiceId", practice.get("id"), "source", source,
+                    "lessonWorkspace", Map.of("mainClass", practice.get("mainClass"), "files", List.of(
+                            Map.of("name", editable.get("name"), "source", source),
+                            Map.of("name", cases.get("name"), "source", cases.get("starterCode")))));
+
+            var run = WebShellEnvelope.request("run", "run", "fundamentals-groups", attempt);
+            assertEquals(true, surface.handler("run", "run").handle(run).payload().get("started"));
+            assertTrue(surface.finishedLatch.await(30, TimeUnit.SECONDS));
+            assertEquals("SUCCESS", verificationStatus(surface, attempt));
+            assertEquals(4, lessonRequest(surface, "session/practiceGuide", attempt).payload().get("completedSteps"));
         } finally {
             controller.close();
         }

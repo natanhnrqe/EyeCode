@@ -1,8 +1,10 @@
 package com.eyecode.lessons.content;
 
-import org.junit.jupiter.api.Test;
+import com.eyecode.lessons.catalog.ResourceLearningCatalog;
+import com.eyecode.lessons.practice.PracticeValidator;
 import com.eyecode.lessons.presentation.PresentationOperationType;
 import com.eyecode.lessons.presentation.PresentationProgramExecutor;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
@@ -18,7 +20,7 @@ class LessonContentServiceTest {
         LessonContent content = service.load("java.fundamentals.variables.int");
         assertEquals("java.fundamentals.variables.int", content.id());
         assertEquals(LessonKind.PRACTICE, content.kind());
-        assertEquals(6, content.steps().size());
+        assertEquals(7, content.steps().size());
         assertEquals("Tipos Primitivos", content.title());
         assertEquals(LessonContentBlockType.HEADING, content.steps().get(1).contentBlocks().getFirst().type());
         LessonStep integers = content.steps().get(1);
@@ -53,7 +55,10 @@ class LessonContentServiceTest {
         assertEquals(LessonKind.PRACTICE, content.kind());
         assertEquals(3, content.steps().size());
         assertEquals("Main", content.workspace().mainClass());
-        assertTrue(content.steps().getFirst().presentations().getFirst().runnable());
+        var examples = content.steps().getFirst().presentations();
+        assertEquals(2, examples.size());
+        assertTrue(examples.stream().allMatch(LessonPresentation::runnable));
+        assertTrue(examples.getLast().program().isAnimated());
         assertEquals(LessonStepType.PRACTICE, content.steps().get(1).type());
         assertEquals(List.of("Olá, mundo!"), content.steps().get(1).practice().expectedOutput().requiredLines());
         var finalPractice = content.steps().getLast().practice();
@@ -63,11 +68,29 @@ class LessonContentServiceTest {
 
     @Test void loadsTheVariablesAndOperatorsBlockLessons() {
         assertEquals("Variáveis", service.load("java.fundamentals.variables").title());
-        assertEquals(3, service.load("java.fundamentals.variables").steps().size());
-        assertEquals("strings-text", service.load("java.fundamentals.strings").steps().getLast().practice().id());
+        assertEquals("saldo-fichas", service.load("java.fundamentals.variables").steps().getLast().practice().id());
+        assertEquals("cracha-curso", service.load("java.fundamentals.strings").steps().getLast().practice().id());
         assertTrue(service.load("java.fundamentals.arithmetic").steps().getFirst().presentations().getFirst().program() != null);
-        assertEquals("assignment-update", service.load("java.fundamentals.assignment").steps().getLast().practice().id());
-        assertEquals("comparison-logic", service.load("java.fundamentals.comparison").steps().getLast().practice().id());
+        assertEquals("movimento-estoque", service.load("java.fundamentals.assignment").steps().getLast().practice().id());
+        assertEquals("acesso-no-limite", service.load("java.fundamentals.comparison").steps().getLast().practice().id());
+    }
+
+    @Test void publishesExecutableExamplesAndGuidedPracticesAcrossFundamentals() {
+        var catalog = new ResourceLearningCatalog();
+        for (var descriptor : catalog.lessonsForTopic("java.fundamentals")) {
+            LessonContent lesson = service.load(descriptor.id());
+            var presentations = lesson.steps().stream().flatMap(stage -> stage.presentations().stream())
+                    .filter(example -> example.canonicalCode() != null).toList();
+            assertTrue(presentations.stream().anyMatch(LessonPresentation::runnable), lesson.title());
+            assertTrue(presentations.stream().anyMatch(example -> example.program().isAnimated()), lesson.title());
+            assertTrue(presentations.stream().allMatch(example -> !example.guide().isEmpty()), lesson.title());
+            for (LessonStep stage : lesson.steps()) {
+                if (stage.practice() == null) continue;
+                assertFalse(PracticeValidator.guideSteps(stage.practice()).isEmpty(), stage.id());
+                assertTrue(stage.contentBlocks().stream().anyMatch(block -> block.type() == LessonContentBlockType.CALLOUT
+                        && "Dica".equals(block.title())), stage.id());
+            }
+        }
     }
 
     @Test void fundamentalsCodePresentationsUseCanonicalV2Transitions() {
@@ -98,7 +121,6 @@ class LessonContentServiceTest {
 
     @Test void comparisonPresentationDeclaresCanonicalStatesAndStructuralAppends() {
         LessonContent content = service.load("java.fundamentals.comparison");
-        assertEquals(5, content.steps().size());
         for (int index = 0; index < 4; index++) {
             LessonPresentation presentation = content.steps().get(index).presentations().getFirst();
             assertTrue(presentation.canonicalCode() != null);
@@ -106,8 +128,12 @@ class LessonContentServiceTest {
                     presentation.program().operations().getFirst().type());
             assertEquals(presentation.canonicalCode(), presentation.program().targetCode());
         }
-        assertTrue(content.steps().get(3).presentations().getFirst().canonicalCode()
-                .contains("boolean podeEntrar = maiorDeIdade && possuiIngresso;\n    }"));
+        var conditions = content.steps().get(3).presentations();
+        assertTrue(conditions.getFirst().canonicalCode().contains("boolean podeEntrar = maiorDeIdade && possuiIngresso;"));
+        LessonPresentation printConditions = conditions.getLast();
+        assertTrue(printConditions.runnable());
+        assertEquals(PresentationOperationType.TYPE_TEXT, printConditions.program().operations().getFirst().type());
+        assertTrue(printConditions.canonicalCode().contains("System.out.println(podeEntrar);"));
     }
 
     @Test void loadsTheFirstProgramWithTwoSequentialPractices() {

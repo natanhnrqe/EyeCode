@@ -157,7 +157,8 @@ class PracticeValidatorTest {
     @Test void keepsFeedbackBoundToThePracticeThatWasValidated() {
         LessonContentService content = new LessonContentService();
         LessonPractice score = content.load("java.fundamentals.variables").steps().getFirst().practice();
-        LessonPractice strings = content.load("java.fundamentals.strings").steps().getLast().practice();
+        LessonPractice strings = content.load("java.fundamentals.strings").steps().stream().map(stage -> stage.practice())
+                .filter(practice -> practice != null && practice.id().equals("strings-text")).findFirst().orElseThrow();
         LessonPractice firstProgram = content.load("java.fundamentals.first-program").steps().get(4).practice();
 
         PracticeVerificationResult scoreResult = validator.verify(score, source("int score = 10;"));

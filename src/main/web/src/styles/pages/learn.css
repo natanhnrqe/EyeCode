@@ -950,6 +950,10 @@
   font: 13px/1.65 var(--font-ui);
 }
 
+.learning-tab > .code-block-frame {
+  margin-block-end: 12px;
+}
+
 .exercise-header {
   display: grid;
   gap: 7px;

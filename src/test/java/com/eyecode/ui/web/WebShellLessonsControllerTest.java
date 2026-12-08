@@ -65,7 +65,7 @@ class WebShellLessonsControllerTest {
         assertEquals(2, ((List<?>) payload.get("presentationGuide")).size());
         assertEquals("int", payload.get("presentationId"));
         assertEquals("PRACTICE", payload.get("kind"));
-        assertEquals(6, payload.get("totalSteps"));
+        assertEquals(7, payload.get("totalSteps"));
         assertEquals("HEADING", ((Map<?, ?>) ((List<?>) payload.get("contentBlocks")).getFirst()).get("type"));
         Map<?, ?> annotation = (Map<?, ?>) payload.get("annotation");
         assertEquals("int", annotation.get("title"));

@@ -22,6 +22,11 @@
           "type": "CODE",
           "language": "java",
           "code": "char letra = 'A';\nchar simbolo = '#';"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Aspas simples",
+          "text": "Neste exemplo, `letra` guarda `A`. Se trocar as aspas simples por aspas duplas, o literal passa a ser do tipo `String`."
         }
       ],
       "presentations": [
@@ -53,6 +58,10 @@
           "type": "CODE",
           "language": "java",
           "code": "'A'   // char\n\"Ana\" // String"
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "`String nome = \"Ana\";` declara uma variável e associa a ela o texto `Ana`. A letra maiúscula em `String` faz parte do nome do tipo."
         }
       ],
       "presentations": [
@@ -70,7 +79,7 @@
       "id": "use",
       "type": "DEMO",
       "title": "Usar uma String",
-      "message": "Depois de criar uma variável, podemos usá-la mais tarde.",
+      "message": "Preveja o que vai aparecer com e sem aspas em volta de nome.",
       "contentBlocks": [
         {
           "type": "CODE",
@@ -81,16 +90,47 @@
           "type": "CALLOUT",
           "title": "Resultado",
           "text": "Ana"
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(\"nome\");\nSystem.out.println(nome);"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Nome e valor",
+          "text": "As aspas fazem a primeira chamada imprimir a palavra `nome`. A segunda lê o valor guardado e imprime `Ana`."
         }
       ],
       "presentations": [
         {
           "id": "use",
           "guide": [
-            "Veja que `nome` aparece sem aspas dentro de `println`.",
-            "A saída usa o valor guardado, `Ana`, em vez do nome da variável."
+            "Acompanhe a inserção da chamada `println(nome)`.",
+            "Execute para confirmar que aparece `Ana`, o valor guardado, em vez da palavra nome."
           ],
-          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        String nome = \"Ana\";\n        System.out.println(nome);\n    }\n}\n"
+          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        String nome = \"Ana\";\n        System.out.println(nome);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 34
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 34
+              }
+            }
+          ]
         }
       ]
     },
@@ -98,7 +138,7 @@
       "id": "concatenation",
       "type": "DEMO",
       "title": "Juntar textos",
-      "message": "O operador + junta textos neste contexto.",
+      "message": "Observe como a saudação reúne texto fixo e um valor guardado na variável.",
       "contentBlocks": [
         {
           "type": "CODE",
@@ -109,16 +149,41 @@
           "type": "CALLOUT",
           "title": "Resultado",
           "text": "Olá, Ana"
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "Quando um dos operandos de `+` é uma `String`, a operação junta texto. Pontuação e espaços vêm exatamente das partes usadas na expressão."
         }
       ],
       "presentations": [
         {
           "id": "concatenation",
           "guide": [
-            "Identifique as duas partes à direita de `println`. Uma é um texto fixo e a outra é `nome`.",
-            "O `+` junta as duas partes e o espaço depois da vírgula vem do primeiro texto."
+            "Localize `\"Olá, \"` e depois `nome` dentro da chamada.",
+            "Execute para conferir que a vírgula e o espaço vêm do primeiro texto."
           ],
-          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        String nome = \"Ana\";\n        System.out.println(\"Olá, \" + nome);\n    }\n}\n"
+          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        String nome = \"Ana\";\n        System.out.println(\"Olá, \" + nome);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 44
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 44
+              }
+            }
+          ]
         }
       ]
     },
@@ -138,10 +203,31 @@
         {
           "id": "variation",
           "guide": [
-            "Compare `nivel`, que usa `char`, com `curso`, que usa `String`.",
-            "A impressão combina o rótulo `\"Curso: \"` com o valor de `curso`."
+            "Compare o `char nivel` com a `String curso`.",
+            "Execute para ver o rótulo `Curso: ` unido ao valor de `curso`."
           ],
-          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        char nivel = 'A';\n        String curso = \"Java\";\n        System.out.println(\"Curso: \" + curso);\n    }\n}\n"
+          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        char nivel = 'A';\n        String curso = \"Java\";\n        System.out.println(\"Curso: \" + curso);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 47
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 47
+              }
+            }
+          ]
         }
       ]
     },
@@ -154,6 +240,16 @@
         {
           "type": "PARAGRAPH",
           "text": "Agora monte as três instruções solicitadas no editor."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "char inicial = 'A';\nString aluna = \"Ana\";\nSystem.out.println(aluna);"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Uma letra vai entre aspas simples. O nome inteiro vai entre aspas duplas. Para imprimir a variável, escreva o nome dela sem aspas."
         }
       ],
       "presentations": [
@@ -178,6 +274,67 @@
           "starterCode": "public class Main {\n\n    public static void main(String[] args) {\n\n    }\n}\n",
           "readOnly": false
         }
+      }
+    },
+    {
+      "id": "cracha-curso",
+      "type": "PRACTICE",
+      "title": "Monte um crachá de curso",
+      "message": "Aproveite as variáveis da prática anterior para montar uma única linha.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Separe os valores guardados nas variáveis dos trechos fixos do texto. Os espaços ao redor de `-` e `|` fazem parte da saída desta atividade."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "char marca = 'A';\nString turma = \"Manhã\";\nSystem.out.println(marca + \" / \" + turma);"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use uma `String` como separador entre `letra` e `nome`. Inclua dentro das aspas os espaços que devem aparecer."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Substitua a impressão antiga por uma única chamada que use as três variáveis."
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "Referência · [API de String no Java SE 21](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html)"
+        }
+      ],
+      "practice": {
+        "id": "cracha-curso",
+        "instruction": "Mantenha `letra` e `nome`. Declare `String curso = \"Java\";` e substitua a impressão simples por uma linha composta com as três variáveis. A saída deve ser `B - Bia | Java`. Execute e confira.",
+        "files": [
+          {
+            "id": "main",
+            "name": "Main.java",
+            "language": "java",
+            "starterCode": "public class Main {\n    public static void main(String[] args) {\n        char letra = 'B';\n        String nome = \"Bia\";\n        System.out.println(nome);\n    }\n}\n",
+            "readOnly": false,
+            "editableRange": {
+              "startLineNumber": 5,
+              "startColumn": 1,
+              "endLineNumber": 5,
+              "endColumn": 34
+            }
+          }
+        ],
+        "entryFileId": "main",
+        "mainClass": "Main",
+        "expectedOutput": {
+          "requiredLines": [
+            "B - Bia | Java"
+          ]
+        },
+        "feedback": {
+          "success": "O crachá ficou em uma linha com a inicial, o nome e o curso na ordem esperada."
+        },
+        "continueFromPracticeId": "strings-text"
       }
     }
   ]

@@ -29,7 +29,9 @@ export function LessonBlock({ block, theory, sectionNumber }: { block: LessonCon
   if (block.type === 'HEADING') return <h2 className="lesson-heading">{sectionNumber && <span className="lesson-section-marker">{sectionNumber}</span>}<span><InlineContent content={block.inlineContent} fallback={block.text} /></span></h2>;
   if (block.type === 'PARAGRAPH') return <p className="lesson-paragraph"><InlineContent content={block.inlineContent} fallback={block.text} /></p>;
   if (block.type === 'CODE') return theory ? <LessonCodeBlock block={block} />
-    : <pre className="lesson-code-block"><HighlightedCode source={block.code ?? ''} language={block.language} /></pre>;
+    : <figure className="code-block-frame lesson-code-block">
+      <pre><HighlightedCode source={block.code ?? ''} language={block.language} /></pre>
+    </figure>;
   if (block.type === 'LIST') {
     const List = block.ordered ? 'ol' : 'ul';
     return <List className="lesson-list">{block.items?.map((item, index) => <li key={`${index}-${item}`}>{parseInline(item)}</li>)}</List>;
@@ -54,7 +56,13 @@ function LessonCodeBlock({ block }: { block: LessonContentBlock }) {
       setCopied(false);
     }
   }
-  return <section className="lesson-code-frame">{language && <header className="lesson-code-frame-header"><span>{language}</span><button type="button" onClick={() => void copy()}>{copied ? 'Copiado' : 'Copiar'}</button></header>}<pre className="lesson-code-block"><HighlightedCode source={source} language={language} /></pre></section>;
+  return <section className="lesson-code-frame code-block-frame">
+    {language && <header className="lesson-code-frame-header">
+      <span>{language}</span>
+      <button type="button" onClick={() => void copy()}>{copied ? 'Copiado' : 'Copiar'}</button>
+    </header>}
+    <pre className="lesson-code-block"><HighlightedCode source={source} language={language} /></pre>
+  </section>;
 }
 
 export function LessonPracticeInstruction({ practice, className }: { practice: LessonPractice; className?: string }) {

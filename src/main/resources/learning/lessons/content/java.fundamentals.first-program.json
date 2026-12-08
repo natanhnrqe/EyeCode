@@ -8,7 +8,7 @@
       "id": "program-overview",
       "type": "DEMO",
       "title": "Seu primeiro programa",
-      "message": "Vamos reconhecer a estrutura necessária para começar.",
+      "message": "Localize o nome do arquivo e as chaves antes de acrescentar instruções.",
       "contentBlocks": [
         {
           "type": "HEADING",
@@ -22,6 +22,11 @@
         {
           "type": "PARAGRAPH",
           "text": "A classe Main e o método main já estão preparados. Nas próximas partes, vamos observar as instruções que colocamos dentro de main."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "O que você está vendo",
+          "text": "A classe `Main` organiza este exemplo. Navegue pelo Guia visual até encontrar o método `main`, onde entram as ações que você quer executar."
         }
       ],
       "presentations": [
@@ -58,6 +63,14 @@
         {
           "type": "PARAGRAPH",
           "text": "A classe Main contém o método main. O espaço dentro de main é onde adicionaremos as instruções deste programa."
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "No formato de programa usado nesta aula, `public static void main(String[] args)` é a entrada que o Java procura. Você pode usar essa assinatura como moldura enquanto aprende as primeiras instruções."
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "Referência · [Inicialização de um programa Java](https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.1)"
         }
       ],
       "presentations": [
@@ -89,21 +102,42 @@
         {
           "type": "PARAGRAPH",
           "text": "Dentro de main, System.out.println escreve texto no console. As aspas delimitam a mensagem e o ponto e vírgula encerra a instrução."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Compare antes de editar",
+          "text": "O texto dentro de aspas é um literal. Rode o exemplo e veja como ele aparece sem as aspas na aba Saída."
         }
       ],
       "presentations": [
         {
           "id": "main",
           "guide": [
-            "Encontre o método `main`. É por ele que começa este programa.",
-            "A linha `println` imprime o texto entre aspas e passa para a linha seguinte."
+            "A digitação insere uma instrução dentro das chaves de `main`.",
+            "Execute e confira o texto sem as aspas na aba Saída."
           ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        System.out.println(\"Olá, mundo!\");\n    }\n}\n",
           "commands": [
             {
-              "type": "CLEAR_HIGHLIGHTS"
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 43
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 43
+              }
             }
-          ]
+          ],
+          "runnable": true
         }
       ]
     },
@@ -111,7 +145,7 @@
       "id": "blocks-and-output",
       "type": "DEMO",
       "title": "Blocos e instruções",
-      "message": "As chaves organizam blocos; as instruções dentro de main executam em sequência.",
+      "message": "Observe a ordem das instruções dentro das chaves de `main`.",
       "contentBlocks": [
         {
           "type": "HEADING",
@@ -132,23 +166,40 @@
           "code": "Olá, mundo!\nSegunda linha"
         },
         {
-          "type": "PARAGRAPH",
-          "text": "Neste exemplo, as instruções executam de cima para baixo."
+          "type": "CALLOUT",
+          "title": "Teste sua leitura",
+          "text": "Antes de clicar em Executar, diga qual linha vem primeiro. Depois confirme se a chamada que foi digitada aparece na posição esperada."
         }
       ],
       "presentations": [
         {
           "id": "blocks-and-output",
           "guide": [
-            "Observe as duas chamadas a `println` dentro de `main`.",
-            "Compare a ordem dessas chamadas com a ordem em que as mensagens aparecem no console."
+            "Veja a nova chamada abaixo da primeira, dentro do mesmo bloco `main`.",
+            "Execute. A primeira chamada continua escrevendo a primeira linha, e a nova chamada escreve a segunda."
           ],
           "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        System.out.println(\"Olá, mundo!\");\n        System.out.println(\"Segunda linha\");\n    }\n}\n",
           "commands": [
             {
-              "type": "CLEAR_HIGHLIGHTS"
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 45
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 45
+              }
             }
-          ]
+          ],
+          "runnable": true
         }
       ]
     },
@@ -187,6 +238,11 @@
             "console",
             "println"
           ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Compare o texto na saída com o enunciado. Se acabou de editar, execute antes de conferir."
         }
       ],
       "presentations": [
@@ -260,6 +316,11 @@
             "execução sequencial",
             "println"
           ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Se a segunda mensagem substituir a primeira, só uma linha será impressa. Preserve a primeira chamada e adicione outra abaixo."
         }
       ],
       "presentations": [

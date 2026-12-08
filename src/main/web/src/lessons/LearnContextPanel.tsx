@@ -280,7 +280,7 @@ function DiagnosticUnderstanding({ problem }: { problem: Problem | null }) {
       <section><h3>O que aconteceu?</h3><p>{parseInline(education.explanation)}</p>
         {education.summary && education.summary !== education.explanation && <p>{parseInline(education.summary)}</p>}
       </section>
-      {education.pattern && <figure><figcaption>Padrão do diagnóstico</figcaption>
+      {education.pattern && <figure className="code-block-frame"><figcaption>Padrão do diagnóstico</figcaption>
         <pre><HighlightedCode source={education.pattern} language="java" /></pre>
       </figure>}
     </div>

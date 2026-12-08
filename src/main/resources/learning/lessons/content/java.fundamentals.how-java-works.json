@@ -8,28 +8,50 @@
       "id": "observe",
       "type": "DEMO",
       "title": "O que aparece no console?",
-      "message": "Leia a instrução no editor e faça uma previsão. Depois clique em Executar para conferir na aba Saída.",
+      "message": "Antes de executar, preveja quantas linhas o programa escreve e o que vai aparecer em cada uma.",
       "contentBlocks": [
         {
+          "type": "HEADING",
+          "text": "Do arquivo à saída"
+        },
+        {
           "type": "PARAGRAPH",
-          "text": "A saída vem de dentro de `main`. A chamada `System.out.println` escreve o texto no console e encerra a linha."
+          "text": "O editor guarda o texto de `Main.java`. Ao clicar em **Executar**, a IDE chama o compilador Java para transformar o código em arquivos `.class`. Se essa etapa passar, a JVM inicia o programa pela entrada `main`."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(\"Olá, mundo!\");"
         },
         {
           "type": "CALLOUT",
-          "title": "Do código à saída",
-          "text": "Ao executar na IDE, `javac` prepara os arquivos `.class`. A JVM executa o programa e você vê o que ele escreveu."
+          "title": "Faça uma previsão",
+          "text": "Rode o primeiro exemplo. Depois avance o Guia visual, acompanhe a nova instrução entrar no editor e execute de novo. Confira se a saudação conserva sua posição."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Quem compila e quem executa?",
+          "text": "O JDK reúne ferramentas de desenvolvimento como o compilador `javac`. A JVM executa o bytecode dos arquivos `.class`. JRE é o nome do ambiente de execução, que inclui a JVM e as bibliotecas usadas pelo programa."
+        },
+        {
+          "type": "LIST",
+          "items": [
+            "**Problemas** ajuda a localizar erros que impedem a compilação.",
+            "**Saída** mostra o resultado da última execução.",
+            "Ao editar o código, execute de novo para observar o resultado da versão atual."
+          ]
         },
         {
           "type": "PARAGRAPH",
-          "text": "Para aprofundar, consulte os [primeiros passos em Java](https://dev.java/learn/first-steps/first-java-code/)."
+          "text": "Referência · [Primeiros passos em Java](https://dev.java/learn/first-steps/first-java-code/)"
         }
       ],
       "presentations": [
         {
           "id": "first-run",
           "guide": [
-            "Encontre a linha `System.out.println` dentro de `main`. É ela que escreve na aba Saída.",
-            "Preveja o texto que vai aparecer e clique em Executar para conferir."
+            "Localize a chamada `System.out.println` dentro de `main`. Leia o texto entre aspas.",
+            "Execute e confira se `Olá, mundo!` é a única linha da aba Saída."
           ],
           "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Olá, mundo!\");\n    }\n}\n",
           "runnable": true,
@@ -38,9 +60,47 @@
               "type": "HIGHLIGHT_RANGE",
               "range": {
                 "startLineNumber": 3,
-                "startColumn": 9,
+                "startColumn": 1,
                 "endLineNumber": 3,
-                "endColumn": 42
+                "endColumn": 43
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 43
+              }
+            }
+          ]
+        },
+        {
+          "id": "outra-linha",
+          "guide": [
+            "A digitação acrescenta outra chamada depois da primeira. Preveja a ordem das duas linhas.",
+            "Execute de novo e compare com a sua previsão."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Olá, mundo!\");\n        System.out.println(\"Programa em execução.\");\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 53
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 53
               }
             }
           ]
@@ -51,16 +111,26 @@
       "id": "repair",
       "type": "PRACTICE",
       "title": "Descubra por que o programa parou",
-      "message": "Agora uma instrução está incompleta. Execute antes de corrigir e observe o que a aba Problemas aponta.",
+      "message": "Nesta prática, o arquivo volta à primeira saudação com uma instrução incompleta. Execute antes de corrigir e localize o diagnóstico em Problemas.",
       "contentBlocks": [
         {
           "type": "PARAGRAPH",
-          "text": "Se a compilação falhar, o programa ainda não chegou a `main`. O compilador indica onde precisa de uma correção."
+          "text": "A compilação acontece antes de o programa entrar em `main`. Um erro nessa fase impede que a mensagem desta versão apareça."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(\"Linha de exemplo\");"
         },
         {
           "type": "CALLOUT",
           "title": "Dica",
-          "text": "Compare a linha de `println` com a que você acabou de executar. O que falta no final da instrução?"
+          "text": "Use a indicação de arquivo e linha em **Problemas** para encontrar a instrução incompleta."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Compare o último símbolo da instrução no editor com o exemplo da aba **Exemplos**. Corrija, execute e use **Conferir saída**."
         }
       ],
       "practice": {
@@ -97,12 +167,22 @@
       "contentBlocks": [
         {
           "type": "PARAGRAPH",
-          "text": "As instruções de `main` são executadas em ordem neste exemplo. Se trocar a ordem de duas impressões, a ordem no console também muda."
+          "text": "Cada chamada a `println` escreve seu argumento e encerra a linha. Neste programa, elas são executadas na ordem em que aparecem em `main`."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(\"Primeira mensagem\");\nSystem.out.println(\"Segunda mensagem\");"
         },
         {
           "type": "CALLOUT",
           "title": "Dica",
-          "text": "Troque o texto da primeira chamada. Depois use outra instrução `System.out.println` para a segunda mensagem."
+          "text": "Altere a mensagem na chamada que corrigiu. Adicione uma segunda chamada logo abaixo e mantenha as aspas e o ponto e vírgula."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Confira as duas linhas na aba **Saída**. A mensagem da segunda linha é sua."
         }
       ],
       "practice": {

@@ -8,7 +8,7 @@
       "id": "intro",
       "type": "DEMO",
       "title": "Tipos primitivos",
-      "message": "Conheça os valores básicos que Java oferece sem precisar criar objetos.",
+      "message": "Escolha o tipo pelo que o valor representa antes de memorizar a lista de tipos.",
       "contentBlocks": [
         {
           "type": "HEADING",
@@ -31,6 +31,11 @@
           "type": "CALLOUT",
           "title": "Ideia principal",
           "text": "Escolha o tipo pelo significado da informação, não apenas pelo tamanho do número."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "A pergunta certa",
+          "text": "O valor representa uma contagem, uma medida, uma unidade de texto ou um estado lógico? Compare os exemplos do Guia visual para ver a diferença."
         }
       ],
       "presentations": [
@@ -80,6 +85,15 @@
           "type": "CALLOUT",
           "title": "long",
           "text": "O sufixo L informa que o literal deve ser tratado como long."
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "`byte`, `short`, `int` e `long` têm intervalos diferentes. Para contagens comuns, comece por `int`. Use `long` quando a escala ultrapassar o intervalo de `int`."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Repita a estrutura da linha de `age`, trocando o nome e o valor pelos do exercício. A prática guiada confere o tipo e o valor inicial."
         }
       ],
       "presentations": [
@@ -204,90 +218,91 @@
           "type": "CALLOUT",
           "title": "float",
           "text": "O sufixo F deixa claro que o literal deve ser tratado como float."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Ponto e sufixo",
+          "text": "No código Java, o separador decimal é um ponto. `36.5F` tem tipo `float`. `19.99` sem sufixo tem tipo `double`. Ambos representam valores aproximados."
         }
       ],
       "presentations": [
         {
           "id": "float",
           "guide": [
-            "Observe o ponto em `36.5F`. Ele separa a parte inteira da fracionária.",
-            "O sufixo `F` faz o literal ser `float`, o mesmo tipo da variável `temperature`."
+            "Localize o ponto e o sufixo `F` em `36.5F`.",
+            "Execute e confira `36.5`. O sufixo indica o tipo do literal e não aparece na saída."
           ],
-          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        float temperature = 36.5F;\n    }\n}\n",
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        float temperature = 36.5F;\n        System.out.println(temperature);\n    }\n}\n",
           "annotation": {
             "title": "float",
             "message": "Use o sufixo F para indicar um literal float.",
             "range": {
-              "startLineNumber": 4,
-              "startColumn": 9,
-              "endLineNumber": 4,
-              "endColumn": 14
+              "startLineNumber": 3,
+              "startColumn": 1,
+              "endLineNumber": 3,
+              "endColumn": 35
             }
           },
           "commands": [
             {
-              "type": "CLEAR_HIGHLIGHTS"
-            },
-            {
               "type": "HIGHLIGHT_RANGE",
               "range": {
-                "startLineNumber": 4,
-                "startColumn": 9,
-                "endLineNumber": 4,
-                "endColumn": 14
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 35
               }
             },
             {
               "type": "REVEAL_RANGE",
               "range": {
-                "startLineNumber": 4,
-                "startColumn": 9,
-                "endLineNumber": 4,
-                "endColumn": 14
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 35
               }
             }
-          ]
+          ],
+          "runnable": true
         },
         {
           "id": "double",
           "guide": [
-            "Veja `19.99` sem sufixo. Um literal decimal escrito assim tem tipo `double` em Java.",
-            "`double price` dá um nome ao valor para que ele possa ser usado depois."
+            "Compare `19.99` sem sufixo com o exemplo anterior.",
+            "Execute. O `println` mostra o valor armazenado em `price`."
           ],
-          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        double price = 19.99;\n    }\n}\n",
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        double price = 19.99;\n        System.out.println(price);\n    }\n}\n",
           "annotation": {
             "title": "double",
             "message": "double é a escolha comum para valores decimais.",
             "range": {
-              "startLineNumber": 4,
-              "startColumn": 9,
-              "endLineNumber": 4,
-              "endColumn": 15
+              "startLineNumber": 3,
+              "startColumn": 1,
+              "endLineNumber": 3,
+              "endColumn": 30
             }
           },
           "commands": [
             {
-              "type": "CLEAR_HIGHLIGHTS"
-            },
-            {
               "type": "HIGHLIGHT_RANGE",
               "range": {
-                "startLineNumber": 4,
-                "startColumn": 9,
-                "endLineNumber": 4,
-                "endColumn": 15
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 30
               }
             },
             {
               "type": "REVEAL_RANGE",
               "range": {
-                "startLineNumber": 4,
-                "startColumn": 9,
-                "endLineNumber": 4,
-                "endColumn": 15
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 30
               }
             }
-          ]
+          ],
+          "runnable": true
         }
       ]
     },
@@ -313,49 +328,51 @@
         {
           "type": "PARAGRAPH",
           "text": "Uma palavra ou frase não cabe em char. Para textos maiores, usamos String, que é um objeto e não um tipo primitivo."
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "`char` guarda uma unidade de código UTF-16. Nos exemplos desta aula, uma letra como `A` cabe em um `char`. Uma `String` pode guardar texto mais longo."
         }
       ],
       "presentations": [
         {
           "id": "char",
           "guide": [
-            "Localize as aspas simples em `'A'`. Elas delimitam o literal de tipo `char`.",
-            "Aspas duplas criariam uma `String`, mesmo se o texto tivesse apenas uma letra."
+            "Localize as aspas simples em `'A'`. Elas delimitam o literal do tipo `char`.",
+            "Execute e compare a saída `A` com a declaração."
           ],
-          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        char grade = 'A';\n    }\n}\n",
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        char grade = 'A';\n        System.out.println(grade);\n    }\n}\n",
           "annotation": {
             "title": "char",
             "message": "Guarda um único caractere entre aspas simples.",
             "range": {
-              "startLineNumber": 4,
-              "startColumn": 9,
-              "endLineNumber": 4,
-              "endColumn": 13
+              "startLineNumber": 3,
+              "startColumn": 1,
+              "endLineNumber": 3,
+              "endColumn": 26
             }
           },
           "commands": [
             {
-              "type": "CLEAR_HIGHLIGHTS"
-            },
-            {
               "type": "HIGHLIGHT_RANGE",
               "range": {
-                "startLineNumber": 4,
-                "startColumn": 9,
-                "endLineNumber": 4,
-                "endColumn": 13
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 26
               }
             },
             {
               "type": "REVEAL_RANGE",
               "range": {
-                "startLineNumber": 4,
-                "startColumn": 9,
-                "endLineNumber": 4,
-                "endColumn": 13
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 26
               }
             }
-          ]
+          ],
+          "runnable": true
         }
       ]
     },
@@ -382,49 +399,52 @@
           "type": "CALLOUT",
           "title": "Sem atalhos",
           "text": "boolean não usa 0 ou 1 como verdadeiro ou falso em Java."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Valor ou texto",
+          "text": "`true` e `false` escritos sem aspas representam valores lógicos. Um texto como `\"true\"` é uma `String`."
         }
       ],
       "presentations": [
         {
           "id": "boolean",
           "guide": [
-            "Veja `true` sem aspas. É um valor lógico, não um texto.",
-            "Uma variável `boolean` guarda `true` ou `false`, como uma indicação de ativo ou inativo."
+            "Veja `true` sem aspas na declaração.",
+            "Execute e confirme o valor em Saída. Na prática, experimente mudar um estado de `false` para `true`."
           ],
-          "canonicalCode": "public class Main {\n\n    public static void main(String[] args) {\n        boolean active = true;\n    }\n}\n",
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        boolean active = true;\n        System.out.println(active);\n    }\n}\n",
           "annotation": {
             "title": "boolean",
             "message": "Expressa uma condição que pode ser verdadeira ou falsa.",
             "range": {
-              "startLineNumber": 4,
-              "startColumn": 9,
-              "endLineNumber": 4,
-              "endColumn": 16
+              "startLineNumber": 3,
+              "startColumn": 1,
+              "endLineNumber": 3,
+              "endColumn": 31
             }
           },
           "commands": [
             {
-              "type": "CLEAR_HIGHLIGHTS"
-            },
-            {
               "type": "HIGHLIGHT_RANGE",
               "range": {
-                "startLineNumber": 4,
-                "startColumn": 9,
-                "endLineNumber": 4,
-                "endColumn": 16
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 31
               }
             },
             {
               "type": "REVEAL_RANGE",
               "range": {
-                "startLineNumber": 4,
-                "startColumn": 9,
-                "endLineNumber": 4,
-                "endColumn": 16
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 31
               }
             }
-          ]
+          ],
+          "runnable": true
         }
       ]
     },
@@ -455,6 +475,10 @@
           "type": "CALLOUT",
           "title": "Próximo passo",
           "text": "Ao declarar uma variável, pense primeiro no significado do valor que ela guarda."
+        },
+        {
+          "type": "PARAGRAPH",
+          "text": "Referência · [Tipos primitivos e intervalos na JLS](https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2)"
         }
       ],
       "presentations": [
@@ -470,8 +494,91 @@
               "type": "CLEAR_HIGHLIGHTS"
             }
           ]
+        },
+        {
+          "id": "tipos-no-console",
+          "guide": [
+            "Associe a contagem a `int`, a medida a `double`, a letra a `char` e o estado a `boolean`.",
+            "Execute. Relacione cada linha exibida à variável correspondente."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        int tentativas = 3;\n        double temperatura = 22.5;\n        char setor = 'A';\n        boolean disponivel = true;\n        System.out.println(tentativas);\n        System.out.println(temperatura);\n        System.out.println(setor);\n        System.out.println(disponivel);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 28
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 28
+              }
+            }
+          ]
         }
       ]
+    },
+    {
+      "id": "painel-sensor",
+      "type": "PRACTICE",
+      "title": "Preencha um painel de sensor",
+      "message": "Os tipos e as impressões já estão no arquivo. Ajuste os valores iniciais antes de conferir a saída.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Este painel separa quatro informações. A quantidade de tentativas é uma contagem, a temperatura tem parte decimal, o setor é indicado por uma letra e a disponibilidade é um estado."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int portas = 2;\ndouble altura = 1.5;\nchar bloco = 'B';\nboolean aberto = false;"
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use ponto em `22.5`, aspas simples na letra do setor e nenhuma aspa em `true`."
+        }
+      ],
+      "practice": {
+        "id": "painel-sensor",
+        "instruction": "Mantenha os tipos declarados. Ajuste o arquivo para mostrar, em ordem, **3** tentativas, **22.5** de temperatura, setor **A** e disponibilidade **true**. Execute e use **Conferir saída**.",
+        "files": [
+          {
+            "id": "main",
+            "name": "Main.java",
+            "language": "java",
+            "starterCode": "public class Main {\n    public static void main(String[] args) {\n        int tentativas = 0;\n        double temperatura = 0.0;\n        char setor = '?';\n        boolean disponivel = false;\n        System.out.println(tentativas);\n        System.out.println(temperatura);\n        System.out.println(setor);\n        System.out.println(disponivel);\n    }\n}\n",
+            "readOnly": false,
+            "editableRange": {
+              "startLineNumber": 3,
+              "startColumn": 1,
+              "endLineNumber": 6,
+              "endColumn": 36
+            }
+          }
+        ],
+        "entryFileId": "main",
+        "mainClass": "Main",
+        "expectedOutput": {
+          "requiredLines": [
+            "3",
+            "22.5",
+            "A",
+            "true"
+          ]
+        },
+        "feedback": {
+          "success": "As quatro linhas do painel correspondem aos valores escolhidos para cada tipo."
+        }
+      }
     }
   ]
 }

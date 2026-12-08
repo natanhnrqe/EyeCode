@@ -116,6 +116,31 @@ html, body, #root {
   color: var(--accent-bright);
 }
 
+.code-block-frame {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-default);
+}
+
+.code-block-frame > figcaption {
+  padding: 6px 9px 0;
+  color: var(--text-muted);
+  font: 11px/1.4 var(--font-ui);
+}
+
+.code-block-frame > pre {
+  margin: 0;
+  padding: 6px 9px 8px;
+  overflow: auto;
+  color: var(--text);
+  font: 12px/1.55 var(--font-editor);
+  font-family: var(--eyecode-font-code, "JetBrains Mono", "Cascadia Code", Consolas, monospace);
+  white-space: pre;
+}
+
 .statement-markdown > :where(p, ul, ol) {
   margin: 0;
 }
@@ -153,6 +178,7 @@ html, body, #root {
 }
 
 pre .syntax-java,
+.code-block-frame > pre code,
 .statement-markdown > pre code {
   font-family: inherit;
 }

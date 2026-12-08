@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { ProblemsPanel } from './ProblemsPanel';
 import { LearnContextPanel } from '../lessons/LearnContextPanel';
+import { LearningPanel } from '../lessons/LearningPanel';
 import type { DiagnosticsViewState, WebDiagnostic } from './protocol';
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -61,14 +62,66 @@ function setup() {
 }
 
 function teardown() {
-  act(() => { root?.render(createElement('div')); });
-  root?.unmount();
+  act(() => { root?.unmount(); });
   container?.remove();
   styleElement?.remove();
   styleElement = null;
   root = null;
   container = null;
 }
+
+test('Aulas usa a moldura e a tipografia de Problemas nos exemplos Java', () => {
+  setup();
+  try {
+    const source = 'boolean maiorDeIdade = idade >= 18;';
+    const onAction = () => {};
+    act(() => {
+      root!.render(createElement('div', null,
+        createElement(LearningPanel, {
+          lessonTitle: 'Comparação e lógica',
+          session: {
+            sessionId: 'comparison', lessonId: 'java.fundamentals.comparison', kind: 'PRACTICE',
+            title: 'Guardar o resultado', message: '',
+            currentStep: 1, totalSteps: 7, currentPresentation: 0, presentationId: 'boolean',
+            navigationDirection: 'NONE', state: 'ACTIVE', phase: 'PRESENTATION', practiceCompleted: false,
+            canPrevious: true, canNext: true, commands: [],
+            contentBlocks: [
+              { type: 'CODE', language: 'java', code: source },
+              { type: 'CALLOUT', title: 'Comparar ou guardar', text: '`>=` produz um `boolean`.' }
+            ]
+          },
+          verification: null, verifying: false,
+          onVerify: onAction, onPrevious: onAction, onNext: onAction, onFinish: onAction,
+          hasDiagnostics: false, onShowProblems: onAction
+        }),
+        createElement(ProblemsPanel, { state, documents: [], onNavigate: onAction, learnMode: true })));
+    });
+
+    const lessonBlock = container!.querySelector<HTMLElement>('.exercise-tab figure > pre')!;
+    const problemBlock = container!.querySelector<HTMLElement>('.learn-problem-pattern')!;
+    expect(lessonBlock?.textContent).toBe(source);
+    const lessonFrame = lessonBlock.parentElement!;
+    const problemFrame = problemBlock.parentElement!;
+    expect(lessonFrame.classList.contains('code-block-frame')).toBe(true);
+    expect(problemFrame.classList.contains('code-block-frame')).toBe(true);
+    expect(getComputedStyle(lessonFrame).overflow).toBe('hidden');
+    expect(getComputedStyle(lessonFrame).borderRadius).toBe(getComputedStyle(problemFrame).borderRadius);
+
+    const lessonCode = getComputedStyle(lessonBlock);
+    const problemCode = getComputedStyle(problemBlock);
+    expect(lessonCode.fontFamily).toBe(problemCode.fontFamily);
+    expect(lessonCode.fontSize).toBe(problemCode.fontSize);
+    expect(lessonCode.padding).toBe(problemCode.padding);
+    expect(lessonCode.overflow).toBe('auto');
+    expect(lessonCode.whiteSpace).toBe('pre');
+    const lessonKeyword = lessonBlock.querySelector<HTMLElement>('.learning-token-keyword')!;
+    const problemKeyword = problemBlock.querySelector<HTMLElement>('.learning-token-keyword')!;
+    expect(getComputedStyle(lessonKeyword).color).toBe(getComputedStyle(problemKeyword).color);
+    expect(container!.querySelector('.lesson-callout .inline-code')?.textContent).toBe('>=');
+  } finally {
+    teardown();
+  }
+});
 
 test('a Cor de um token keyword é idêntica no bloco funcional e nos blocos educacionais', () => {
   setup();
