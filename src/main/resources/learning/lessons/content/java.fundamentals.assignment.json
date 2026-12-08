@@ -76,10 +76,6 @@
           "type": "CODE",
           "language": "java",
           "code": "int estoque = 8;\nestoque += 3;\nestoque -= 2;"
-        },
-        {
-          "type": "PARAGRAPH",
-          "text": "Referência · [Atribuições na especificação do Java](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.26)"
         }
       ],
       "presentations": [

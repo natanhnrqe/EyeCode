@@ -1,0 +1,157 @@
+{
+  "id": "java.strings.immutability",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Imutabilidade",
+  "steps": [
+    {
+      "id": "retorno-ignorado",
+      "type": "DEMO",
+      "title": "Onde ficou o resultado?",
+      "message": "Preveja se os espaços vão aparecer entre os colchetes.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "O valor de uma `String` é imutável. `strip()` devolve o texto com as extremidades limpas. Uma chamada isolada descarta o retorno quando chega ao fim da linha."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "nome.strip();"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "retorno-ignorado",
+          "guide": [
+            "Observe que a chamada está sozinha na linha.",
+            "Execute e olhe os espaços dentro dos colchetes."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String nome = \"  Lia  \";\n        nome.strip();\n        System.out.println(\"[\" + nome + \"]\");\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 22
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 22
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retorno-guardado",
+      "type": "DEMO",
+      "title": "Guarde o novo valor",
+      "message": "Compare a saída antes e depois de atribuir o retorno de `strip()`.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A atribuição muda o valor guardado na variável `nome`. O texto original pode continuar sendo lido por outra variável à qual ele já foi atribuído."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "nome = nome.strip();"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "retorno-guardado",
+          "guide": [
+            "Acompanhe a troca da chamada isolada pela atribuição.",
+            "Execute e procure a diferença nas extremidades do nome."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String nome = \"  Lia  \";\n        nome = nome.strip();\n        System.out.println(\"[\" + nome + \"]\");\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 29
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 29
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "registros-antes-depois",
+      "type": "PRACTICE",
+      "title": "Preserve o registro original",
+      "message": "O relatório de importação precisa mostrar o campo recebido e a versão limpa.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Compare um nome com espaços nas extremidades.",
+            "Preserve o espaço entre as palavras de `Lua Nova`.",
+            "Um campo só com espaços se torna um texto vazio."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "`strip()` limpa as extremidades e preserva espaços internos."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Guarde o retorno de `strip()` em `limpo`."
+        }
+      ],
+      "practice": {
+        "id": "registros-antes-depois",
+        "instruction": "Guarde em `limpo` o resultado de remover os espaços das extremidades. Preserve `original` para o lado esquerdo do relatório. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(comparar(\"  Bia \"));\n        System.out.println(comparar(\"Lua Nova\"));\n        System.out.println(comparar(\"   \"));\n    }\n\n    static String comparar(String original) {\n        String limpo = original;\n        return \"[\" + original + \"] -> [\" + limpo + \"]\";\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 9,
+            "startColumn": 1,
+            "endLineNumber": 10,
+            "endColumn": 56
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "[  Bia ] -> [Bia]",
+            "[Lua Nova] -> [Lua Nova]",
+            "[   ] -> []"
+          ]
+        },
+        "feedback": {
+          "success": "O relatório preservou o campo recebido e exibiu a versão limpa, inclusive no caso vazio."
+        }
+      }
+    }
+  ]
+}

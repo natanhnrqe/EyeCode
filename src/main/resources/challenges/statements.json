@@ -1,4 +1,51 @@
 {
+  "catalogo-do-clube": {
+    "descriptionMarkdown": "# Catálogo do clube de leitura",
+    "statement": {
+      "instructions": "O clube de leitura recebe fichas de livros em uma única linha. Escreva um programa de console em **CatalogoDoClube.java** para ler a ficha, preparar o título e montar o relatório.\n\nOs textos de entrada estão em **DadosDoCatalogo.java**. Leia cada campo pelo nome da classe seguido de ponto e do nome do campo. Use **Conferir passos** para verificar a saída com outras fichas. Para ver o relatório com os dados iniciais, use **Executar classe principal** em **Opções do desafio**.",
+      "examples": [
+        {
+          "input": "LIV-07 | Café_😀 | FICÇÃO |",
+          "output": "Campos: 4\nObservação vazia: true\nTítulo: Café 😀"
+        }
+      ],
+      "constraints": [
+        "Cada ficha tem quatro campos, separados por barras verticais. O quarto campo contém a observação, que pode estar vazia.",
+        "O código tem um hífen, com uma letra na primeira posição. Alguns códigos chegam fora do formato final.",
+        "Exiba uma linha por rótulo e use os nomes indicados nos passos."
+      ]
+    },
+    "steps": {
+      "readsFields": {
+        "title": "Separe os campos",
+        "instruction": "Limpe as bordas da ficha antes de separar. Preserve o quarto campo, inclusive quando ele estiver vazio, e remova os espaços das bordas de cada campo. Exiba **Campos: 4** e **Observação vazia: true** para a ficha inicial."
+      },
+      "extractsIdentifier": {
+        "title": "Separe o identificador",
+        "instruction": "Localize o hífen, recorte os dois lados e conserve eventuais zeros no trecho à direita. Mostre **Registro: LIV/07** para o código inicial. Leia também a primeira letra do código e mostre **Inicial: L**."
+      },
+      "cleansTitle": {
+        "title": "Prepare o título",
+        "instruction": "Troque cada sublinhado por um espaço e normalize o título para NFC, mantendo a caixa e os acentos. Para a ficha inicial, mostre **Título: Café 😀**."
+      },
+      "comparesText": {
+        "title": "Compare os textos",
+        "instruction": "Mostre **Categoria: true** quando a categoria corresponder a `categoriaBuscada` ignorando caixa. Mostre **Mesmo título: true** quando o título pronto corresponder a `tituloReferencia` após normalizar ambos para NFC. Mostre **Antes: true** quando o título pronto vier estritamente antes de `tituloLimite` na ordem natural de String. Use `false` nas linhas em que a regra correspondente falhar."
+      },
+      "validatesCode": {
+        "title": "Valide o formato completo",
+        "instruction": "O código limpo deve ter três letras ASCII maiúsculas, um hífen e dois dígitos de 0 a 9. Mostre **Código válido: true** se o campo inteiro seguir esse formato. Mostre **Código válido: false** nos demais casos."
+      },
+      "assemblesSummary": {
+        "title": "Monte o resumo",
+        "instruction": "Junte registro, título pronto e categoria limpa, na ordem mostrada, com espaço, barra vertical e espaço entre eles. Experimente usar um acumulador de texto para acrescentar a observação quando ela tiver conteúdo, com o mesmo separador. Para a ficha inicial, mostre **Resumo: LIV/07 | Café 😀 | FICÇÃO**."
+      },
+      "encodesTitle": {
+        "title": "Meça e releia o título em UTF-8",
+        "instruction": "Meça o título pronto em unidades UTF-16, pontos de código e bytes UTF-8. Codifique o título e recupere o texto usando UTF-8 nas duas operações. Para a ficha inicial, mostre em linhas separadas **UTF-16: 7**, **Pontos: 6**, **UTF-8: 10** e **Leitura: Café 😀**."
+      }
+    }
+  },
   "painel-da-oficina": {
     "descriptionMarkdown": "# Painel da oficina",
     "statement": {

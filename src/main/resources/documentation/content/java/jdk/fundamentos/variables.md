@@ -41,15 +41,9 @@ pontuacao = 100;    // inicializada depois
 
 ## Como funciona
 
-Pense na memória do programa como um quadro de endereços. Quando você escreve `int idade = 18;`, o Java:
+`int idade = 18;` declara o nome `idade` com tipo `int` e valor inicial `18`. A expressão `idade` lê o valor atual. A atribuição `idade = 19;` troca o valor guardado.
 
-1. **Reserva** um espaço do tamanho de um `int` (4 bytes);
-2. **Liga** o nome `idade` aquele espaço;
-3. **Grava** o valor `18` ali dentro.
-
-A partir daí, toda vez que o código diz `idade`, o Java lê o valor atual do espaço. Se você escrever `idade = 19;`, o valor antigo é **substituído** — o espaço é o mesmo, só o conteúdo muda.
-
-O escopo define **onde o nome existe**: uma variável declarada dentro de um bloco `{ ... }` nasce no `{` e morre no `}` correspondente. Fora daquele bloco, o nome simplesmente não é reconhecido pelo compilador.
+O escopo define onde o nome pode ser usado. Para uma variável local declarada dentro de um bloco `{ ... }`, ele começa na declaração e termina no fechamento do bloco.
 
 ## Exemplos
 
@@ -122,20 +116,20 @@ Aqui está a teoria completa, sem cortes — do jeito que a especificação defi
 
 **Tipos primitivos (8):**
 
-| Tipo | Tamanho | Faixa / valores |
+| Tipo | Largura dos valores | Faixa / valores |
 |------|---------|-----------------|
 | `byte` | 1 byte | -128 a 127 |
 | `short` | 2 bytes | -32.768 a 32.767 |
-| `int` | 4 bytes | ≈ -2 bilhões a 2 bilhões |
-| `long` | 8 bytes | enorme (sufixo `L`) |
+| `int` | 4 bytes | −2.147.483.648 a 2.147.483.647 |
+| `long` | 8 bytes | de −2⁶³ a 2⁶³ − 1 |
 | `float` | 4 bytes | ponto flutuante (sufixo `f`) |
 | `double` | 8 bytes | ponto flutuante dupla precisão |
-| `boolean` | 1 bit* | `true` ou `false` |
-| `char` | 2 bytes | um caractere Unicode (`'a'`) |
+| `boolean` | definida pela implementação | `true` ou `false` |
+| `char` | 2 bytes | uma unidade UTF-16, de `0` a `65.535` |
 
 **Regras de nomes (JLS §3.8):** identificadores devem começar com letra, `_` ou `$`; depois aceitam também dígitos; não podem conter espaços nem ser palavra reservada (`class`, `int`, `if`...). Convenção da comunidade: `camelCase` para variáveis e métodos, `PascalCase` para classes, `CONSTANTE_EM_CAIXA_ALTA` para campos `static final`.
 
-**Escopo (JLS §6.3):** o escopo de uma declaração é a região do código onde o nome pode ser usado. Variáveis locais têm escopo de bloco; parâmetros, do ponto de declaração até o fim do método; campos, enquanto a instância/classe existir. Uma declaração no bloco interno **sombra** (esconde) a externa com o mesmo nome dentro daquele bloco.
+**Escopo (JLS §6.3).** Parâmetros têm escopo no corpo do método e campos têm escopo no corpo da classe. Uma variável local pode ocultar um campo com o mesmo nome. Dê nomes distintos às variáveis locais quando seus escopos se sobrepõem.
 
 **Finalidade (`final`):** `final int TOTAL = 100;` cria uma variável de atribuição única — qualquer tentativa de reatribuir depois é erro de compilação. É a base de constantes e de segurança de dados.
 

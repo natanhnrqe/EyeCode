@@ -3,6 +3,9 @@ export type LessonKind = 'THEORY' | 'PRACTICE';
 
 export type LearningRoadmapItem = { id: string; title: string; description: string };
 export type LearningRoadmapSection = { id: string; title: string; description: string; items: LearningRoadmapItem[] };
+export type LessonDocumentationReference =
+  | { title: string; id: string; url?: never }
+  | { title: string; url: string; id?: never };
 export type LessonDescriptor = {
   id: string;
   title: string;
@@ -13,6 +16,7 @@ export type LessonDescriptor = {
   estimatedMinutes: number;
   kind: LessonKind;
   concepts: string[];
+  documentationReferences?: LessonDocumentationReference[];
   executable: boolean;
   practiceFiles?: LessonFile[];
 };

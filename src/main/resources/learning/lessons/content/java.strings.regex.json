@@ -1,0 +1,264 @@
+{
+  "id": "java.strings.regex",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Expressões regulares",
+  "steps": [
+    {
+      "id": "texto-inteiro",
+      "type": "DEMO",
+      "title": "Valide o formato inteiro",
+      "message": "Há um código dentro da frase. A frase inteira passa na validação?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`matches` pede uma correspondência do começo ao fim. O padrão `CA-[0-9]{2}` exige as letras e o hífen literais seguidos de dois dígitos de `0` a `9`."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(frase.matches(padrao));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "texto-inteiro",
+          "guide": [
+            "Compare o começo da frase com o começo do padrão.",
+            "Execute e confira se o conteúdo completo corresponde."
+          ],
+          "canonicalCode": "import java.util.regex.Pattern;\n\npublic class Main {\n    public static void main(String[] args) {\n        String padrao = \"CA-[0-9]{2}\";\n        String frase = \"Etiqueta CA-07 pronta\";\n        System.out.println(frase.matches(padrao));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 51
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 51
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "buscar-trecho",
+      "type": "DEMO",
+      "title": "Encontre um código dentro da frase",
+      "message": "Use o mesmo padrão para procurar uma ocorrência em qualquer posição.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`Pattern.compile` prepara o padrão. `matcher` associa o padrão ao texto que será consultado. `find()` procura um trecho correspondente a partir da posição atual da busca."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(Pattern.compile(padrao).matcher(frase).find());"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "buscar-trecho",
+          "guide": [
+            "Localize `find()` no fim da nova linha.",
+            "Execute e compare o teste integral com a busca por trecho."
+          ],
+          "canonicalCode": "import java.util.regex.Pattern;\n\npublic class Main {\n    public static void main(String[] args) {\n        String padrao = \"CA-[0-9]{2}\";\n        String frase = \"Etiqueta CA-07 pronta\";\n        System.out.println(frase.matches(padrao));\n        System.out.println(Pattern.compile(padrao).matcher(frase).find());\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 75
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 75
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trocar-padrao",
+      "type": "DEMO",
+      "title": "Substitua grupos de espaços",
+      "message": "O que acontece com as partes separadas por vários espaços ou por uma tabulação?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`replaceAll` aplica uma substituição a cada trecho que corresponde ao padrão. `\\s+` procura uma ou mais ocorrências de espaço em branco da classe padrão, que inclui espaço comum e tabulação. No literal Java, duas barras representam uma barra para o motor de regex."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(\"uma   linha\\tcurta\".replaceAll(\"\\\\s+\", \" \"));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "trocar-padrao",
+          "guide": [
+            "Localize `+` no padrão e veja o que se repete.",
+            "Execute e confira os separadores da frase resultante."
+          ],
+          "canonicalCode": "import java.util.regex.Pattern;\n\npublic class Main {\n    public static void main(String[] args) {\n        String padrao = \"CA-[0-9]{2}\";\n        String frase = \"Etiqueta CA-07 pronta\";\n        System.out.println(frase.matches(padrao));\n        System.out.println(Pattern.compile(padrao).matcher(frase).find());\n        System.out.println(\"uma   linha\\tcurta\".replaceAll(\"\\\\s+\", \" \"));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 9,
+                "startColumn": 1,
+                "endLineNumber": 9,
+                "endColumn": 74
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 9,
+                "startColumn": 1,
+                "endLineNumber": 9,
+                "endColumn": 74
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "validar-etiqueta",
+      "type": "PRACTICE",
+      "title": "Valide códigos de etiqueta",
+      "message": "Um registro aceita o prefixo ETQ em maiúsculas, um hífen e três dígitos ASCII.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Aceite o prefixo e três dígitos, inclusive com zero à esquerda.",
+            "Aceite outro código com o mesmo formato.",
+            "O prefixo exigido usa letras maiúsculas.",
+            "O formato exige três dígitos.",
+            "A frase inteira difere do formato de etiqueta."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Represente a faixa de dígitos de `0` a `9` como uma classe."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "O número entre chaves indica quantas ocorrências consecutivas são exigidas."
+        }
+      ],
+      "practice": {
+        "id": "validar-etiqueta",
+        "instruction": "Em `validar`, teste o texto inteiro contra o formato descrito. As letras, o hífen e a quantidade de dígitos fazem parte da regra. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "import java.util.regex.Pattern;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(validar(\"ETQ-013\"));\n        System.out.println(validar(\"ETQ-800\"));\n        System.out.println(validar(\"etq-013\"));\n        System.out.println(validar(\"ETQ-13\"));\n        System.out.println(validar(\"Lote ETQ-013\"));\n    }\n\n    static boolean validar(String codigo) {\n        return false;\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 13,
+            "startColumn": 1,
+            "endLineNumber": 13,
+            "endColumn": 22
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "true",
+            "true",
+            "false",
+            "false",
+            "false"
+          ]
+        },
+        "feedback": {
+          "success": "O padrão aceitou códigos válidos e reconheceu diferenças de caixa, tamanho e contexto."
+        }
+      }
+    },
+    {
+      "id": "compactar-separacao",
+      "type": "PRACTICE",
+      "title": "Normalize os espaços de uma anotação",
+      "message": "As anotações podem ter espaços comuns e tabulações ao redor das palavras.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Limpe as extremidades e reduza o grupo de espaços interno.",
+            "Troque tabulações contíguas por um espaço comum.",
+            "Um campo só com espaços se torna vazio.",
+            "Uma palavra sem separadores permanece igual."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use `strip()` para cuidar das extremidades."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Chame `replaceAll` com uma classe de espaço em branco repetida uma ou mais vezes. Lembre a forma de escrever uma barra em um literal Java."
+        }
+      ],
+      "practice": {
+        "id": "compactar-separacao",
+        "instruction": "Limpe os espaços externos e substitua cada grupo interno de espaços comuns ou tabulações por um único espaço. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "import java.util.regex.Pattern;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"[\" + compactar(\"  A   B  \") + \"]\");\n        System.out.println(\"[\" + compactar(\"A\\t\\tB\") + \"]\");\n        System.out.println(\"[\" + compactar(\"   \") + \"]\");\n        System.out.println(\"[\" + compactar(\"sol\") + \"]\");\n    }\n\n    static String compactar(String texto) {\n        return texto;\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 12,
+            "startColumn": 1,
+            "endLineNumber": 12,
+            "endColumn": 22
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "[A B]",
+            "[A B]",
+            "[]",
+            "[sol]"
+          ]
+        },
+        "feedback": {
+          "success": "As anotações mantiveram as palavras com espaçamento uniforme."
+        }
+      }
+    }
+  ]
+}

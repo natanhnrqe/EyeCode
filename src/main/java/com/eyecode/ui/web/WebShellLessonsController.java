@@ -130,6 +130,13 @@ public final class WebShellLessonsController {
         payload.put("kind", lesson.kind().name());
         payload.put("estimatedMinutes", lesson.estimatedMinutes());
         payload.put("concepts", lesson.concepts());
+        if (!lesson.documentationReferences().isEmpty()) {
+            payload.put("documentationReferences", lesson.documentationReferences().stream()
+                    .map(reference -> reference.id().isBlank()
+                            ? Map.of("title", reference.title(), "url", reference.url())
+                            : Map.of("title", reference.title(), "id", reference.id()))
+                    .toList());
+        }
         payload.put("executable", contentService.hasContent(lesson.id()));
         if (lesson.kind().name().equals("PRACTICE") && contentService.hasContent(lesson.id())) {
             var workspace = contentService.load(lesson.id()).workspace();

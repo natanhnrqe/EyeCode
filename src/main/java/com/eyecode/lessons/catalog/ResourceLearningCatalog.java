@@ -87,9 +87,18 @@ public final class ResourceLearningCatalog implements LearningCatalog {
             int minutes = number(object, "estimatedMinutes");
             if (minutes < 0) throw new IllegalArgumentException("A duração da aula não pode ser negativa: " + id);
             result.put(id, new LessonDescriptor(id, required(object, "title"), required(object, "description"), categoryId,
-                    topicId, difficulty, minutes, kind, strings(array(object, "concepts"), "concept")));
+                    topicId, difficulty, minutes, kind, strings(array(object, "concepts"), "concept"), documentationReferences(object)));
         }
         return Collections.unmodifiableMap(new LinkedHashMap<>(result));
+    }
+
+    private static List<LessonDocumentationReference> documentationReferences(Map<?, ?> lesson) {
+        if (!lesson.containsKey("documentationReferences")) return List.of();
+        return array(lesson, "documentationReferences").stream()
+                .map(value -> object(value, "referência de documentação"))
+                .map(reference -> new LessonDocumentationReference(required(reference, "title"),
+                        text(reference, "id"), text(reference, "url")))
+                .toList();
     }
 
     private static List<LearningRoadmapSection> sections(List<Object> values) {

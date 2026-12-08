@@ -34,10 +34,6 @@
           "code": "int idade = 20;\nSystem.out.println(idade);"
         },
         {
-          "type": "PARAGRAPH",
-          "text": "Referência · [Variáveis na especificação do Java](https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.12)"
-        },
-        {
           "type": "CALLOUT",
           "title": "Dica",
           "text": "No trecho de prática, declare `score` dentro das chaves de `main`. Termine a declaração com ponto e vírgula."

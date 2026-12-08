@@ -1,0 +1,157 @@
+{
+  "id": "java.strings.substring",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "substring()",
+  "steps": [
+    {
+      "id": "intervalo",
+      "type": "DEMO",
+      "title": "Recorte por posições",
+      "message": "Quais letras estão no intervalo que começa no índice 1 e para antes do 3?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`substring(inicio, fim)` inclui `inicio` e para antes de `fim`. O índice de fim pode ser o próprio comprimento. Se início e fim coincidirem, o resultado é o texto vazio."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(codigo.substring(1, 3));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "intervalo",
+          "guide": [
+            "Marque os índices `1` e `3` em `ABCDE`.",
+            "Execute e veja quais letras ficaram no intervalo."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String codigo = \"ABCDE\";\n        System.out.println(codigo.substring(1, 3));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 52
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 52
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ate-o-fim",
+      "type": "DEMO",
+      "title": "Do índice até o fim",
+      "message": "Compare o recorte com dois índices e a versão com apenas um.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`substring(inicio)` pega do índice indicado até o final do texto. A posição seguinte a um separador pode servir de início para extrair seu valor."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(codigo.substring(3));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "ate-o-fim",
+          "guide": [
+            "A nova linha começa em `3` e omite o fim.",
+            "Execute e procure as letras do trecho final."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String codigo = \"ABCDE\";\n        System.out.println(codigo.substring(1, 3));\n        System.out.println(codigo.substring(3));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 49
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 49
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recortar-campo",
+      "type": "PRACTICE",
+      "title": "Extraia valores de uma ficha",
+      "message": "Cada campo contém um primeiro `:` que separa o nome do valor. O valor pode incluir outros dois-pontos.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Em `cor:azul`, o valor é `azul`.",
+            "Em `hora:08:30`, o `:` interno faz parte do valor.",
+            "Em `vazio:`, a posição após o separador corresponde ao final do texto."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Localize o primeiro separador com `indexOf`."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Comece o recorte uma posição depois dele e deixe o método ir até o fim."
+        }
+      ],
+      "practice": {
+        "id": "recortar-campo",
+        "instruction": "Em `valor`, devolva todo o trecho depois do primeiro `:`. As chamadas de teste mostram o resultado entre colchetes. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"[\" + valor(\"cor:azul\") + \"]\");\n        System.out.println(\"[\" + valor(\"hora:08:30\") + \"]\");\n        System.out.println(\"[\" + valor(\"vazio:\") + \"]\");\n    }\n\n    static String valor(String campo) {\n        return \"\";\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 9,
+            "startColumn": 1,
+            "endLineNumber": 9,
+            "endColumn": 19
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "[azul]",
+            "[08:30]",
+            "[]"
+          ]
+        },
+        "feedback": {
+          "success": "O recorte preservou o separador interno e reconheceu o valor vazio."
+        }
+      }
+    }
+  ]
+}

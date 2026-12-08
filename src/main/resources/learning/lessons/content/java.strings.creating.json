@@ -1,0 +1,157 @@
+{
+  "id": "java.strings.creating",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Criação de Strings",
+  "steps": [
+    {
+      "id": "literais",
+      "type": "DEMO",
+      "title": "Texto entre aspas",
+      "message": "Onde terminam as aspas do código e o que de fato vai ser exibido?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Um literal entre aspas duplas representa um texto do tipo `String`. As aspas delimitam o valor no código. `\"\"` representa o texto vazio, que tem comprimento zero."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "String nome = \"Lia\";"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "literais",
+          "guide": [
+            "Localize o valor atribuído a `nome`.",
+            "Execute e confira como ele aparece na aba Saída."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String nome = \"Lia\";\n        System.out.println(nome);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 29
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 29
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conversao",
+      "type": "DEMO",
+      "title": "De número para texto",
+      "message": "Compare o nome da primeira linha com a representação em texto de uma senha numérica.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`String.valueOf(7)` devolve o texto `\"7\"`. Use uma conversão explícita quando outro trecho espera receber uma `String`, como no método da prática."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(String.valueOf(7));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "conversao",
+          "guide": [
+            "A nova linha usa `String.valueOf` para produzir texto a partir do número.",
+            "Execute e compare as duas linhas exibidas."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String nome = \"Lia\";\n        System.out.println(nome);\n        System.out.println(String.valueOf(7));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 47
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 47
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "senha-em-texto",
+      "type": "PRACTICE",
+      "title": "Converta a senha do atendimento",
+      "message": "O painel imprime a senha com um rótulo. O método destacado deve fornecer apenas o texto da senha.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "A senha `42` aparece como `Senha: 42`.",
+            "A senha `0` mantém o zero.",
+            "A senha `103` mantém os três dígitos."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "`senha` já contém o valor escolhido para cada caso."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "`String.valueOf` recebe o número e devolve uma `String`."
+        }
+      ],
+      "practice": {
+        "id": "senha-em-texto",
+        "instruction": "No método `senhaEmTexto`, converta a senha recebida para `String`. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Senha: \" + senhaEmTexto(42));\n        System.out.println(\"Senha: \" + senhaEmTexto(0));\n        System.out.println(\"Senha: \" + senhaEmTexto(103));\n    }\n\n    static String senhaEmTexto(int senha) {\n        return \"\";\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 9,
+            "startColumn": 1,
+            "endLineNumber": 9,
+            "endColumn": 19
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "Senha: 42",
+            "Senha: 0",
+            "Senha: 103"
+          ]
+        },
+        "feedback": {
+          "success": "As três senhas foram convertidas para texto."
+        }
+      }
+    }
+  ]
+}

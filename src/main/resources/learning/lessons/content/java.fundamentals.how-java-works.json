@@ -40,10 +40,6 @@
             "**Saída** mostra o resultado da última execução.",
             "Ao editar o código, execute de novo para observar o resultado da versão atual."
           ]
-        },
-        {
-          "type": "PARAGRAPH",
-          "text": "Referência · [Primeiros passos em Java](https://dev.java/learn/first-steps/first-java-code/)"
         }
       ],
       "presentations": [

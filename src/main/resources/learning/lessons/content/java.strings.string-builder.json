@@ -1,0 +1,157 @@
+{
+  "id": "java.strings.string-builder",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "StringBuilder",
+  "steps": [
+    {
+      "id": "acumular",
+      "type": "DEMO",
+      "title": "Acrescente partes ao mesmo acumulador",
+      "message": "Qual é o conteúdo do acumulador depois de `append`?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`StringBuilder` representa texto mutável. `append` acrescenta ao mesmo acumulador. É uma opção para montar texto em várias etapas, principalmente quando o número de partes varia."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "roteiro.append(\" > Ler\");"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "acumular",
+          "guide": [
+            "Observe a frase que inicia o acumulador.",
+            "Execute e compare as duas leituras do texto acumulado."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        StringBuilder roteiro = new StringBuilder(\"Etapas\");\n        roteiro.append(\" > Ler\");\n        String primeiraVersao = roteiro.toString();\n        System.out.println(primeiraVersao);\n        System.out.println(roteiro.toString());\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 34
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 34
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "capturar",
+      "type": "DEMO",
+      "title": "Capture uma versão do texto",
+      "message": "Após acrescentar outro trecho, qual das duas linhas se altera?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`toString()` devolve uma `String` com o conteúdo que existe no momento da chamada. Alterações posteriores no acumulador aparecem em novas leituras."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "roteiro.append(\" > Revisar\");"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "capturar",
+          "guide": [
+            "A nova parte entra depois da captura da primeira versão.",
+            "Execute e compare a versão capturada com a leitura mais recente."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        StringBuilder roteiro = new StringBuilder(\"Etapas\");\n        roteiro.append(\" > Ler\");\n        String primeiraVersao = roteiro.toString();\n        System.out.println(primeiraVersao);\n        roteiro.append(\" > Revisar\");\n        System.out.println(roteiro.toString());\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 38
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 38
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "montar-fila",
+      "type": "PRACTICE",
+      "title": "Monte a fila de etiquetas",
+      "message": "Cada item aparece entre colchetes depois do título Fila. O trecho fornecido já percorre as etiquetas uma a uma.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Monte dois itens, cada um com seus colchetes.",
+            "Monte um item com mais de uma letra.",
+            "Com a fila vazia, exiba apenas o título."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "`etiqueta` guarda um elemento da sequência a cada passagem."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "`append` pode receber cada fragmento em uma chamada e devolver o acumulador para o próximo `append`."
+        }
+      ],
+      "practice": {
+        "id": "montar-fila",
+        "instruction": "Dentro do trecho que percorre a sequência, acrescente um espaço, a abertura de colchete, a `etiqueta` e o fechamento. Devolva o texto completo. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(montar(new String[] {\"A\", \"B\"}));\n        System.out.println(montar(new String[] {\"última\"}));\n        System.out.println(montar(new String[0]));\n    }\n\n    static String montar(String[] etiquetas) {\n        StringBuilder fila = new StringBuilder(\"Fila\");\n        for (String etiqueta : etiquetas) {\n            fila.append(\" \");\n        }\n        return fila.toString();\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 9,
+            "startColumn": 1,
+            "endLineNumber": 13,
+            "endColumn": 32
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "Fila [A] [B]",
+            "Fila [última]",
+            "Fila"
+          ]
+        },
+        "feedback": {
+          "success": "O acumulador montou a fila para diferentes quantidades de itens."
+        }
+      }
+    }
+  ]
+}

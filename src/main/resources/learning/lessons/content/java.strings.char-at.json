@@ -1,0 +1,157 @@
+{
+  "id": "java.strings.char-at",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "charAt()",
+  "steps": [
+    {
+      "id": "primeiro-indice",
+      "type": "DEMO",
+      "title": "Índices começam em zero",
+      "message": "Qual foi a posição pedida e qual letra fica nela?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`charAt(0)` lê a primeira unidade UTF-16 e devolve um `char`. Em `\"Lua\"`, os índices válidos são `0`, `1` e `2`."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(palavra.charAt(0));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "primeiro-indice",
+          "guide": [
+            "Localize o índice `0` em `charAt`.",
+            "Execute e confirme qual letra aparece."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String palavra = \"Lua\";\n        System.out.println(palavra.charAt(0));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 47
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 47
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ultimo-indice",
+      "type": "DEMO",
+      "title": "Onde está a última letra?",
+      "message": "Calcule o último índice de `\"Lua\"` antes de executar.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Em um texto com conteúdo, o último índice é o comprimento menos um. Um índice igual ao comprimento fica fora do intervalo. O texto vazio tem zero posições válidas."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(palavra.charAt(palavra.length() - 1));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "ultimo-indice",
+          "guide": [
+            "Leia a nova expressão de dentro para fora.",
+            "Compare a primeira letra com a última na aba Saída."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String palavra = \"Lua\";\n        System.out.println(palavra.charAt(0));\n        System.out.println(palavra.charAt(palavra.length() - 1));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 66
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 66
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ultimo-simbolo",
+      "type": "PRACTICE",
+      "title": "Leia o fim de uma etiqueta",
+      "message": "Um inventário usa o último símbolo para identificar o lote de cada peça.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Em `Cx-8`, o lote é `8`.",
+            "Uma etiqueta de uma posição usa o índice zero.",
+            "A última letra de `Mapa` é `a`."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "O índice da última posição depende do comprimento."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Subtraia um de `length()` antes de passar o índice a `charAt()`."
+        }
+      ],
+      "practice": {
+        "id": "ultimo-simbolo",
+        "instruction": "Receba uma etiqueta com pelo menos uma posição e devolva o último `char`. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(ultimo(\"Cx-8\"));\n        System.out.println(ultimo(\"Z\"));\n        System.out.println(ultimo(\"Mapa\"));\n    }\n\n    static char ultimo(String etiqueta) {\n        return '?';\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 9,
+            "startColumn": 1,
+            "endLineNumber": 9,
+            "endColumn": 20
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "8",
+            "Z",
+            "a"
+          ]
+        },
+        "feedback": {
+          "success": "A leitura encontrou a última posição, inclusive quando ela era a única."
+        }
+      }
+    }
+  ]
+}

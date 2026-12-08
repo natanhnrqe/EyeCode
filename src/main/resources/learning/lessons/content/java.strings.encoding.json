@@ -1,0 +1,207 @@
+{
+  "id": "java.strings.encoding",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Codificação",
+  "steps": [
+    {
+      "id": "bytes",
+      "type": "DEMO",
+      "title": "Meça o texto e os bytes",
+      "message": "Quantos bytes o texto `café` ocupa em UTF-8?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "UTF-8 define a representação dos pontos de código em bytes. Neste exemplo, as três letras ASCII usam um byte cada e `é` usa dois. `byte[].length` mede o tamanho do vetor, enquanto `String.length()` conta unidades UTF-16."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "byte[] dados = texto.getBytes(StandardCharsets.UTF_8);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "bytes",
+          "guide": [
+            "Veja a codificação passada para `getBytes`.",
+            "Execute e compare o comprimento do texto com o tamanho dos dados."
+          ],
+          "canonicalCode": "import java.nio.charset.StandardCharsets;\n\npublic class Main {\n    public static void main(String[] args) {\n        String texto = \"café\";\n        byte[] dados = texto.getBytes(StandardCharsets.UTF_8);\n        System.out.println(texto.length());\n        System.out.println(dados.length);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 63
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 63
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ler-bytes",
+      "type": "DEMO",
+      "title": "Volte dos bytes para o texto",
+      "message": "Qual palavra volta ao ler os mesmos bytes como UTF-8?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`new String(bytes, charset)` interpreta bytes com a codificação indicada. Use a mesma codificação usada na escrita para recuperar o texto original destes exemplos."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(new String(dados, StandardCharsets.UTF_8));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "ler-bytes",
+          "guide": [
+            "Localize a codificação usada na nova linha.",
+            "Execute e confira o texto recuperado."
+          ],
+          "canonicalCode": "import java.nio.charset.StandardCharsets;\n\npublic class Main {\n    public static void main(String[] args) {\n        String texto = \"café\";\n        byte[] dados = texto.getBytes(StandardCharsets.UTF_8);\n        System.out.println(texto.length());\n        System.out.println(dados.length);\n        System.out.println(new String(dados, StandardCharsets.UTF_8));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 9,
+                "startColumn": 1,
+                "endLineNumber": 9,
+                "endColumn": 71
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 9,
+                "startColumn": 1,
+                "endLineNumber": 9,
+                "endColumn": 71
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "codificacao-trocada",
+      "type": "DEMO",
+      "title": "Leia o efeito de outra codificação",
+      "message": "Compare as duas leituras do mesmo vetor de bytes.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Nesta leitura com ISO-8859-1, cada byte do `é` em UTF-8 passa a representar um caractere separado. Isso explica os símbolos extras da última linha. Ao trocar dados com outro programa, combine a codificação de quem envia e de quem lê."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(new String(dados, StandardCharsets.ISO_8859_1));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "codificacao-trocada",
+          "guide": [
+            "Siga o mesmo `dados` nas duas chamadas.",
+            "Execute e descubra qual codificação recuperou o texto esperado."
+          ],
+          "canonicalCode": "import java.nio.charset.StandardCharsets;\n\npublic class Main {\n    public static void main(String[] args) {\n        String texto = \"café\";\n        byte[] dados = texto.getBytes(StandardCharsets.UTF_8);\n        System.out.println(texto.length());\n        System.out.println(dados.length);\n        System.out.println(new String(dados, StandardCharsets.UTF_8));\n        System.out.println(new String(dados, StandardCharsets.ISO_8859_1));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 10,
+                "startColumn": 1,
+                "endLineNumber": 10,
+                "endColumn": 76
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 10,
+                "startColumn": 1,
+                "endLineNumber": 10,
+                "endColumn": 76
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ler-e-escrever-utf8",
+      "type": "PRACTICE",
+      "title": "Confira a ida e a volta em UTF-8",
+      "message": "O relatório de exportação precisa informar o tamanho em bytes e mostrar o texto depois da leitura.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Uma letra ASCII ocupa um byte.",
+            "O literal `é` usa dois bytes em UTF-8.",
+            "O emoji usa quatro bytes em UTF-8.",
+            "O texto vazio gera zero bytes e permanece vazio."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Passe `StandardCharsets.UTF_8` para `getBytes`."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use o vetor e a mesma codificação no construtor de `String`."
+        }
+      ],
+      "practice": {
+        "id": "ler-e-escrever-utf8",
+        "instruction": "Escreva `original` em UTF-8 no vetor `dados`. Leia o vetor com UTF-8 para preencher `lido`. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "import java.nio.charset.StandardCharsets;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(conferir(\"A\"));\n        System.out.println(conferir(\"é\"));\n        System.out.println(conferir(\"😀\"));\n        System.out.println(conferir(\"\"));\n    }\n\n    static String conferir(String original) {\n        byte[] dados = new byte[0];\n        String lido = \"\";\n        return dados.length + \"|\" + lido;\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 12,
+            "startColumn": 1,
+            "endLineNumber": 14,
+            "endColumn": 42
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "1|A",
+            "2|é",
+            "4|😀",
+            "0|"
+          ]
+        },
+        "feedback": {
+          "success": "As medidas em UTF-8 e o texto recuperado foram conferidos nos quatro casos."
+        }
+      }
+    }
+  ]
+}

@@ -133,10 +133,6 @@
         {
           "type": "PARAGRAPH",
           "text": "Com dois inteiros, `/` trunca o quociente em direção a zero. `%` dá o resto: em `7 % 2`, formam-se três pares completos e sobra um."
-        },
-        {
-          "type": "PARAGRAPH",
-          "text": "Referência · [Divisão inteira e resto na JLS](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.17)"
         }
       ],
       "presentations": [

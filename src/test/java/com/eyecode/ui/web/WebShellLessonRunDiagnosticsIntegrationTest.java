@@ -216,6 +216,36 @@ class WebShellLessonRunDiagnosticsIntegrationTest {
         }
     }
 
+    @Test
+    void verifiesAccentsEmojiAndAnEmptyFieldThroughTheLessonRuntime() throws Exception {
+        var surface = new CapturingSurface();
+        var controller = WebShellWorkspaceComposition.create(surface, target -> { }, WebShellNativeUi.unavailable());
+        try {
+            var session = lessonRequest(surface, "session/start", Map.of("lessonId", "java.strings.encoding"));
+            String sessionId = (String) session.payload().get("sessionId");
+            for (int index = 0; index < 3; index++) {
+                assertEquals(true, session.payload().get("canRunExample"));
+                session = lessonRequest(surface, "session/next", Map.of("sessionId", sessionId));
+            }
+            assertEquals("PRACTICE", session.payload().get("phase"));
+            var practice = (Map<?, ?>) session.payload().get("practice");
+            assertEquals("ler-e-escrever-utf8", practice.get("id"));
+            var file = (Map<?, ?>) ((List<?>) practice.get("files")).getFirst();
+            String source = ((String) file.get("starterCode"))
+                    .replace("new byte[0]", "original.getBytes(StandardCharsets.UTF_8)")
+                    .replace("String lido = \"\";", "String lido = new String(dados, StandardCharsets.UTF_8);");
+            var attempt = practiceAttempt(sessionId, "ler-e-escrever-utf8", source);
+            assertEquals("RUN_REQUIRED", verificationStatus(surface, attempt));
+            var run = WebShellEnvelope.request("run", "run", "strings-utf8", attempt);
+            assertEquals(true, surface.handler("run", "run").handle(run).payload().get("started"));
+            assertTrue(surface.finishedLatch.await(30, TimeUnit.SECONDS));
+            assertEquals("SUCCESS", verificationStatus(surface, attempt));
+            assertEquals(5, lessonRequest(surface, "session/practiceGuide", attempt).payload().get("completedSteps"));
+        } finally {
+            controller.close();
+        }
+    }
+
     private static Map<String, Object> practiceAttempt(String sessionId, String practiceId, String source) {
         var payload = new LinkedHashMap<>(request("snapshot", source).payload());
         payload.put("sessionId", sessionId);

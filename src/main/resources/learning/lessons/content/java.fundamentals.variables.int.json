@@ -475,10 +475,6 @@
           "type": "CALLOUT",
           "title": "Próximo passo",
           "text": "Ao declarar uma variável, pense primeiro no significado do valor que ela guarda."
-        },
-        {
-          "type": "PARAGRAPH",
-          "text": "Referência · [Tipos primitivos e intervalos na JLS](https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2)"
         }
       ],
       "presentations": [

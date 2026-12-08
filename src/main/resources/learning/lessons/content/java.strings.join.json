@@ -1,0 +1,157 @@
+{
+  "id": "java.strings.join",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "join()",
+  "steps": [
+    {
+      "id": "juntar-etapas",
+      "type": "DEMO",
+      "title": "Um separador entre partes",
+      "message": "Onde a barra aparece entre os nomes e nas extremidades?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`String.join` coloca o separador entre elementos. O primeiro argumento é o separador. As partes podem vir de uma sequência `String[]` já preenchida."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(String.join(\" / \", etapas));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "juntar-etapas",
+          "guide": [
+            "Identifique o separador e os elementos.",
+            "Execute e confira a posição dos espaços e da barra."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String[] etapas = {\"Pedido\", \"Envio\"};\n        System.out.println(String.join(\" / \", etapas));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 56
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 56
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "juntar-vazio",
+      "type": "DEMO",
+      "title": "Um campo vazio mantém seu lugar",
+      "message": "Preveja quantas barras aparecem com três campos, incluindo um vazio.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Um elemento vazio continua contando como posição. Com separador `/` e elementos `A`, vazio e `B`, aparecem duas barras. Uma sequência sem elementos gera texto vazio."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(\"[\" + String.join(\"/\", \"A\", \"\", \"B\") + \"]\");"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "juntar-vazio",
+          "guide": [
+            "Conte as duas fronteiras entre os três campos.",
+            "Execute e compare o resultado com a previsão."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String[] etapas = {\"Pedido\", \"Envio\"};\n        System.out.println(String.join(\" / \", etapas));\n        System.out.println(\"[\" + String.join(\"/\", \"A\", \"\", \"B\") + \"]\");\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 72
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 72
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "juntar-roteiro",
+      "type": "PRACTICE",
+      "title": "Escreva uma linha do roteiro",
+      "message": "O painel recebe uma sequência pronta de nomes de etapas e exibe uma seta entre eles.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Separe duas etapas com ` -> `.",
+            "Uma etapa aparece sem separador.",
+            "Nenhuma etapa gera texto vazio."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Passe o separador como primeiro argumento."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Passe a sequência inteira como segundo argumento."
+        }
+      ],
+      "practice": {
+        "id": "juntar-roteiro",
+        "instruction": "Junte os nomes da sequência `etapas` usando espaço, seta e espaço como separador. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"[\" + juntar(new String[] {\"Início\", \"Fim\"}) + \"]\");\n        System.out.println(\"[\" + juntar(new String[] {\"Única\"}) + \"]\");\n        System.out.println(\"[\" + juntar(new String[0]) + \"]\");\n    }\n\n    static String juntar(String[] etapas) {\n        return \"\";\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 9,
+            "startColumn": 1,
+            "endLineNumber": 9,
+            "endColumn": 19
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "[Início -> Fim]",
+            "[Única]",
+            "[]"
+          ]
+        },
+        "feedback": {
+          "success": "A junção produziu o separador apenas entre as etapas."
+        }
+      }
+    }
+  ]
+}

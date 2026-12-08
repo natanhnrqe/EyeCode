@@ -67,10 +67,6 @@
         {
           "type": "PARAGRAPH",
           "text": "No formato de programa usado nesta aula, `public static void main(String[] args)` é a entrada que o Java procura. Você pode usar essa assinatura como moldura enquanto aprende as primeiras instruções."
-        },
-        {
-          "type": "PARAGRAPH",
-          "text": "Referência · [Inicialização de um programa Java](https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.1)"
         }
       ],
       "presentations": [

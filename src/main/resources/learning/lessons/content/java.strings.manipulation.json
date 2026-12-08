@@ -1,0 +1,157 @@
+{
+  "id": "java.strings.manipulation",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Manipulação de Strings",
+  "steps": [
+    {
+      "id": "extremidades",
+      "type": "DEMO",
+      "title": "Limpe o campo",
+      "message": "Preveja o que fica entre os colchetes quando as bordas são removidas.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`strip()` usa a definição de espaço em branco de `Character.isWhitespace` nas extremidades. `isBlank()` testa se o texto é vazio ou contém apenas esses espaços. Os espaços entre palavras continuam no resultado de `strip()`."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "String limpa = ficha.strip();"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "extremidades",
+          "guide": [
+            "Localize os espaços no valor de `ficha`.",
+            "Execute e compare o campo limpo com o valor de entrada."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String ficha = \"  id:07  \";\n        String limpa = ficha.strip();\n        System.out.println(\"[\" + limpa + \"]\");\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 38
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 38
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "separador",
+      "type": "DEMO",
+      "title": "Localize o separador",
+      "message": "Qual é o índice de `:` depois da limpeza?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`indexOf` devolve a posição da primeira ocorrência. Uma busca sem correspondência devolve `-1`. Guarde a posição quando precisar usá-la em um recorte."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(limpa.indexOf(\":\"));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "separador",
+          "guide": [
+            "Comece no índice zero do campo limpo.",
+            "Execute e confronte a posição retornada com a sua contagem."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String ficha = \"  id:07  \";\n        String limpa = ficha.strip();\n        System.out.println(\"[\" + limpa + \"]\");\n        System.out.println(limpa.indexOf(\":\"));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 48
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 48
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "separador-apos-limpeza",
+      "type": "PRACTICE",
+      "title": "Encontre a marca em diferentes campos",
+      "message": "O importador recebe campos com e sem separador. Os índices são medidos depois da limpeza.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Depois de limpar `id:07`, o separador está na posição `2`.",
+            "Um separador no início aparece na posição `0`.",
+            "Um campo sem separador devolve `-1`."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use o resultado de `strip()` como texto de busca."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "`indexOf(\":\")` já distingue o início do texto de uma busca sem correspondência."
+        }
+      ],
+      "practice": {
+        "id": "separador-apos-limpeza",
+        "instruction": "Em `localizar`, remova os espaços das bordas e devolva o índice do primeiro `:` no texto limpo. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(localizar(\"  id:07 \"));\n        System.out.println(localizar(\":topo\"));\n        System.out.println(localizar(\" sem marca \"));\n    }\n\n    static int localizar(String ficha) {\n        return -1;\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 9,
+            "startColumn": 1,
+            "endLineNumber": 9,
+            "endColumn": 19
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "2",
+            "0",
+            "-1"
+          ]
+        },
+        "feedback": {
+          "success": "A busca reconheceu o meio, o início e a ausência do separador."
+        }
+      }
+    }
+  ]
+}

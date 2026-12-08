@@ -136,6 +136,34 @@ test('LearningPanel tabs wire each tab to its own panel and keep inactive panels
   expect(conceptsPanel.hasAttribute('hidden')).toBe(false);
 });
 
+test('Conceitos presents an internal article before the external references during practice', () => {
+  const openDocumentation = vi.fn();
+  const view = render(createElement(LearningPanel, {
+    session: {
+      ...sessionFixture(), phase: 'PRACTICE', contentBlocks: [],
+      practice: { id: 'practice', files: [], entryFileId: 'main', instruction: [{ type: 'TEXT', text: 'Compare os textos.' }] }
+    },
+    documentationReferences: [
+      { title: 'Normalizer', url: 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/text/Normalizer.html' },
+      { title: 'String', id: 'java/jdk/java.lang/string' }
+    ],
+    onOpenDocumentation: openDocumentation,
+    verification: null, verifying: false, onVerify: () => {}, onPrevious: () => {}, onNext: () => {},
+    onFinish: () => {}, hasDiagnostics: false, onShowProblems: () => {}
+  }));
+  const tab = view.querySelector<HTMLButtonElement>('#learning-panel-tab-concepts')!;
+  act(() => tab.click());
+
+  const sections = [...view.querySelectorAll('.lesson-documentation')];
+  expect(sections.map(section => section.querySelector('h3')?.textContent)).toEqual(['Documentação do EyeCode', 'Referências externas']);
+  const article = sections[0].querySelector('button')!;
+  expect(article.textContent).toBe('String');
+  act(() => article.click());
+  expect(openDocumentation).toHaveBeenCalledWith('java/jdk/java.lang/string');
+  expect(sections[1].querySelector('a')?.href).toMatch(/oracle\.com.*Normalizer\.html$/);
+  expect(sections[1].querySelector('a')?.target).toBe('_blank');
+});
+
 test('practice guidance opens Dúvidas and verifying from it returns to the exercise', () => {
   const verify = vi.fn();
   const view = render(createElement(LearningPanel, {

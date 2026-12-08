@@ -1,0 +1,159 @@
+{
+  "id": "java.strings.compare-to",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "compareTo()",
+  "steps": [
+    {
+      "id": "sinal-negativo",
+      "type": "DEMO",
+      "title": "Qual vem primeiro?",
+      "message": "Preveja se `Ameixa` vem antes de `Uva`.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`compareTo` compara as unidades UTF-16 em ordem lexicográfica. Um resultado negativo indica que o texto receptor vem antes. Zero indica igualdade. Um resultado positivo indica que vem depois."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(primeiro.compareTo(segundo) < 0);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "sinal-negativo",
+          "guide": [
+            "Veja de qual texto parte a chamada.",
+            "Execute e verifique a comparação com zero."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String primeiro = \"Ameixa\";\n        String segundo = \"Uva\";\n        System.out.println(primeiro.compareTo(segundo) < 0);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 61
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 61
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mudar-direcao",
+      "type": "DEMO",
+      "title": "Troque a direção da comparação",
+      "message": "O que acontece com o sinal quando os dois argumentos trocam de papel?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A ordem é sensível a caixa. Se as unidades coincidem enquanto ambos têm conteúdo, o texto mais curto vem primeiro. Para uma ordenação de nomes de acordo com um idioma, a API oferece `Collator`."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(segundo.compareTo(primeiro) > 0);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "mudar-direcao",
+          "guide": [
+            "A segunda chamada começa em `Uva`.",
+            "Execute e compare as duas direções."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String primeiro = \"Ameixa\";\n        String segundo = \"Uva\";\n        System.out.println(primeiro.compareTo(segundo) < 0);\n        System.out.println(segundo.compareTo(primeiro) > 0);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 61
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 61
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ordenar-titulos",
+      "type": "PRACTICE",
+      "title": "Compare dois rótulos",
+      "message": "A lista usa a ordem natural de String e considera um rótulo como anterior apenas quando ele vem estritamente antes.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Compare rótulos cuja primeira letra já difere.",
+            "Compare um prefixo com o texto mais longo.",
+            "Um rótulo igual ocupa a mesma posição na comparação.",
+            "Confira a ordem invertida."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Chame `compareTo` na direção `a` para `b`."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Leia o sinal do resultado comparando-o com zero."
+        }
+      ],
+      "practice": {
+        "id": "ordenar-titulos",
+        "instruction": "Devolva `true` quando `a` vier estritamente antes de `b` pela ordem natural de `String`. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(vemAntes(\"Ameixa\", \"Zebra\"));\n        System.out.println(vemAntes(\"Lua\", \"Lua Nova\"));\n        System.out.println(vemAntes(\"Mapa\", \"Mapa\"));\n        System.out.println(vemAntes(\"Zebra\", \"Ameixa\"));\n    }\n\n    static boolean vemAntes(String a, String b) {\n        return false;\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 10,
+            "startColumn": 1,
+            "endLineNumber": 10,
+            "endColumn": 22
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "true",
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        "feedback": {
+          "success": "A comparação respeitou a ordem, a igualdade e o caso de prefixo."
+        }
+      }
+    }
+  ]
+}

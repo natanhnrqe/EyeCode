@@ -1,0 +1,205 @@
+{
+  "id": "java.strings.equals",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "equals()",
+  "steps": [
+    {
+      "id": "identidade",
+      "type": "DEMO",
+      "title": "Onde o operador olha",
+      "message": "Os textos têm as mesmas letras. Preveja o resultado da comparação de referências.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Entre referências, `==` testa se elas apontam para o mesmo objeto (ou se ambas são `null`). Neste exemplo, `new String(\"Java\")` cria um objeto distinto para tornar visível a diferença."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(original == copia);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "identidade",
+          "guide": [
+            "Observe a criação explícita de outro objeto na segunda linha.",
+            "Execute e leia o primeiro resultado."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String original = \"Java\";\n        String copia = new String(\"Java\");\n        System.out.println(original == copia);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 47
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 47
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conteudo",
+      "type": "DEMO",
+      "title": "Compare o conteúdo",
+      "message": "O que muda quando a comparação passa a ler o conteúdo?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`equals` compara a sequência de texto e considera maiúsculas e minúsculas. Para aceitar diferenças de caixa quando a regra permitir, use `equalsIgnoreCase`."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(original.equals(copia));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "conteudo",
+          "guide": [
+            "Acompanhe a chamada a `equals` com a segunda referência.",
+            "Execute e compare os dois resultados."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String original = \"Java\";\n        String copia = new String(\"Java\");\n        System.out.println(original == copia);\n        System.out.println(original.equals(copia));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 52
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 52
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ignorar-caixa",
+      "type": "DEMO",
+      "title": "Aceite variações de caixa",
+      "message": "Qual será o resultado de comparar `Java` com `JAVA` ignorando caixa?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`equalsIgnoreCase` aplica a comparação de caixa definida pelo Java sem usar uma localidade. O método continua exigindo o texto inteiro e conserva diferenças como espaços extras."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(original.equalsIgnoreCase(\"JAVA\"));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "ignorar-caixa",
+          "guide": [
+            "Encontre as letras maiúsculas do segundo texto.",
+            "Execute e confira a nova linha da saída."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String original = \"Java\";\n        String copia = new String(\"Java\");\n        System.out.println(original == copia);\n        System.out.println(original.equals(copia));\n        System.out.println(original.equalsIgnoreCase(\"JAVA\"));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 63
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 63
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conferir-status",
+      "type": "PRACTICE",
+      "title": "Reconheça um estado informado",
+      "message": "O formulário aceita o estado ATIVO em qualquer combinação de maiúsculas e minúsculas, com espaços opcionais nas bordas.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Limpe os espaços externos do estado ativo.",
+            "Aceite uma variação de maiúsculas e minúsculas.",
+            "Compare o texto inteiro para distinguir `inativo`."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Aplique `strip()` antes de comparar."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "`equalsIgnoreCase` verifica a igualdade do conteúdo com a regra de caixa."
+        }
+      ],
+      "practice": {
+        "id": "conferir-status",
+        "instruction": "Em `estaAtivo`, limpe as extremidades de `campo` e compare o texto inteiro com `ATIVO` ignorando maiúsculas e minúsculas. Os campos já chegam como Strings. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(estaAtivo(\" ativo \"));\n        System.out.println(estaAtivo(\"AtIvO\"));\n        System.out.println(estaAtivo(\"inativo\"));\n    }\n\n    static boolean estaAtivo(String campo) {\n        return false;\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 9,
+            "startColumn": 1,
+            "endLineNumber": 9,
+            "endColumn": 22
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "true",
+            "true",
+            "false"
+          ]
+        },
+        "feedback": {
+          "success": "O formulário reconheceu as duas formas de ativo e distinguiu o estado inativo."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "id": "java.strings.split",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "split()",
+  "steps": [
+    {
+      "id": "separar",
+      "type": "DEMO",
+      "title": "Transforme a linha em campos",
+      "message": "Quantas posições aparecem a partir de `Lia|Java|`?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`split` recebe uma expressão regular. `Pattern.quote(\"|\")` prepara a barra vertical como separador literal. O retorno `String[]` é uma sequência de campos. O código já usa `Arrays.toString` para exibir essa sequência."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "String separador = Pattern.quote(\"|\");\nString[] campos = linha.split(separador);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "separar",
+          "guide": [
+            "Veja onde estão as duas barras na linha.",
+            "Execute e observe quais campos foram mantidos."
+          ],
+          "canonicalCode": "import java.util.Arrays;\nimport java.util.regex.Pattern;\n\npublic class Main {\n    public static void main(String[] args) {\n        String linha = \"Lia|Java|\";\n        String separador = Pattern.quote(\"|\");\n        String[] campos = linha.split(separador);\n        System.out.println(Arrays.toString(campos));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 50
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 50
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preservar-vazios",
+      "type": "DEMO",
+      "title": "Mantenha o último campo",
+      "message": "Compare as duas chamadas e preveja a posição que vai reaparecer.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Na chamada sem limite explícito, `split` descarta campos vazios do final. Um limite negativo preserva esses campos. Campos vazios no meio da sequência ficam entre os separadores."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "String[] campos = linha.split(separador, -1);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "preservar-vazios",
+          "guide": [
+            "Acompanhe a entrada do argumento `-1`.",
+            "Execute e confira o espaço que representa a última posição vazia na lista."
+          ],
+          "canonicalCode": "import java.util.Arrays;\nimport java.util.regex.Pattern;\n\npublic class Main {\n    public static void main(String[] args) {\n        String linha = \"Lia|Java|\";\n        String separador = Pattern.quote(\"|\");\n        String[] campos = linha.split(separador, -1);\n        System.out.println(Arrays.toString(campos));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 54
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 54
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "separar-ficha",
+      "type": "PRACTICE",
+      "title": "Leia uma ficha com campos opcionais",
+      "message": "A sequência usa barras verticais entre campos. Uma observação vazia ocupa sua própria posição.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Preserve a terceira posição vazia.",
+            "Preserve uma posição vazia no meio e outra no fim.",
+            "Sem barra, a sequência contém o campo original."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Prepare a barra com `Pattern.quote` para usá-la como texto literal."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use um limite negativo para conservar o campo que vem depois da última barra."
+        }
+      ],
+      "practice": {
+        "id": "separar-ficha",
+        "instruction": "Separe `ficha` na barra vertical literal e preserve os campos vazios. O método deve devolver a sequência de campos. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "import java.util.Arrays;\nimport java.util.regex.Pattern;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(Arrays.toString(separar(\"Ana|Java|\")));\n        System.out.println(Arrays.toString(separar(\"X||2|\")));\n        System.out.println(Arrays.toString(separar(\"único\")));\n    }\n\n    static String[] separar(String ficha) {\n        return new String[] { ficha };\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 12,
+            "startColumn": 1,
+            "endLineNumber": 12,
+            "endColumn": 39
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "[Ana, Java, ]",
+            "[X, , 2, ]",
+            "[único]"
+          ]
+        },
+        "feedback": {
+          "success": "Os campos ficaram em sua posição, inclusive os campos vazios."
+        }
+      }
+    }
+  ]
+}

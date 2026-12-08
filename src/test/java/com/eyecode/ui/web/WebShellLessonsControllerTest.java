@@ -29,7 +29,13 @@ class WebShellLessonsControllerTest {
         Map<String, Object> lesson = maps(strings.get("lessons")).stream()
                 .filter(item -> "java.strings.manipulation".equals(item.get("id"))).findFirst().orElseThrow();
         assertEquals("BEGINNER", lesson.get("difficulty"));
-        assertTrue(((List<?>) lesson.get("concepts")).contains("substring"));
+        assertTrue(((List<?>) lesson.get("concepts")).contains("strip()"));
+        assertEquals(List.of(Map.of("title", "String", "id", "java/jdk/java.lang/string")), lesson.get("documentationReferences"));
+        assertTrue(maps(strings.get("lessons")).stream().allMatch(entry -> Boolean.TRUE.equals(entry.get("executable"))));
+        var topicChallenges = maps(strings.get("challenges"));
+        assertEquals(1, topicChallenges.size());
+        assertEquals("catalogo-do-clube", topicChallenges.getFirst().get("id"));
+        assertEquals("Catálogo do clube de leitura", topicChallenges.getFirst().get("title"));
     }
 
     @Test void marksPrimitiveTypesAsExecutableWhenItsContentResourceExists() {

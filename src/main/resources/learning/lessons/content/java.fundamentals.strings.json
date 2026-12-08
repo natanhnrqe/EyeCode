@@ -300,10 +300,6 @@
           "type": "CALLOUT",
           "title": "Dica",
           "text": "Substitua a impressão antiga por uma única chamada que use as três variáveis."
-        },
-        {
-          "type": "PARAGRAPH",
-          "text": "Referência · [API de String no Java SE 21](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html)"
         }
       ],
       "practice": {

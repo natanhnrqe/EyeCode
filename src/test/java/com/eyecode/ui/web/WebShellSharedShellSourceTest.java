@@ -830,7 +830,7 @@ class WebShellSharedShellSourceTest {
         String workspace = Files.readString(Path.of("src/main/web/src/workspace/Workspace.tsx"));
         String styles = WebShellStyles.all();
 
-        assertTrue(workspace.contains("{docsFullscreenActive && guidePage && <section className=\"docs-immersive\""));
+        assertTrue(workspace.contains("{fullscreenGuidePage && <section className=\"docs-immersive\""));
         assertTrue(workspace.contains("docs-immersive-exit"));
         assertTrue(workspace.contains("<DocumentationExplorer"));
         assertTrue(workspace.contains("const docsFullscreenActive = docsFullscreen && !!guidePage;"));

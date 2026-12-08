@@ -1,0 +1,157 @@
+{
+  "id": "java.strings.concatenation",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Concatenação",
+  "steps": [
+    {
+      "id": "da-esquerda",
+      "type": "DEMO",
+      "title": "Quando a soma vira texto",
+      "message": "Qual texto resulta de começar pelo rótulo e depois acrescentar 2 e 3?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Os usos de `+` no mesmo nível agrupam-se da esquerda para a direita. Quando um operando é uma `String`, o resultado vira texto. A partir do rótulo, o exemplo concatena os dois números em sequência."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "String texto = \"Total: \" + 2 + 3;"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "da-esquerda",
+          "guide": [
+            "Agrupe primeiro o rótulo com o `2`.",
+            "Execute e compare a saída com a previsão."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String texto = \"Total: \" + 2 + 3;\n        System.out.println(texto);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 42
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 42
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agrupar-conta",
+      "type": "DEMO",
+      "title": "Calcule antes de juntar",
+      "message": "O que muda quando a soma dos números ganha parênteses?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Os parênteses agrupam `2 + 3` como um cálculo. O número resultante entra na concatenação com o rótulo. Para frases curtas, `+` é uma forma direta de combinar os valores."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "String texto = \"Total: \" + (2 + 3);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "agrupar-conta",
+          "guide": [
+            "Observe onde entraram os parênteses.",
+            "Execute e identifique o valor que virou texto."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String texto = \"Total: \" + (2 + 3);\n        System.out.println(texto);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 44
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 44
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formatar-quantidade",
+      "type": "PRACTICE",
+      "title": "Formate o total de itens",
+      "message": "Um aviso de expedição exibe a soma dos itens do pedido e dos itens extras.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Um pedido com `12` itens e `3` extras totaliza `15`.",
+            "Um pedido vazio pode receber itens extras.",
+            "Sem extras, preserve a quantidade inicial."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Calcule o total antes de convertê-lo em texto."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Você pode usar parênteses ou uma variável numérica para guardar a soma."
+        }
+      ],
+      "practice": {
+        "id": "formatar-quantidade",
+        "instruction": "Devolva o rótulo `Itens: ` seguido do total numérico de `itens` e `extras`. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(aviso(12, 3));\n        System.out.println(aviso(0, 2));\n        System.out.println(aviso(5, 0));\n    }\n\n    static String aviso(int itens, int extras) {\n        return \"Itens: \";\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 9,
+            "startColumn": 1,
+            "endLineNumber": 9,
+            "endColumn": 26
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "Itens: 15",
+            "Itens: 2",
+            "Itens: 5"
+          ]
+        },
+        "feedback": {
+          "success": "Os avisos exibiram uma soma numérica antes da concatenação."
+        }
+      }
+    }
+  ]
+}

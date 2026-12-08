@@ -1,5 +1,7 @@
 package com.eyecode.lessons.content;
 
+import com.eyecode.lessons.catalog.LearningRoadmapItem;
+import com.eyecode.lessons.catalog.LessonDescriptor;
 import com.eyecode.lessons.catalog.ResourceLearningCatalog;
 import com.eyecode.lessons.practice.PracticeValidator;
 import com.eyecode.lessons.presentation.PresentationOperationType;
@@ -89,6 +91,37 @@ class LessonContentServiceTest {
                 assertFalse(PracticeValidator.guideSteps(stage.practice()).isEmpty(), stage.id());
                 assertTrue(stage.contentBlocks().stream().anyMatch(block -> block.type() == LessonContentBlockType.CALLOUT
                         && "Dica".equals(block.title())), stage.id());
+            }
+        }
+    }
+
+    @Test void publishesTheCompleteStringsRoadmapWithRunnableExamplesAndOutputChecks() {
+        var catalog = new ResourceLearningCatalog();
+        var descriptors = catalog.lessonsForTopic("java.strings");
+        var roadmap = catalog.topic("java.strings").orElseThrow().roadmapSections().stream()
+                .flatMap(section -> section.items().stream()).map(LearningRoadmapItem::title).toList();
+        assertEquals(descriptors.stream().map(LessonDescriptor::title).toList(), roadmap);
+        assertEquals(17, descriptors.size());
+
+        var executor = new PresentationProgramExecutor();
+        for (var descriptor : descriptors) {
+            var lesson = service.load(descriptor.id());
+            assertEquals(descriptor.title(), lesson.title());
+            assertEquals("Main", lesson.workspace().mainClass());
+            var demos = lesson.steps().stream().filter(step -> step.type() == LessonStepType.DEMO)
+                    .flatMap(step -> step.presentations().stream()).toList();
+            assertTrue(demos.size() >= 2, lesson.id());
+            assertTrue(demos.stream().anyMatch(demo -> demo.program().isAnimated()), lesson.id());
+            for (var demo : demos) {
+                assertTrue(demo.runnable(), demo.id());
+                assertFalse(demo.guide().isEmpty(), demo.id());
+                assertEquals(demo.canonicalCode(), executor.apply(demo.program(), demo.program().sourceCode()));
+            }
+            var practices = lesson.steps().stream().filter(step -> step.type() == LessonStepType.PRACTICE).toList();
+            assertFalse(practices.isEmpty(), lesson.id());
+            for (var step : practices) {
+                assertTrue(step.practice().expectedOutput().requiredLines().size() >= 2, step.id());
+                assertTrue(step.contentBlocks().stream().anyMatch(block -> "Dica".equals(block.title())), step.id());
             }
         }
     }

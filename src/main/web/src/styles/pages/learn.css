@@ -986,6 +986,53 @@
   margin-bottom: 13px;
 }
 
+.lesson-documentation {
+  margin-top: 16px;
+}
+
+.lesson-documentation h3 {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lesson-documentation ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-documentation li > :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-default);
+  color: var(--accent-bright);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.lesson-documentation li > :is(button, a):hover {
+  background: var(--surface-hover);
+}
+
+.lesson-documentation li > :is(button, a):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.lesson-documentation svg {
+  flex: 0 0 auto;
+}
+
 .exercise-task {
   padding: 12px 13px;
   border: 1px solid var(--border);

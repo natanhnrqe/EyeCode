@@ -260,6 +260,33 @@
   ],
   "challenges": [
     {
+      "id": "catalogo-do-clube",
+      "title": "Catálogo do clube de leitura",
+      "summary": "Separe os campos de uma ficha, prepare o título e confira o relatório em UTF-8.",
+      "tags": [
+        "Strings",
+        "Regex",
+        "Unicode"
+      ],
+      "difficulty": "medium",
+      "trackId": "java-fundamentals",
+      "topicId": "strings-validation",
+      "learningTopicId": "java.strings",
+      "estimatedMinutes": 35,
+      "documentationReferences": [
+        {
+          "id": "java/jdk/java.lang/string",
+          "title": "String",
+          "relevance": "Consulte métodos de recorte, separação e comparação."
+        },
+        {
+          "id": "java/jdk/java.lang/stringbuilder",
+          "title": "StringBuilder",
+          "relevance": "Revise como acrescentar partes ao relatório."
+        }
+      ]
+    },
+    {
       "id": "painel-da-oficina",
       "title": "Painel da oficina",
       "summary": "Monte um painel de console com crachá, inscrições, grupos, materiais e credenciamento.",

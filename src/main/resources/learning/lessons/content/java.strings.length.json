@@ -1,0 +1,157 @@
+{
+  "id": "java.strings.length",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "length()",
+  "steps": [
+    {
+      "id": "conta-espaco",
+      "type": "DEMO",
+      "title": "Um espaço conta",
+      "message": "Conte os símbolos entre aspas antes de rodar.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`length()` devolve o número de unidades UTF-16. Letras comuns e espaços ocupam uma unidade cada nestes exemplos. A aula de Unicode mostra casos que usam duas unidades para um ponto de código."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(codigo.length());"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "conta-espaco",
+          "guide": [
+            "Conte `A`, o espaço e `7`.",
+            "Execute para comparar a saída com sua contagem."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String codigo = \"A 7\";\n        System.out.println(codigo.length());\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 45
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 45
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "type": "DEMO",
+      "title": "Comprimento zero",
+      "message": "Compare o código da primeira linha com o texto vazio da segunda.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "O literal `\"\"` contém zero unidades. Já `\" \"` contém uma unidade, mesmo que o espaço pareça invisível no console."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(\"\".length());"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "zero",
+          "guide": [
+            "Observe as duas aspas consecutivas.",
+            "Execute e identifique qual número pertence ao texto vazio."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String codigo = \"A 7\";\n        System.out.println(codigo.length());\n        System.out.println(\"\".length());\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 41
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 41
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "medir-campo",
+      "type": "PRACTICE",
+      "title": "Meça campos de um formulário",
+      "message": "O método recebe o texto como foi digitado, com os espaços existentes.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "`\" sol \"` tem três letras e dois espaços.",
+            "O texto vazio mede `0`.",
+            "O literal `\"café\"` deste arquivo usa o `é` em uma unidade UTF-16."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Chame o método a partir do texto recebido."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "O retorno de `length()` já é um `int`."
+        }
+      ],
+      "practice": {
+        "id": "medir-campo",
+        "instruction": "Devolva o comprimento de `texto` com `length()`. Conte o campo bruto, incluindo seus espaços. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(medir(\" sol \"));\n        System.out.println(medir(\"\"));\n        System.out.println(medir(\"café\"));\n    }\n\n    static int medir(String texto) {\n        return 0;\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 9,
+            "startColumn": 1,
+            "endLineNumber": 9,
+            "endColumn": 18
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "5",
+            "0",
+            "4"
+          ]
+        },
+        "feedback": {
+          "success": "As medidas corresponderam aos campos com espaços, vazio e com acento."
+        }
+      }
+    }
+  ]
+}

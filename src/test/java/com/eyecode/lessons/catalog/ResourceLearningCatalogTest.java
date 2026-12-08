@@ -1,9 +1,13 @@
 package com.eyecode.lessons.catalog;
 
+import com.eyecode.documentation.content.DocumentationContentRepository;
 import com.eyecode.lessons.content.LessonKind;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -44,6 +48,29 @@ class ResourceLearningCatalogTest {
         assertEquals(1, fundamentals.roadmapSections().stream().flatMap(section -> section.items().stream())
                 .filter(item -> "Tipos Primitivos".equals(item.title())).count());
         assertTrue(catalog.lesson("java.fundamentals.variables.int").isPresent());
+    }
+
+    @Test void recommendsRealEyeCodeArticlesAndUsesExternalSourcesForUncoveredDetails() {
+        var catalog = new ResourceLearningCatalog();
+        var documentation = new DocumentationContentRepository();
+        var publishedIds = documentation.catalogIdentifiers();
+        for (String topic : List.of("java.fundamentals", "java.strings")) {
+            for (var lesson : catalog.lessonsForTopic(topic)) {
+                assertFalse(lesson.documentationReferences().isEmpty(), lesson.id());
+                for (var reference : lesson.documentationReferences()) {
+                    if (reference.id().isBlank()) continue;
+                    assertTrue(publishedIds.contains(reference.id()), reference.id());
+                    assertFalse(documentation.load(reference.id()).isBlank(), reference.id());
+                }
+            }
+        }
+        var encoding = catalog.lesson("java.strings.encoding").orElseThrow().documentationReferences();
+        assertEquals(List.of(new LessonDocumentationReference("String", "java/jdk/java.lang/string", "")), encoding);
+        var regex = catalog.lesson("java.strings.regex").orElseThrow().documentationReferences();
+        assertEquals("java/jdk/java.util/regex", regex.getFirst().id());
+        var unicode = catalog.lesson("java.strings.unicode").orElseThrow().documentationReferences();
+        assertEquals("java/jdk/java.lang/string", unicode.getFirst().id());
+        assertTrue(unicode.stream().anyMatch(reference -> reference.url().endsWith("/Normalizer.html")));
     }
 
     @Test void rejectsDuplicateCategoryIds() {

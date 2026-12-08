@@ -73,6 +73,30 @@ class WebShellChallengesControllerTest {
     }
 
     @Test
+    void opensTheStringsChallengeWithSevenChecksAndDataSeparateFromTheSolution() throws IOException {
+        Surface surface = new Surface();
+        var controller = new WebShellChallengesController(surface, new ChallengeWorkspaceService(temporary));
+        try {
+            var ensured = surface.handler("challenges", "ensure").handle(request("strings",
+                    Map.of("id", "catalogo-do-clube")));
+            assertEquals(null, ensured.error());
+            var steps = ((List<?>) ensured.payload().get("tests")).stream().map(Map.class::cast).toList();
+            assertEquals(List.of("Separe os campos", "Separe o identificador", "Prepare o título", "Compare os textos",
+                            "Valide o formato completo", "Monte o resumo", "Meça e releia o título em UTF-8"),
+                    steps.stream().map(step -> step.get("name")).toList());
+            for (var step : steps) {
+                assertTrue(step.get("id").toString().startsWith("br.com.eyecode.challenge.CatalogoDoClubeTest#"));
+                assertFalse(step.get("instruction").toString().isBlank());
+            }
+            Path source = Path.of((String) ensured.payload().get("mainFilePath"));
+            assertTrue(Files.readString(source).matches("(?s).*public class CatalogoDoClube\\s*\\{\\s*}\\s*"));
+            assertTrue(Files.readString(source.resolveSibling("DadosDoCatalogo.java")).contains("😀"));
+        } finally {
+            controller.dispose();
+        }
+    }
+
+    @Test
     void exposesTheTemperatureStatementAndJUnitCasesFromJava() {
         Surface surface = new Surface();
         WebShellChallengesController controller = new WebShellChallengesController(surface,

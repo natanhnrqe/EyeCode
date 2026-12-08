@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleHelp, Code2, Lightbulb, ListChecks } from 'lucide-react';
-import type { LessonContentBlock, LessonSession, PracticeVerificationResult } from './protocol';
+import { ArrowUpRight, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleHelp, Code2, Lightbulb, ListChecks } from 'lucide-react';
+import type { LessonContentBlock, LessonDocumentationReference, LessonSession, PracticeVerificationResult } from './protocol';
 import { LessonBlock, LessonBlocks, LessonPracticeInstruction } from './LessonPanel';
 import { LessonPracticeGuide } from './LessonGuides';
-import { Markdown, parseInline } from '../learning/Markdown';
+import { Markdown, MarkdownLink, parseInline } from '../learning/Markdown';
 import { DockPane } from '../workspace/DockPane';
 import { panelIdFor, tabIdFor, useAriaTabs } from '../workspace/ariaTabs';
 import { canFinishLesson } from './learnExplorerModel';
@@ -22,6 +22,8 @@ type Props = {
   onFinish(): void;
   hasDiagnostics: boolean;
   onShowProblems(): void;
+  documentationReferences?: LessonDocumentationReference[];
+  onOpenDocumentation?(id: string): void;
   category?: string;
   topic?: string;
 };
@@ -37,7 +39,7 @@ const LEARNING_PANEL_LIST_ID = 'learning-panel';
 
 export function LearningPanel({
   session, lessonTitle, busy = false, verification, completedGuideSteps = 0, verifying, onVerify, onPrevious, onNext, onFinish,
-  hasDiagnostics, onShowProblems, category, topic
+  hasDiagnostics, onShowProblems, documentationReferences, onOpenDocumentation, category, topic
 }: Props) {
   const [activeTab, setActiveTab] = useState<LearningPanelTab>('exercise');
   const exercisePanelRef = useRef<HTMLDivElement>(null);
@@ -116,7 +118,9 @@ export function LearningPanel({
         onShowQuestions={() => setActiveTab('faq')} />
     </div>
     {activeTab === 'concepts' && <div key={`concepts:${stepKey}`} role="tabpanel" id={panelIdFor(LEARNING_PANEL_LIST_ID, 'concepts')}
-      aria-labelledby={tabIdFor(LEARNING_PANEL_LIST_ID, 'concepts')}><ConceptsTab blocks={session.contentBlocks} /></div>}
+      aria-labelledby={tabIdFor(LEARNING_PANEL_LIST_ID, 'concepts')}>
+      <ConceptsTab blocks={session.contentBlocks} documentationReferences={documentationReferences} onOpenDocumentation={onOpenDocumentation} />
+    </div>}
     {activeTab === 'faq' && <div key={`faq:${stepKey}`} role="tabpanel" id={panelIdFor(LEARNING_PANEL_LIST_ID, 'faq')}
       aria-labelledby={tabIdFor(LEARNING_PANEL_LIST_ID, 'faq')}>
       <QuestionsTab practice={practice} hints={hints} hasDiagnostics={hasDiagnostics} onShowProblems={onShowProblems}
@@ -178,12 +182,34 @@ function Feedback({ verification }: { verification: PracticeVerificationResult |
   </section>;
 }
 
-function ConceptsTab({ blocks }: { blocks: LessonContentBlock[] }) {
+function ConceptsTab({ blocks, documentationReferences = [], onOpenDocumentation }:
+  Pick<Props, 'documentationReferences' | 'onOpenDocumentation'> & { blocks: LessonContentBlock[] }) {
   const concepts = blocks.filter(block => block.type !== 'CODE' && !isLessonHint(block));
-  return concepts.length ? <article className="learning-tab concepts-tab">
-    <h2 className="lesson-resource-title">Conceitos da etapa</h2>
-    <LessonBlocks blocks={concepts} theory={false} />
-  </article> : <EmptyTab title="Conceitos" message="Esta etapa ainda não tem conceitos separados." />;
+  const articles = onOpenDocumentation ? documentationReferences.filter(reference => reference.id !== undefined) : [];
+  const sources = documentationReferences.filter(reference => reference.url !== undefined);
+  if (!concepts.length && !articles.length && !sources.length) {
+    return <EmptyTab title="Conceitos" message="Esta etapa ainda não tem conceitos separados." />;
+  }
+  return <article className="learning-tab concepts-tab">
+    {concepts.length > 0 && <>
+      <h2 className="lesson-resource-title">Conceitos da etapa</h2>
+      <LessonBlocks blocks={concepts} theory={false} />
+    </>}
+    {articles.length > 0 && <section className="lesson-documentation">
+      <h3>Documentação do EyeCode</h3>
+      <ul>{articles.map(({ id, title }) => <li key={id}>
+        <button type="button" onClick={() => onOpenDocumentation?.(id)}>
+          <BookOpen size={14} aria-hidden="true" />{title}
+        </button>
+      </li>)}</ul>
+    </section>}
+    {sources.length > 0 && <section className="lesson-documentation">
+      <h3>Referências externas</h3>
+      <ul>{sources.map(({ url, title }) => <li key={url}>
+        <MarkdownLink href={url}>{title}<ArrowUpRight size={14} aria-hidden="true" /></MarkdownLink>
+      </li>)}</ul>
+    </section>}
+  </article>;
 }
 
 function QuestionsTab({ practice, hints, hasDiagnostics, onShowProblems, onShowConcepts }: Pick<Props, 'hasDiagnostics' | 'onShowProblems'> & {

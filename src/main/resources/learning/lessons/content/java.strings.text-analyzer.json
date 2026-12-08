@@ -1,0 +1,157 @@
+{
+  "id": "java.strings.text-analyzer",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Analisador de Texto",
+  "steps": [
+    {
+      "id": "inspecionar",
+      "type": "DEMO",
+      "title": "Limpe antes de medir",
+      "message": "Qual vai ser a primeira posição depois que os espaços forem retirados?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A ordem das operações altera o resultado. Quando o relatório interessa pelo conteúdo, limpe as extremidades antes de medir ou ler a primeira posição."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "String resumo = tema.length() + \"|\" + tema.charAt(0);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "inspecionar",
+          "guide": [
+            "Siga o texto desde a limpeza até a leitura de índice.",
+            "Execute e confira a medida e a inicial."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String tema = \"  JAVA  \".strip();\n        String resumo = tema.length() + \"|\" + tema.charAt(0);\n        System.out.println(resumo);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 62
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 62
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comparar-tema",
+      "type": "DEMO",
+      "title": "Acrescente a comparação",
+      "message": "Qual resultado a comparação deve dar para o tema limpo?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "O valor guardado pode servir a várias operações. A mesma `String` limpa fornece comprimento, inicial e conteúdo para comparação."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(tema.equalsIgnoreCase(\"java\"));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "comparar-tema",
+          "guide": [
+            "Leia qual valor passa para `equalsIgnoreCase`.",
+            "Execute e relacione as duas linhas do relatório ao mesmo `tema`."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String tema = \"  JAVA  \".strip();\n        String resumo = tema.length() + \"|\" + tema.charAt(0);\n        System.out.println(resumo);\n        System.out.println(tema.equalsIgnoreCase(\"java\"));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 59
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 59
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resumir-tema",
+      "type": "PRACTICE",
+      "title": "Faça um diagnóstico do campo",
+      "message": "O formulário gera uma linha com comprimento, inicial e indicador do tema Java. O arquivo já trata um campo em branco.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "`java` limpo gera `4|j|true`.",
+            "`Kotlin` limpo gera `6|K|false`.",
+            "O caso em branco usa a resposta `sem texto`."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "A condição fornecida já encerra o método se o texto estiver em branco."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Separe as três operações e inclua a barra como texto literal ao unir seus resultados."
+        }
+      ],
+      "practice": {
+        "id": "resumir-tema",
+        "instruction": "Complete o último retorno de `relatar` com comprimento, primeiro `char` e comparação com `java` ignorando caixa, separados por `|`. Use sempre `limpo`. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(relatar(\"  java \"));\n        System.out.println(relatar(\" Kotlin\"));\n        System.out.println(relatar(\"   \"));\n    }\n\n    static String relatar(String tema) {\n        String limpo = tema.strip();\n        if (limpo.isBlank()) return \"sem texto\";\n        return \"\";\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 9,
+            "startColumn": 1,
+            "endLineNumber": 11,
+            "endColumn": 19
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "4|j|true",
+            "6|K|false",
+            "sem texto"
+          ]
+        },
+        "feedback": {
+          "success": "O relatório combinou as operações e tratou o campo em branco."
+        }
+      }
+    }
+  ]
+}

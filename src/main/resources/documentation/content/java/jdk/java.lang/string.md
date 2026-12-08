@@ -13,7 +13,7 @@ related:
   - java/jdk/fundamentos/classes
 ---
 
-> [!INFO] `String` guarda texto e é **imutável**: cada operação ("tudo maiúsculo", "juntar com") cria uma String **nova** — a original nunca muda. E nunca compare texto com `==`; use `.equals()`.
+> [!INFO] `String` guarda texto imutável. Transformações devolvem um resultado que você pode guardar em outra variável. Para comparar o conteúdo de duas Strings, use `equals()`.
 
 ## Visão geral
 
@@ -25,14 +25,14 @@ String outro = new String("Ana");    // objeto novo (evite isto)
 String vazio = "";                   // String vazia, não nula
 ```
 
-A regra que resume a classe: **texto nunca muda no lugar** — métodos que "modificam" devolvem uma String nova. Por isso Strings são seguras para compartilhar entre threads e como chaves de mapa.
+Métodos que transformam texto devolvem uma `String` e conservam o valor original. Eles podem reutilizar a mesma instância quando o resultado coincide com a entrada.
 
 ## Assinaturas
 
 | Método | Retorna | O que faz |
 |--------|---------|-----------|
-| `length()` | `int` | quantidade de caracteres (UTF-16) |
-| `charAt(int i)` | `char` | caractere na posição `i` |
+| `length()` | `int` | quantidade de unidades UTF-16 |
+| `charAt(int i)` | `char` | unidade UTF-16 na posição `i` |
 | `substring(int from[, int to])` | `String` | trecho `[from, to)` |
 | `indexOf(String s[, int from])` | `int` | posição de `s` ou `-1` |
 | `contains(CharSequence s)` | `boolean` | se contém `s` |
@@ -43,12 +43,14 @@ A regra que resume a classe: **texto nunca muda no lugar** — métodos que "mod
 | `trim()` / `strip()` | `String` | remove espaços das pontas |
 | `replace(char, char)` / `replace(CharSequence, CharSequence)` | `String` | troca literal |
 | `replaceAll(String regex, String repl)` | `String` | troca por regex |
-| `split(String regex)` | `String[]` | quebra em array |
+| `split(String regex[, int limit])` | `String[]` | separa o texto usando um padrão |
 | `concat(String)` | `String` | junta (igual a `+`) |
 | `format(String fmt, Object... args)` | `String` | formatação com `%s`/`%d` |
 | `isBlank()` (Java 11) | `boolean` | vazio **ou** só espaços |
 | `lines()` (Java 11) | `Stream<String>` | stream de linhas |
-| `codePoints()` | `IntStream` | código points Unicode |
+| `codePoints()` | `IntStream` | pontos de código Unicode |
+| `codePointCount(int from, int to)` | `int` | conta pontos de código no trecho |
+| `getBytes(Charset charset)` | `byte[]` | escreve o texto com a codificação indicada |
 
 ## Leitura e acesso
 
@@ -56,9 +58,9 @@ A regra que resume a classe: **texto nunca muda no lugar** — métodos que "mod
 String texto = "  Bem-vindo ao EyeCode!  ";
 
 texto.length();                // 25
-texto.charAt(4);               // 'B'
-texto.substring(2, 12);        // "Bem-vindo"
-texto.indexOf("vindo");        // 7 (ou -1 se não existe)
+texto.charAt(4);                // 'm'
+texto.substring(2, 11);        // "Bem-vindo"
+texto.indexOf("vindo");         // 6
 texto.substring(texto.indexOf("ao"));  // "ao EyeCode!  "
 ```
 
@@ -78,24 +80,25 @@ a.compareTo("ou");       // número negativo — "oi" vem antes de "ou"
 "arquivo.txt".endsWith(".txt");  // true
 ```
 
-> [!WARNING] `a == b` compara **endereços**, não texto. `"oi" == "oi"` pode dar `true` por causa do pool de literais, mas `new String("oi") == "oi"` é `false` — comportamento instável. Em bugs reais, esse é o erro nº 1 com Strings.
+> [!WARNING] `a == b` verifica se as referências apontam para o mesmo objeto. Os literais em `"oi" == "oi"` compartilham uma referência. `new String("oi") == "oi"` é `false` porque `new` cria outra instância.
 
 ## Transformação
 
 ```java
 String s = "  Bem-vindo  ";
 
-s.trim();                          // "Bem-vindo" (só ASCII <= U+0020)
-s.strip();                         // "Bem-vindo" (Unicode, Java 11+)
+s.trim();                          // "Bem-vindo" (até U+0020 nas bordas)
+s.strip();                         // "Bem-vindo" (Character.isWhitespace)
 s.toUpperCase();                   // "  BEM-VINDO  "
 s.replace('o', '0');               // troca caractere
 s.replace("Bem", "Ola");           // trecho literal
 s.replaceAll("\\s+", " ");         // regex: colapsa espaços
-s.split(" ");                      // array: ["", "", "Bem-vindo", "", ""]
-"Ana".toUpperCase().toLowerCase(); // cadeia de transforms — cada passo é novo
+s.split(" ");                      // ["", "", "Bem-vindo"]
+s.split(" ", -1);                  // ["", "", "Bem-vindo", "", ""]
+"Ana".toUpperCase().toLowerCase();  // "ana"
 ```
 
-O resultado de cada linha é uma String **nova**; `s` continua igual.
+Cada chamada devolve seu resultado. Guarde o retorno para aproveitar a transformação. Em `split`, um limite negativo preserva os campos vazios no fim.
 
 ## Montagem e formatação
 
@@ -108,7 +111,7 @@ String msg2 = String.format("%s tem %d anos", nome, idade);  // formatação exp
 String linha = String.join(", ", "a", "b", "c");        // "a, b, c"
 ```
 
-Para valores, `String.format` é mais legível que `+` quando há muitos pedaços. Em laços, concatenação repetida vira `StringBuilder` otimizado pelo compilador — mas laços longos pedem `StringBuilder` explícito (ver Armadilhas).
+`+` funciona bem em expressões curtas. `String.format` ajuda a reunir um modelo de mensagem e seus valores. Para acumular texto ao longo de um laço, use `StringBuilder`.
 
 Texto multilinha com text blocks (Java 15+) — sem `\n` manuais:
 
@@ -118,6 +121,24 @@ String sql = """
         FROM usuarios
         WHERE ativo = true
         """;
+```
+
+## Texto e bytes em UTF-8
+
+Escolha a codificação ao escrever bytes e use a mesma escolha ao lê-los. Neste exemplo, as quatro unidades UTF-16 de `café` ocupam cinco bytes em UTF-8.
+
+```java
+import java.nio.charset.StandardCharsets;
+
+class Exemplo {
+    public static void main(String[] args) {
+        String palavra = "café";
+        byte[] dados = palavra.getBytes(StandardCharsets.UTF_8);
+        String lida = new String(dados, StandardCharsets.UTF_8);
+        System.out.println(dados.length);
+        System.out.println(lida);
+    }
+}
 ```
 
 ## Armadilhas comuns
@@ -144,18 +165,18 @@ for (int i = 0; i < 1000; i++) sb.append(i);
 String total2 = sb.toString();
 ```
 
-**`split` aceita regex:** `split(".")` não divide por ponto (`.` é curinga) — use `split("\\.")`. Para separador literal simples, `split(Pattern.quote("."))` ou `replace` + `split`.
+**`split` aceita regex.** Para separar por um ponto literal, use `split("\\.")` ou `split(Pattern.quote("."))`. Um ponto sem escape no padrão representa um curinga.
 
-**`charAt` em texto com emoji:** `"👍".charAt(0)` devolve metade do par surrogate (`\uD83D`) — para percorrer por código-point use `codePoints()`.
+**`charAt` em texto com emoji.** `"👍".charAt(0)` devolve a primeira unidade do par UTF-16. Use `codePoints()` para percorrer o texto por pontos de código.
 
 ## Profundidade
 
-**Pool de literais e constant folding:** expressões só com literais e `final` de literais são *constant expressions*, avaliadas na compilação e compartilhadas via pool — é por isso que `"a" == "a"` pode ser `true`. Concatenação envolvendo variáveis **não** entra no pool.
+**Pool de literais.** O Java compartilha a instância de literais e de expressões constantes do tipo `String`, como `"a" + "b"`.
 
 **Compact strings (Java 9+):** internamente `String` guarda bytes com codificação (latin-1 quando possível), mas isso é detalhe de implementação — para seu código, é texto.
 
-**UTF-16 e surrogate pairs:** `length()`/`charAt` contam unidades de 16 bits; `👍` conta 2. Métodos `codePoints()`, `offsetByCodePoints` e `String.valueOf(int codePoint)` operam no código-point real.
+**UTF-16 e pontos de código.** `length()` e `charAt` trabalham com unidades de 16 bits. `"👍".length()` devolve `2`. `offsetByCodePoints` calcula um índice UTF-16 avançando por pontos de código. Para transformar um ponto de código numérico em texto, use `Character.toString(int)`.
 
-**`isBlank` vs `isEmpty`:** `isEmpty()` é verdadeiro só para `""`; `isBlank()` também para `"   "` (Java 11). `strip()` remove espaços Unicode (ex.: `\u00A0`), `trim()` não.
+**Espaços e texto vazio.** `isEmpty()` confere o comprimento zero. `isBlank()` aceita também texto formado apenas pelos caracteres reconhecidos por `Character.isWhitespace`. `strip()` usa essa mesma regra nas extremidades e preserva o espaço inquebrável `\u00A0`.
 
-**Chars vs Strings:** `char` é um único símbolo de 16 bits (`'a'`); `String` é sequência. Comparar `char` com `String` sempre dá `false` — tipagem correta evita o bug silencioso.
+**`char` e `String`.** Aspas simples delimitam um literal `char`, como `'a'`. Aspas duplas delimitam uma `String`, como `"a"`. Use `String.valueOf(ch)` para converter um `char` em texto antes de comparar com `equals`.

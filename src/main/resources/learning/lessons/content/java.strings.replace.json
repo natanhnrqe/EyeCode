@@ -1,0 +1,157 @@
+{
+  "id": "java.strings.replace",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "replace()",
+  "steps": [
+    {
+      "id": "troca-literal",
+      "type": "DEMO",
+      "title": "Troque os separadores",
+      "message": "Quantas vezes o ponto aparece e quantas vezes deve ser trocado?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`replace` procura texto literal e substitui todas as ocorrências encontradas da esquerda para a direita, sem reaproveitar trechos sobrepostos. O ponto aqui é o símbolo escrito no valor."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "String trocado = codigo.replace(\".\", \"::\");"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "troca-literal",
+          "guide": [
+            "Conte as duas ocorrências de ponto em `a.b.b`.",
+            "Execute e veja o novo separador em cada posição."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String codigo = \"a.b.b\";\n        String trocado = codigo.replace(\".\", \"::\");\n        System.out.println(trocado);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 52
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 52
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "original-preservado",
+      "type": "DEMO",
+      "title": "Compare com a origem",
+      "message": "O que ficou armazenado em `codigo` depois da troca?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A variável `trocado` fica com o resultado de `replace`. A variável `codigo` ainda fornece o texto que foi usado como entrada."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(codigo);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "original-preservado",
+          "guide": [
+            "Leia qual variável a nova linha imprime.",
+            "Observe a versão transformada e a original na saída."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String codigo = \"a.b.b\";\n        String trocado = codigo.replace(\".\", \"::\");\n        System.out.println(trocado);\n        System.out.println(codigo);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 36
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 36
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trocar-pontos",
+      "type": "PRACTICE",
+      "title": "Padronize nomes de arquivo",
+      "message": "Um índice de busca usa hífen no lugar de cada ponto do identificador.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Troque o ponto em `ana.silva`.",
+            "Dois pontos consecutivos se tornam dois hífens.",
+            "Um nome que já está no formato aparece como chegou."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "`replace` recebe o trecho procurado e o trecho que vai ocupá-lo."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Passe os dois símbolos como texto literal."
+        }
+      ],
+      "practice": {
+        "id": "trocar-pontos",
+        "instruction": "Troque cada ponto literal de `nome` por um hífen. Devolva o resultado e execute os três casos para conferir.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(normalizar(\"ana.silva\"));\n        System.out.println(normalizar(\"A..B\"));\n        System.out.println(normalizar(\"mapa\"));\n    }\n\n    static String normalizar(String nome) {\n        return nome;\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 9,
+            "startColumn": 1,
+            "endLineNumber": 9,
+            "endColumn": 21
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "ana-silva",
+            "A--B",
+            "mapa"
+          ]
+        },
+        "feedback": {
+          "success": "A substituição funcionou com pontos únicos, consecutivos e ausentes."
+        }
+      }
+    }
+  ]
+}

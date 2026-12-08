@@ -1,0 +1,308 @@
+{
+  "id": "java.strings.unicode",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Unicode",
+  "steps": [
+    {
+      "id": "unidades",
+      "type": "DEMO",
+      "title": "Conte unidades UTF-16",
+      "message": "O console vai contar três símbolos visíveis ou quatro unidades de texto?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`String` usa índices em unidades UTF-16. `A` e `B` usam uma unidade cada. O ponto de código de 😀 é representado por um par de unidades UTF-16."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(texto.length());"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "unidades",
+          "guide": [
+            "Observe a posição do emoji entre as letras.",
+            "Execute e relacione o valor de `length()` às unidades UTF-16."
+          ],
+          "canonicalCode": "import java.text.Normalizer;\n\npublic class Main {\n    public static void main(String[] args) {\n        String texto = \"A😀B\";\n        System.out.println(texto.length());\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 44
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 44
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pontos",
+      "type": "DEMO",
+      "title": "Conte pontos de código",
+      "message": "Como a contagem muda quando o par do emoji passa a ser tratado como um ponto?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`codePointCount` conta pontos de código em um intervalo de índices UTF-16. Use `0` e o comprimento do texto para contar o conteúdo inteiro. Um símbolo visual pode reunir mais de um ponto de código, como uma letra seguida de um acento combinante."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(texto.codePointCount(0, texto.length()));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "pontos",
+          "guide": [
+            "Veja o intervalo percorrido pela nova chamada.",
+            "Execute e compare pontos de código com unidades UTF-16."
+          ],
+          "canonicalCode": "import java.text.Normalizer;\n\npublic class Main {\n    public static void main(String[] args) {\n        String texto = \"A😀B\";\n        System.out.println(texto.length());\n        System.out.println(texto.codePointCount(0, texto.length()));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 69
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 69
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "limite-seguro",
+      "type": "DEMO",
+      "title": "Recorte um ponto inteiro",
+      "message": "O emoji começa no índice 1. Em que índice o recorte deve parar?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`offsetByCodePoints(inicio, quantidade)` segue a quantidade pedida de pontos de código e devolve o índice correspondente em unidades UTF-16. Passe esse índice como fim exclusivo para recortar um ponto inteiro. Grafemas maiores podem precisar de várias unidades e pontos."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(texto.substring(1, texto.offsetByCodePoints(1, 1)));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "limite-seguro",
+          "guide": [
+            "Localize a posição UTF-16 inicial do emoji.",
+            "Execute e confira se o recorte mantém o emoji inteiro."
+          ],
+          "canonicalCode": "import java.text.Normalizer;\n\npublic class Main {\n    public static void main(String[] args) {\n        String texto = \"A😀B\";\n        System.out.println(texto.length());\n        System.out.println(texto.codePointCount(0, texto.length()));\n        System.out.println(texto.substring(1, texto.offsetByCodePoints(1, 1)));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 80
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 80
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formas-equivalentes",
+      "type": "DEMO",
+      "title": "Normalize acentos antes de comparar",
+      "message": "Por que duas versões visualmente iguais de Café podem dar resultados diferentes?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "O primeiro valor termina em `e` seguido de um acento combinante. A forma NFC transforma sequências canonicamente equivalentes para uma forma definida, preferindo composição quando possível. Normalize ambos os valores para comparar entradas cuja forma inicial é desconhecida."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(digitado.equals(esperado));\nSystem.out.println(Normalizer.normalize(digitado, Normalizer.Form.NFC).equals(esperado));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "formas-equivalentes",
+          "guide": [
+            "A primeira comparação observa diretamente as duas sequências.",
+            "Execute e veja o efeito da normalização no texto digitado."
+          ],
+          "canonicalCode": "import java.text.Normalizer;\n\npublic class Main {\n    public static void main(String[] args) {\n        String digitado = \"Cafe\\u0301\";\n        String esperado = \"Café\";\n        System.out.println(digitado.equals(esperado));\n        System.out.println(Normalizer.normalize(digitado, Normalizer.Form.NFC).equals(esperado));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 98
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 98
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contar-e-recortar",
+      "type": "PRACTICE",
+      "title": "Leia a abertura de um título Unicode",
+      "message": "O índice de títulos precisa da contagem de pontos de código e do primeiro ponto inteiro. Os títulos têm conteúdo.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Preserve o emoji no primeiro ponto de código.",
+            "Um título com um único ponto usa o conteúdo inteiro.",
+            "A letra com acento combinante tem dois pontos. O recorte pedido pega apenas o primeiro."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use o comprimento em unidades UTF-16 como fim para `codePointCount`."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Avance um ponto a partir de zero com `offsetByCodePoints`."
+        }
+      ],
+      "practice": {
+        "id": "contar-e-recortar",
+        "instruction": "Em `resumir`, conte os pontos de código do título e calcule onde termina o primeiro. O retorno já recorta e monta a linha. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "import java.text.Normalizer;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(resumir(\"😀Lua\"));\n        System.out.println(resumir(\"A\"));\n        System.out.println(resumir(\"e\\u0301\"));\n    }\n\n    static String resumir(String titulo) {\n        int pontos = 0;\n        int fim = 0;\n        return pontos + \"|\" + titulo.substring(0, fim);\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 11,
+            "startColumn": 1,
+            "endLineNumber": 13,
+            "endColumn": 56
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "4|😀",
+            "1|A",
+            "2|e"
+          ]
+        },
+        "feedback": {
+          "success": "A contagem e o recorte funcionaram com um emoji, uma letra e uma sequência combinante."
+        }
+      }
+    },
+    {
+      "id": "comparar-textos-nfc",
+      "type": "PRACTICE",
+      "title": "Reconheça grafias canonicamente equivalentes",
+      "message": "Uma busca recebe títulos que podem ter sido digitados com formas Unicode diferentes. A regra preserva caixa e acentos.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Reconheça o título com o acento separado no primeiro valor.",
+            "Confira o cenário com os valores invertidos.",
+            "Distinga o texto sem acento do texto com acento.",
+            "Mantenha a distinção de caixa."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "`Normalizer.normalize` recebe o texto e a forma `Normalizer.Form.NFC`."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Normalize de ambos os lados, pois qualquer entrada pode chegar como sequência decomposta."
+        }
+      ],
+      "practice": {
+        "id": "comparar-textos-nfc",
+        "instruction": "Normalize `a` e `b` para NFC e compare o conteúdo normalizado com `equals`. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "import java.text.Normalizer;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(equivalentes(\"Cafe\\u0301\", \"Café\"));\n        System.out.println(equivalentes(\"Café\", \"Cafe\\u0301\"));\n        System.out.println(equivalentes(\"Cafe\", \"Café\"));\n        System.out.println(equivalentes(\"Java\", \"JAVA\"));\n    }\n\n    static boolean equivalentes(String a, String b) {\n        return a.equals(b);\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 12,
+            "startColumn": 1,
+            "endLineNumber": 12,
+            "endColumn": 28
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "true",
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        "feedback": {
+          "success": "A comparação reconheceu a equivalência canônica e preservou diferenças de acento e caixa."
+        }
+      }
+    }
+  ]
+}

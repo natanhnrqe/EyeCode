@@ -238,10 +238,6 @@
           "type": "CALLOUT",
           "title": "Preveja a segunda linha",
           "text": "Com `bloqueado = true`, `!bloqueado` vale `false`. Mesmo com autorização, a condição completa fica falsa."
-        },
-        {
-          "type": "PARAGRAPH",
-          "text": "Referência · [Operadores condicionais e lógicos na JLS](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html)"
         }
       ],
       "presentations": [
