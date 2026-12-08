@@ -1,0 +1,258 @@
+{
+  "id": "java.arrays.copying",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Cópias e referências",
+  "steps": [
+    {
+      "id": "referencia-compartilhada",
+      "type": "DEMO",
+      "title": "Duas variáveis apontam para o mesmo vetor",
+      "message": "O que aparece no original depois que o painel atualiza a posição zero?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A atribuição `painel = original` copia a referência. As duas variáveis dão acesso às mesmas posições, incluindo as atualizações."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int[] painel = original;"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "referencia-compartilhada",
+          "guide": [
+            "Identifique qual linha liga as duas variáveis ao mesmo vetor.",
+            "Execute e observe as duas leituras."
+          ],
+          "canonicalCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[] original = {5, 10, 15};\n        int[] painel = original;\n        painel[0] = 99;\n        System.out.println(Arrays.toString(original));\n        System.out.println(Arrays.toString(painel));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 33
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 33
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "copiar-dados",
+      "type": "DEMO",
+      "title": "Separe as posições com uma cópia",
+      "message": "Agora qual saída muda quando somente o painel recebe a atualização?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`Arrays.copyOf` cria outro vetor e copia os elementos. Com inteiros, as posições ficam independentes. Com elementos que são referências, a cópia conserva as referências para os mesmos objetos."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int[] painel = Arrays.copyOf(original, original.length);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "copiar-dados",
+          "guide": [
+            "Acompanhe a entrada de `copyOf` na criação de `painel`.",
+            "Execute e confira o que cada variável mostra."
+          ],
+          "canonicalCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[] original = {5, 10, 15};\n        int[] painel = Arrays.copyOf(original, original.length);\n        painel[0] = 99;\n        System.out.println(Arrays.toString(original));\n        System.out.println(Arrays.toString(painel));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 65
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 65
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "copiar-intervalo",
+      "type": "DEMO",
+      "title": "Escolha o trecho que vai para a cópia",
+      "message": "Que posições entram em uma cópia que começa em 1 e termina antes do índice 3?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Em `Arrays.copyOfRange`, o início é incluído e o fim é exclusivo. O fim pode ser `length` para incluir a última posição."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(Arrays.toString(Arrays.copyOfRange(original, 1, 3)));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "copiar-intervalo",
+          "guide": [
+            "Observe os dois limites do recorte.",
+            "Execute e veja o resultado em um terceiro vetor."
+          ],
+          "canonicalCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[] original = {5, 10, 15};\n        int[] painel = Arrays.copyOf(original, original.length);\n        painel[0] = 99;\n        System.out.println(Arrays.toString(original));\n        System.out.println(Arrays.toString(painel));\n        System.out.println(Arrays.toString(Arrays.copyOfRange(original, 1, 3)));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 10,
+                "startColumn": 1,
+                "endLineNumber": 10,
+                "endColumn": 81
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 10,
+                "startColumn": 1,
+                "endLineNumber": 10,
+                "endColumn": 81
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ajustar-capacidade",
+      "type": "PRACTICE",
+      "title": "Copie o inventário para outra capacidade",
+      "message": "O painel precisa de um vetor novo com outra capacidade. As posições adicionais de `int[]` começam em zero.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Ao crescer, copie os valores e deixe as novas posições zeradas.",
+            "Ao encolher, preserve o prefixo que ainda cabe.",
+            "Capacidade zero produz um vetor vazio."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "`Arrays.copyOf` recebe o vetor original e o novo tamanho."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use a capacidade pedida como segundo argumento."
+        }
+      ],
+      "practice": {
+        "id": "ajustar-capacidade",
+        "instruction": "Devolva uma cópia de `inventario` com exatamente `capacidade` posições. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(Arrays.toString(redimensionar(new int[] {4, 9}, 4)));\n        System.out.println(Arrays.toString(redimensionar(new int[] {4, 9, 2}, 1)));\n        System.out.println(Arrays.toString(redimensionar(new int[] {6}, 0)));\n    }\n\n    static int[] redimensionar(int[] inventario, int capacidade) {\n        return inventario;\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 11,
+            "startColumn": 1,
+            "endLineNumber": 11,
+            "endColumn": 27
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "[4, 9, 0, 0]",
+            "[4]",
+            "[]"
+          ]
+        },
+        "feedback": {
+          "success": "A cópia recebeu o tamanho correto e preservou os valores que cabiam."
+        }
+      }
+    },
+    {
+      "id": "exportar-faixa",
+      "type": "PRACTICE",
+      "title": "Exporte uma faixa do inventário",
+      "message": "Um relatório precisa apenas de uma parte do vetor. Os dois limites recebidos estão dentro do intervalo da aula.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Exporte os índices 1 e 2.",
+            "O comprimento é um limite final válido.",
+            "Limites iguais produzem um trecho vazio."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use `Arrays.copyOfRange` com os dois limites."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Passe `fim` como recebido, pois a API já usa um limite exclusivo."
+        }
+      ],
+      "practice": {
+        "id": "exportar-faixa",
+        "instruction": "Devolva uma cópia a partir de `inicio`, parando antes de `fim`. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(Arrays.toString(faixa(new int[] {2, 4, 6, 8}, 1, 3)));\n        System.out.println(Arrays.toString(faixa(new int[] {4, 2}, 0, 2)));\n        System.out.println(Arrays.toString(faixa(new int[] {7}, 1, 1)));\n    }\n\n    static int[] faixa(int[] dados, int inicio, int fim) {\n        return new int[0];\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 11,
+            "startColumn": 1,
+            "endLineNumber": 11,
+            "endColumn": 27
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "[4, 6]",
+            "[4, 2]",
+            "[]"
+          ]
+        },
+        "feedback": {
+          "success": "O recorte preservou as posições pedidas, incluindo o caso vazio."
+        }
+      }
+    }
+  ]
+}

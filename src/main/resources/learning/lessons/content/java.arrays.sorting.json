@@ -1,0 +1,157 @@
+{
+  "id": "java.arrays.sorting",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Ordenação com Arrays.sort()",
+  "steps": [
+    {
+      "id": "ordenar-copia",
+      "type": "DEMO",
+      "title": "Ordene uma cópia",
+      "message": "Em que ordem aparecem os números negativos e as notas repetidas?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`Arrays.sort(int[])` altera o vetor recebido e deixa os inteiros em ordem crescente. Uma cópia permite produzir essa versão e conservar a sequência da entrada."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "Arrays.sort(copia);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "ordenar-copia",
+          "guide": [
+            "Leia os quatro valores da entrada.",
+            "Execute e faça a comparação com a sua ordem prevista."
+          ],
+          "canonicalCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[] notas = {9, -2, 5, 5};\n        int[] copia = Arrays.copyOf(notas, notas.length);\n        Arrays.sort(copia);\n        System.out.println(Arrays.toString(copia));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 28
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 28
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conferir-original",
+      "type": "DEMO",
+      "title": "Confira as duas versões",
+      "message": "Qual lista ainda mostra a ordem em que as notas chegaram?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A segunda saída lê `notas`. Ela conserva a ordem de entrada porque a ordenação trabalhou em `copia`."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(Arrays.toString(notas));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "conferir-original",
+          "guide": [
+            "Confira qual vetor aparece em cada impressão.",
+            "Execute e leia a sequência ordenada e a sequência recebida."
+          ],
+          "canonicalCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[] notas = {9, -2, 5, 5};\n        int[] copia = Arrays.copyOf(notas, notas.length);\n        Arrays.sort(copia);\n        System.out.println(Arrays.toString(copia));\n        System.out.println(Arrays.toString(notas));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 9,
+                "startColumn": 1,
+                "endLineNumber": 9,
+                "endColumn": 52
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 9,
+                "startColumn": 1,
+                "endLineNumber": 9,
+                "endColumn": 52
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preparar-ranking",
+      "type": "PRACTICE",
+      "title": "Prepare as leituras para um ranking",
+      "message": "Exiba uma cópia ordenada antes das leituras originais. A linha de relatório já está montada.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Ordene números negativos e repetidos e conserve a ordem da direita.",
+            "Mostre as duas ordens para dois elementos.",
+            "Dois vetores vazios também entram no relatório."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "`Arrays.sort` ordena o vetor recebido diretamente."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Passe `copia` para a operação de ordenação."
+        }
+      ],
+      "practice": {
+        "id": "preparar-ranking",
+        "instruction": "Ordene `copia` antes de montar o relatório. Preserve `leituras` para a segunda parte da linha. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(preparar(new int[] {5, -1, 5, 0}));\n        System.out.println(preparar(new int[] {9, 2}));\n        System.out.println(preparar(new int[0]));\n    }\n\n    static String preparar(int[] leituras) {\n        int[] copia = Arrays.copyOf(leituras, leituras.length);\n        return Arrays.toString(copia) + \" | \" + Arrays.toString(leituras);\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 11,
+            "startColumn": 1,
+            "endLineNumber": 12,
+            "endColumn": 75
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "[-1, 0, 5, 5] | [5, -1, 5, 0]",
+            "[2, 9] | [9, 2]",
+            "[] | []"
+          ]
+        },
+        "feedback": {
+          "success": "O relatório preservou a ordem de entrada e apresentou a cópia crescente."
+        }
+      }
+    }
+  ]
+}

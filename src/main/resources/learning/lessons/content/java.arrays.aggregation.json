@@ -1,0 +1,210 @@
+{
+  "id": "java.arrays.aggregation",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Soma, mínimo e máximo",
+  "steps": [
+    {
+      "id": "acumular-saldos",
+      "type": "DEMO",
+      "title": "Some a partir de zero",
+      "message": "Qual saldo aparece depois de somar os três ajustes negativos?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A soma começa em zero e recebe um ajuste por passagem. Um vetor vazio deixa a soma em zero porque o laço tem zero passagens."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "soma += saldo;"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "acumular-saldos",
+          "guide": [
+            "Comece com zero e some cada ajuste na ordem.",
+            "Execute e confira o acumulador final."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        int[] saldos = {-8, -3, -12};\n        int soma = 0;\n        for (int saldo : saldos) {\n            soma += saldo;\n        }\n        System.out.println(soma);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 27
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 27
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comparar-extremos",
+      "type": "DEMO",
+      "title": "Use um valor real como primeiro candidato",
+      "message": "Qual é o menor saldo e qual é o maior entre os ajustes?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Em vetor não vazio, comece os extremos com o primeiro elemento. Troque o candidato quando achar valor menor ou maior. O contrato de um relatório define o que fazer quando a entrada está vazia."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int menor = saldos[0];\nif (saldo > maior) maior = saldo;"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "comparar-extremos",
+          "guide": [
+            "Comece ambos os candidatos em `-8`.",
+            "Execute e compare o mínimo e o máximo com a sua previsão."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        int[] saldos = {-8, -3, -12};\n        int soma = 0;\n        for (int saldo : saldos) {\n            soma += saldo;\n        }\n        System.out.println(soma);\n        int menor = saldos[0];\n        int maior = saldos[0];\n        for (int saldo : saldos) {\n            if (saldo < menor) menor = saldo;\n            if (saldo > maior) maior = saldo;\n        }\n        System.out.println(menor);\n        System.out.println(maior);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 9,
+                "startColumn": 1,
+                "endLineNumber": 13,
+                "endColumn": 46
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 9,
+                "startColumn": 1,
+                "endLineNumber": 13,
+                "endColumn": 46
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "somar-ajustes",
+      "type": "PRACTICE",
+      "title": "Calcule o saldo de todos os ajustes",
+      "message": "O relatório recebe ajustes positivos e negativos. A soma de uma lista vazia é zero.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Some uma entrada, uma retirada e outro ajuste.",
+            "Conserve o resultado negativo.",
+            "Mantenha zero quando não há ajustes."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Comece com um acumulador igual a zero."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "O `for-each` fornece um ajuste por passagem."
+        }
+      ],
+      "practice": {
+        "id": "somar-ajustes",
+        "instruction": "Some todas as posições do vetor `ajustes`. Os totais dos casos cabem em `int`. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(totalizar(new int[] {10, -6, 2}));\n        System.out.println(totalizar(new int[] {-1, -3}));\n        System.out.println(totalizar(new int[0]));\n    }\n\n    static int totalizar(int[] ajustes) {\n        return 0;\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 9,
+            "startColumn": 1,
+            "endLineNumber": 9,
+            "endColumn": 18
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "6",
+            "-4",
+            "0"
+          ]
+        },
+        "feedback": {
+          "success": "As somas ficaram corretas com ajustes mistos, negativos e vazios."
+        }
+      }
+    },
+    {
+      "id": "maior-ajuste",
+      "type": "PRACTICE",
+      "title": "Encontre o maior valor medido",
+      "message": "O painel recebe vetores que já contêm pelo menos uma medição. Algumas séries têm somente números negativos.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Escolha o maior entre três valores negativos.",
+            "Com uma medição, ela é o máximo.",
+            "Lide com o máximo repetido."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Comece com `medicoes[0]`."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Atualize o candidato quando a medição da passagem for maior."
+        }
+      ],
+      "practice": {
+        "id": "maior-ajuste",
+        "instruction": "Devolva o maior elemento de `medicoes`. Use um elemento existente como primeiro candidato e confira os três casos.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(maior(new int[] {-10, -2, -7}));\n        System.out.println(maior(new int[] {-5}));\n        System.out.println(maior(new int[] {3, 7, 7, 1}));\n    }\n\n    static int maior(int[] medicoes) {\n        return 0;\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 9,
+            "startColumn": 1,
+            "endLineNumber": 9,
+            "endColumn": 18
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "-2",
+            "-5",
+            "7"
+          ]
+        },
+        "feedback": {
+          "success": "A busca encontrou o máximo inclusive em vetores com valores negativos e repetidos."
+        }
+      }
+    }
+  ]
+}

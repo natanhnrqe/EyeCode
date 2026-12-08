@@ -1,0 +1,159 @@
+{
+  "id": "java.arrays.linear-search",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Busca linear",
+  "steps": [
+    {
+      "id": "encontrar-primeiro",
+      "type": "DEMO",
+      "title": "Pare na primeira ocorrência",
+      "message": "O número 6 aparece duas vezes. Que índice fica no resultado?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A busca linear examina uma posição por vez. Quando a comparação encontra o alvo, `break` encerra o laço e conserva o primeiro índice encontrado."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "if (caixas[i] == alvo) {\nbreak;"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "encontrar-primeiro",
+          "guide": [
+            "Veja onde o alvo aparece pela primeira vez.",
+            "Execute e confira por que o laço devolve aquele índice."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        int[] caixas = {6, 2, 6};\n        int alvo = 6;\n        int encontrado = -1;\n        for (int i = 0; i < caixas.length; i++) {\n            if (caixas[i] == alvo) {\n                encontrado = i;\n                break;\n            }\n        }\n        System.out.println(encontrado);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 9,
+                "endColumn": 23
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 9,
+                "endColumn": 23
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alvo-ausente",
+      "type": "DEMO",
+      "title": "Represente uma busca sem resultado",
+      "message": "O que resta em `encontrado` se o alvo estiver ausente?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`-1` serve como sinal de ausência, pois os índices válidos começam em zero. Quando o laço termina sem encontrar o alvo, o valor inicial permanece."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int alvo = 5;"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "alvo-ausente",
+          "guide": [
+            "Procure o novo alvo nas três posições.",
+            "Execute e observe o sinal de ausência."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        int[] caixas = {6, 2, 6};\n        int alvo = 5;\n        int encontrado = -1;\n        for (int i = 0; i < caixas.length; i++) {\n            if (caixas[i] == alvo) {\n                encontrado = i;\n                break;\n            }\n        }\n        System.out.println(encontrado);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 22
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 22
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "procurar-quantidade",
+      "type": "PRACTICE",
+      "title": "Localize o primeiro lote com a quantidade pedida",
+      "message": "Os lotes chegam em ordem de cadastro. O relatório precisa do índice do primeiro lote que tem a quantidade solicitada.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Se houver dois lotes iguais, devolva o primeiro índice.",
+            "A última posição também participa da busca.",
+            "Devolva o sinal de ausência para uma quantidade inexistente.",
+            "A busca no vetor vazio termina sem correspondência."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "O laço por índice permite devolver a posição atual."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Encerre o método quando encontrar a primeira correspondência."
+        }
+      ],
+      "practice": {
+        "id": "procurar-quantidade",
+        "instruction": "Percorra os lotes da primeira posição à última. Devolva o primeiro índice que contém `quantidade`, ou `-1` se o alvo estiver ausente. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(primeiroIndice(new int[] {3, 8, 8}, 8));\n        System.out.println(primeiroIndice(new int[] {2, 6, 9}, 9));\n        System.out.println(primeiroIndice(new int[] {1, 7}, 5));\n        System.out.println(primeiroIndice(new int[0], 1));\n    }\n\n    static int primeiroIndice(int[] lotes, int quantidade) {\n        return -1;\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 10,
+            "startColumn": 1,
+            "endLineNumber": 10,
+            "endColumn": 19
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "1",
+            "2",
+            "-1",
+            "-1"
+          ]
+        },
+        "feedback": {
+          "success": "A busca reconheceu repetições, o último índice e entradas sem correspondência."
+        }
+      }
+    }
+  ]
+}

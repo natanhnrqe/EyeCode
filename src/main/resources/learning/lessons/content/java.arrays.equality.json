@@ -1,0 +1,159 @@
+{
+  "id": "java.arrays.equality",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Comparação e exibição",
+  "steps": [
+    {
+      "id": "comparar-identidade",
+      "type": "DEMO",
+      "title": "Compare referências",
+      "message": "Dois vetores têm os mesmos elementos. O operador `==` retorna verdadeiro?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`==` entre referências verifica se apontam para a mesma instância. Os dois inicializadores criam vetores distintos."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(a == b);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "comparar-identidade",
+          "guide": [
+            "Localize os dois inicializadores independentes.",
+            "Execute e observe a comparação das referências."
+          ],
+          "canonicalCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[] a = {1, 4, 7};\n        int[] b = {1, 4, 7};\n        System.out.println(a == b);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 36
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 36
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comparar-elementos",
+      "type": "DEMO",
+      "title": "Compare o conteúdo por posição",
+      "message": "Que resultado aparece quando a comparação passa a olhar os dados?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`Arrays.equals` compara comprimento e elementos na mesma ordem. `Arrays.toString` dá uma representação em texto das posições e ajuda a mostrar o vetor no console."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(Arrays.equals(a, b));\nSystem.out.println(Arrays.toString(a));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "comparar-elementos",
+          "guide": [
+            "Acompanhe a comparação de conteúdo.",
+            "Execute e confira o resultado seguido pela representação do vetor."
+          ],
+          "canonicalCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[] a = {1, 4, 7};\n        int[] b = {1, 4, 7};\n        System.out.println(a == b);\n        System.out.println(Arrays.equals(a, b));\n        System.out.println(Arrays.toString(a));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 9,
+                "endColumn": 48
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 9,
+                "endColumn": 48
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conferir-leituras",
+      "type": "PRACTICE",
+      "title": "Compare duas sequências de leituras",
+      "message": "O conferente precisa saber se os valores recebidos são iguais aos esperados, na mesma ordem.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Vetores distintos com os mesmos valores conferem.",
+            "A ordem faz parte da comparação.",
+            "Um prefixo igual pode ter tamanhos diferentes.",
+            "Dois vetores vazios conferem."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "`Arrays.equals` recebe os dois vetores."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use apenas o resultado booleano da comparação."
+        }
+      ],
+      "practice": {
+        "id": "conferir-leituras",
+        "instruction": "Compare o conteúdo de `esperados` e `recebidos` por posição. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(conferem(new int[] {4, 7}, new int[] {4, 7}));\n        System.out.println(conferem(new int[] {4, 7}, new int[] {7, 4}));\n        System.out.println(conferem(new int[] {4}, new int[] {4, 7}));\n        System.out.println(conferem(new int[0], new int[0]));\n    }\n\n    static boolean conferem(int[] esperados, int[] recebidos) {\n        return false;\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 12,
+            "startColumn": 1,
+            "endLineNumber": 12,
+            "endColumn": 22
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "true",
+            "false",
+            "false",
+            "true"
+          ]
+        },
+        "feedback": {
+          "success": "A comparação tratou os elementos, a ordem e o comprimento."
+        }
+      }
+    }
+  ]
+}

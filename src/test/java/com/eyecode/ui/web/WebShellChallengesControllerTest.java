@@ -97,6 +97,27 @@ class WebShellChallengesControllerTest {
     }
 
     @Test
+    void opensTheArraysChallengeWithSixChecksAndSeparateInventoryData() throws IOException {
+        var surface = new Surface();
+        var controller = new WebShellChallengesController(surface, new ChallengeWorkspaceService(temporary));
+        try {
+            var response = surface.handler("challenges", "ensure").handle(request("arrays", Map.of("id", "estoque-por-corredores")));
+            assertEquals(null, response.error());
+            var tests = ((List<?>) response.payload().get("tests")).stream().map(Map.class::cast).toList();
+            assertEquals(List.of("Conte corredores e prateleiras", "Some o estoque", "Localize o primeiro corredor",
+                            "Encontre o corredor com maior subtotal", "Ordene uma cópia dos subtotais",
+                            "Confira a presença na lista ordenada"),
+                    tests.stream().map(test -> test.get("name")).toList());
+            assertTrue(tests.stream().allMatch(test -> !test.get("instruction").toString().isBlank()));
+            Path source = Path.of((String) response.payload().get("mainFilePath"));
+            assertTrue(Files.readString(source).matches("(?s).*public class EstoquePorCorredores\\s*\\{\\s*}\\s*"));
+            assertTrue(Files.isRegularFile(source.resolveSibling("DadosDoEstoque.java")));
+        } finally {
+            controller.dispose();
+        }
+    }
+
+    @Test
     void exposesTheTemperatureStatementAndJUnitCasesFromJava() {
         Surface surface = new Surface();
         WebShellChallengesController controller = new WebShellChallengesController(surface,

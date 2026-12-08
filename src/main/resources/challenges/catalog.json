@@ -260,6 +260,33 @@
   ],
   "challenges": [
     {
+      "id": "estoque-por-corredores",
+      "title": "Estoque por corredores",
+      "summary": "Some as prateleiras de cada corredor e produza um relatório com buscas e duas ordens de leitura.",
+      "tags": [
+        "Arrays",
+        "Matrizes",
+        "Busca"
+      ],
+      "difficulty": "medium",
+      "trackId": "algorithms-data-structures",
+      "topicId": "arrays-collections",
+      "learningTopicId": "java.arrays",
+      "estimatedMinutes": 35,
+      "documentationReferences": [
+        {
+          "id": "java/jdk/fundamentos/arrays",
+          "title": "Arrays em Java",
+          "relevance": "Revise índices, laços, agregação e linhas com comprimentos diferentes."
+        },
+        {
+          "id": "java/jdk/java.util/arrays",
+          "title": "Arrays (java.util)",
+          "relevance": "Consulte como copiar, ordenar, buscar e mostrar os totais."
+        }
+      ]
+    },
+    {
       "id": "catalogo-do-clube",
       "title": "Catálogo do clube de leitura",
       "summary": "Separe os campos de uma ficha, prepare o título e confira o relatório em UTF-8.",

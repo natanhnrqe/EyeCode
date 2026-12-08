@@ -7,6 +7,8 @@ import com.eyecode.lessons.practice.PracticeValidator;
 import com.eyecode.lessons.presentation.PresentationOperationType;
 import com.eyecode.lessons.presentation.PresentationProgramExecutor;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.List;
 
@@ -95,13 +97,15 @@ class LessonContentServiceTest {
         }
     }
 
-    @Test void publishesTheCompleteStringsRoadmapWithRunnableExamplesAndOutputChecks() {
+    @ParameterizedTest
+    @CsvSource({"java.strings,17", "java.arrays,10"})
+    void publishesCompleteRoadmapsWithRunnableExamplesAndOutputChecks(String topicId, int expectedLessons) {
         var catalog = new ResourceLearningCatalog();
-        var descriptors = catalog.lessonsForTopic("java.strings");
-        var roadmap = catalog.topic("java.strings").orElseThrow().roadmapSections().stream()
+        var descriptors = catalog.lessonsForTopic(topicId);
+        var roadmap = catalog.topic(topicId).orElseThrow().roadmapSections().stream()
                 .flatMap(section -> section.items().stream()).map(LearningRoadmapItem::title).toList();
         assertEquals(descriptors.stream().map(LessonDescriptor::title).toList(), roadmap);
-        assertEquals(17, descriptors.size());
+        assertEquals(expectedLessons, descriptors.size());
 
         var executor = new PresentationProgramExecutor();
         for (var descriptor : descriptors) {

@@ -1,0 +1,207 @@
+{
+  "id": "java.arrays.binary-search",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Busca binária",
+  "steps": [
+    {
+      "id": "buscar-ordenados",
+      "type": "DEMO",
+      "title": "Busque depois de ordenar",
+      "message": "Qual é a posição do código 7 no vetor ordenado?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Para usar `Arrays.binarySearch` com inteiros, a entrada deve estar em ordem crescente. A busca descarta partes do intervalo a cada comparação. O retorno é um índice quando o alvo existe. Com duplicatas, a API pode devolver qualquer índice correspondente."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int posicao = Arrays.binarySearch(codigos, 7);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "buscar-ordenados",
+          "guide": [
+            "Confirme a ordem dos quatro valores.",
+            "Execute e compare o índice encontrado com a posição do 7."
+          ],
+          "canonicalCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[] codigos = {2, 4, 7, 10};\n        int posicao = Arrays.binarySearch(codigos, 7);\n        System.out.println(posicao);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 55
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 55
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interpretar-ausencia",
+      "type": "DEMO",
+      "title": "Leia o resultado negativo",
+      "message": "Onde o código 6 entraria se fosse incluído na sequência?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Para um alvo ausente, a API codifica a posição de inserção como `-ponto - 1`. O ponto é o índice do primeiro valor maior, ou o comprimento quando o alvo vem depois de todos."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int ausente = Arrays.binarySearch(codigos, 6);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "interpretar-ausencia",
+          "guide": [
+            "Encontre o espaço entre 4 e 7.",
+            "Execute e veja o sinal usado para representar a ausência."
+          ],
+          "canonicalCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[] codigos = {2, 4, 7, 10};\n        int posicao = Arrays.binarySearch(codigos, 7);\n        System.out.println(posicao);\n        int ausente = Arrays.binarySearch(codigos, 6);\n        System.out.println(ausente);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 55
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 55
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recuperar-posicao",
+      "type": "DEMO",
+      "title": "Recupere o ponto de inserção",
+      "message": "Qual posição aparece ao aplicar `-resultado - 1` ao retorno negativo?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Aplique `-resultado - 1` apenas quando o retorno for negativo. Neste exemplo, `-(-3) - 1` devolve o índice `2`."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(-ausente - 1);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "recuperar-posicao",
+          "guide": [
+            "Resolva a expressão com o valor de `ausente`.",
+            "Execute e confronte o índice recuperado com a sequência original."
+          ],
+          "canonicalCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[] codigos = {2, 4, 7, 10};\n        int posicao = Arrays.binarySearch(codigos, 7);\n        System.out.println(posicao);\n        int ausente = Arrays.binarySearch(codigos, 6);\n        System.out.println(ausente);\n        System.out.println(-ausente - 1);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 10,
+                "startColumn": 1,
+                "endLineNumber": 10,
+                "endColumn": 42
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 10,
+                "startColumn": 1,
+                "endLineNumber": 10,
+                "endColumn": 42
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "indicar-posicao",
+      "type": "PRACTICE",
+      "title": "Informe a posição de um código",
+      "message": "Os códigos recebidos estão em ordem crescente e são únicos. O relatório distingue um índice encontrado de uma sugestão de inserção.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Devolva o índice de um código existente.",
+            "Calcule uma posição entre dois códigos.",
+            "O comprimento serve de ponto de inserção após o último código.",
+            "A primeira posição de inserção é zero quando o vetor está vazio."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "O sinal do resultado diz qual rótulo escolher."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Recupere a posição de inserção apenas no caso de retorno negativo."
+        }
+      ],
+      "practice": {
+        "id": "indicar-posicao",
+        "instruction": "Use `Arrays.binarySearch` e devolva `encontrado em ` seguido do índice ou `inserir em ` seguido do ponto de inserção. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(localizar(new int[] {2, 4, 7}, 7));\n        System.out.println(localizar(new int[] {2, 4, 7}, 3));\n        System.out.println(localizar(new int[] {2, 4}, 8));\n        System.out.println(localizar(new int[0], 3));\n    }\n\n    static String localizar(int[] codigos, int alvo) {\n        return \"inserir em 0\";\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 12,
+            "startColumn": 1,
+            "endLineNumber": 12,
+            "endColumn": 31
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "encontrado em 2",
+            "inserir em 1",
+            "inserir em 2",
+            "inserir em 0"
+          ]
+        },
+        "feedback": {
+          "success": "A busca distinguiu presença e ausência e calculou os pontos de inserção."
+        }
+      }
+    }
+  ]
+}

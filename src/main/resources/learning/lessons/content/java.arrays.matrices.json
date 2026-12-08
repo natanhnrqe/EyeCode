@@ -1,0 +1,258 @@
+{
+  "id": "java.arrays.matrices",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Matrizes e linhas irregulares",
+  "steps": [
+    {
+      "id": "ler-linhas",
+      "type": "DEMO",
+      "title": "Leia linha e coluna",
+      "message": "Quantos corredores existem, quantas prateleiras tem o primeiro e qual valor está no segundo corredor?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`int[][]` é um vetor de referências para vetores de inteiros. O primeiro colchete escolhe a linha. O segundo escolhe a posição dentro daquela linha."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(estoque[1][0]);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "ler-linhas",
+          "guide": [
+            "Leia `estoque[1]` antes de aplicar o índice `0`.",
+            "Execute para conferir as contagens e o valor acessado."
+          ],
+          "canonicalCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[][] estoque = {{3, 4}, {5}, {}};\n        System.out.println(estoque.length);\n        System.out.println(estoque[0].length);\n        System.out.println(estoque[1][0]);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 43
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 43
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "percorrer-matriz",
+      "type": "DEMO",
+      "title": "Respeite a largura de cada linha",
+      "message": "Preveja a soma de cada corredor, incluindo o que está vazio.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Cada linha tem seu próprio comprimento. O laço de fora entrega um corredor e o laço de dentro percorre as prateleiras daquele corredor. Reinicie o subtotal a cada linha."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "for (int[] corredor : estoque) {\nsubtotal += caixas;"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "percorrer-matriz",
+          "guide": [
+            "Identifique onde o subtotal volta a zero.",
+            "Execute e veja o total do corredor vazio."
+          ],
+          "canonicalCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[][] estoque = {{3, 4}, {5}, {}};\n        System.out.println(estoque.length);\n        System.out.println(estoque[0].length);\n        System.out.println(estoque[1][0]);\n        for (int[] corredor : estoque) {\n            int subtotal = 0;\n            for (int caixas : corredor) {\n                subtotal += caixas;\n            }\n            System.out.println(subtotal);\n        }\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 9,
+                "startColumn": 1,
+                "endLineNumber": 12,
+                "endColumn": 36
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 9,
+                "startColumn": 1,
+                "endLineNumber": 12,
+                "endColumn": 36
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "imprimir-matriz",
+      "type": "DEMO",
+      "title": "Exiba o conteúdo das linhas",
+      "message": "Como aparece uma matriz quando a impressão inclui os vetores de cada linha?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`Arrays.deepToString` percorre os vetores aninhados ao montar texto. Para comparar o conteúdo aninhado, a API oferece `Arrays.deepEquals`."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(Arrays.deepToString(estoque));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "imprimir-matriz",
+          "guide": [
+            "Observe como a impressão nova recebe a matriz inteira.",
+            "Execute e encontre as três linhas na última saída."
+          ],
+          "canonicalCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[][] estoque = {{3, 4}, {5}, {}};\n        System.out.println(estoque.length);\n        System.out.println(estoque[0].length);\n        System.out.println(estoque[1][0]);\n        for (int[] corredor : estoque) {\n            int subtotal = 0;\n            for (int caixas : corredor) {\n                subtotal += caixas;\n            }\n            System.out.println(subtotal);\n        }\n        System.out.println(Arrays.deepToString(estoque));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 16,
+                "startColumn": 1,
+                "endLineNumber": 16,
+                "endColumn": 58
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 16,
+                "startColumn": 1,
+                "endLineNumber": 16,
+                "endColumn": 58
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "somar-corredores",
+      "type": "PRACTICE",
+      "title": "Some as prateleiras por corredor",
+      "message": "O painel precisa de um subtotal por corredor. Algumas linhas podem ter comprimentos diferentes ou estar vazias.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Trate três corredores com larguras diferentes.",
+            "O primeiro corredor vazio também produz um subtotal.",
+            "Sem corredores, devolva um vetor vazio."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Crie um vetor com uma posição para cada linha de `estoque`."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Dentro da passagem da linha `i`, some cada elemento a `subtotais[i]`."
+        }
+      ],
+      "practice": {
+        "id": "somar-corredores",
+        "instruction": "Devolva um vetor com a soma das prateleiras de cada corredor, na mesma ordem. As linhas fornecidas são vetores válidos. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(Arrays.toString(somarPorCorredor(new int[][] {{2, 3}, {}, {9}})));\n        System.out.println(Arrays.toString(somarPorCorredor(new int[][] {{}, {4, 1, 2}})));\n        System.out.println(Arrays.toString(somarPorCorredor(new int[0][])));\n    }\n\n    static int[] somarPorCorredor(int[][] estoque) {\n        return new int[estoque.length];\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 11,
+            "startColumn": 1,
+            "endLineNumber": 11,
+            "endColumn": 40
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "[5, 0, 9]",
+            "[0, 7]",
+            "[]"
+          ]
+        },
+        "feedback": {
+          "success": "Cada corredor recebeu o próprio subtotal, inclusive os corredores vazios."
+        }
+      }
+    },
+    {
+      "id": "conferir-matrizes",
+      "type": "PRACTICE",
+      "title": "Compare dois relatórios por linha",
+      "message": "A conferência usa o conteúdo dos corredores e a ordem de suas prateleiras, incluindo posições e linhas vazias.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Linhas criadas separadamente podem ter o mesmo conteúdo.",
+            "A ordem dentro da linha é relevante.",
+            "A presença de uma linha vazia também faz parte da matriz."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use a versão de igualdade da API que percorre os vetores aninhados."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Passe as duas matrizes inteiras para `Arrays.deepEquals`."
+        }
+      ],
+      "practice": {
+        "id": "conferir-matrizes",
+        "instruction": "Compare a estrutura e o conteúdo aninhado dos dois relatórios. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(conferem(new int[][] {{4}, {}}, new int[][] {{4}, {}}));\n        System.out.println(conferem(new int[][] {{4, 5}}, new int[][] {{5, 4}}));\n        System.out.println(conferem(new int[][] {{4}, {}}, new int[][] {{4}}));\n    }\n\n    static boolean conferem(int[][] esperado, int[][] recebido) {\n        return false;\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 11,
+            "startColumn": 1,
+            "endLineNumber": 11,
+            "endColumn": 22
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        "feedback": {
+          "success": "A comparação considerou as linhas, a ordem e os elementos internos."
+        }
+      }
+    }
+  ]
+}

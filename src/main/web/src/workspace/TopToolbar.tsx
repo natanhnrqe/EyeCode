@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ChevronDown, Play } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChevronDown, Play } from 'lucide-react';
 import { bridge } from '../bridge/EyeCodeBridge';
 import type { RecentProject, RunState } from './protocol';
 import ToolbarCoffee from './assets/tb-coffee.svg';
@@ -27,6 +27,7 @@ type Props = {
   runAvailable: boolean;
   lessonMainClass?: string;
   learnBack?: { label: string; disabled: boolean; onBack(): void };
+  onOpenLearnDocumentation?(): void;
   challenge?: {
     className: string;
     operation: string | null;
@@ -54,7 +55,7 @@ type Props = {
   onWindowAction(action: 'windowMinimize' | 'windowToggleMaximize' | 'windowClose'): void;
 };
 
-export function TopToolbar({ learnMode = false, projectName, projectPath, branch, recentProjects, runState, runAvailable, lessonMainClass, learnBack, challenge, onNewProject, onOpenProject, onNewFile, onOpenRecentProject, onRemoveRecentProject, onWelcome, welcomeDisabled, onRun, onRerun, onStop, onSelectConfiguration, onOpenSearch, onOpenSettings, onWindowAction }: Props) {
+export function TopToolbar({ learnMode = false, projectName, projectPath, branch, recentProjects, runState, runAvailable, lessonMainClass, learnBack, onOpenLearnDocumentation, challenge, onNewProject, onOpenProject, onNewFile, onOpenRecentProject, onRemoveRecentProject, onWelcome, welcomeDisabled, onRun, onRerun, onStop, onSelectConfiguration, onOpenSearch, onOpenSettings, onWindowAction }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [maximized, setMaximized] = useState(false);
@@ -185,6 +186,8 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
     <div className="toolbar-actions">
       {learnBack && <button type="button" className="toolbar-learn-back" onClick={learnBack.onBack} disabled={learnBack.disabled}
         title={learnBack.label} aria-label={learnBack.label}><ArrowLeft size={15} aria-hidden="true" /><span>{learnBack.label}</span></button>}
+      {learnMode && onOpenLearnDocumentation && <button type="button" className="toolbar-icon" onClick={onOpenLearnDocumentation}
+        title="Documentação" aria-label="Documentação"><BookOpen size={16} aria-hidden="true" /></button>}
       {challenge ? <>
         <span className={`toolbar-challenge-save${challenge.saved ? ' is-saved' : ''}`} role="status">
           {challenge.saved ? 'Salvo' : 'Salvando…'}

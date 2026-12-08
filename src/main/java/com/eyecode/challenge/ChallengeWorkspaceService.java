@@ -27,7 +27,8 @@ public final class ChallengeWorkspaceService {
     private static final String COMPLETION_FILE = ".eyecode/completed";
     private static final Map<String, String> CONSOLE_CHALLENGE_DATA = Map.of(
             "painel-da-oficina", "DadosDaOficina",
-            "catalogo-do-clube", "DadosDoCatalogo");
+            "catalogo-do-clube", "DadosDoCatalogo",
+            "estoque-por-corredores", "DadosDoEstoque");
     private static final List<TemperatureCase> TEMPERATURE_CASES = List.of(
             new TemperatureCase("convertsFreezingPoint", "Ponto de congelamento", 0.0, 32.0),
             new TemperatureCase("convertsBoilingPoint", "Ponto de ebulição", 100.0, 212.0),

@@ -2,6 +2,7 @@
 # Um identificador por linha; linhas iniciadas com # são ignoradas.
 
 java/jdk/fundamentos/variables
+java/jdk/fundamentos/arrays
 java/jdk/fundamentos/classes
 java/jdk/fundamentos/interfaces
 java/jdk/fundamentos/records

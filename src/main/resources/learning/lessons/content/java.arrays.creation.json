@@ -1,0 +1,157 @@
+{
+  "id": "java.arrays.creation",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Criação de Arrays",
+  "steps": [
+    {
+      "id": "iniciar-posicoes",
+      "type": "DEMO",
+      "title": "Reserve posições",
+      "message": "Quais valores aparecem em um vetor de inteiros e em um vetor de referências recém-criados?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`new int[3]` reserva três posições de inteiros, inicialmente com zero. `new String[2]` reserva duas referências inicialmente com `null`. `Arrays.toString` mostra as posições na saída."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "int[] vagas = new int[3];\nString[] nomes = new String[2];"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "iniciar-posicoes",
+          "guide": [
+            "Compare o tipo dos elementos nos dois vetores.",
+            "Execute e confira os valores iniciais."
+          ],
+          "canonicalCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[] vagas = new int[3];\n        String[] nomes = new String[2];\n        System.out.println(Arrays.toString(vagas));\n        System.out.println(Arrays.toString(nomes));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 40
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 40
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inicializador",
+      "type": "DEMO",
+      "title": "Comece com os valores conhecidos",
+      "message": "Qual tamanho o Java escolhe ao receber três valores no inicializador?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Um inicializador entre chaves já fornece os elementos na ordem dada. Escreva `int[] valores = {2, 4, 6}` em uma declaração. Use `new int[] {2, 4, 6}` quando a criação for parte de outra expressão."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(Arrays.toString(new int[] {2, 4, 6}));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "inicializador",
+          "guide": [
+            "Conte os valores do novo vetor.",
+            "Execute e confirme a ordem de suas posições."
+          ],
+          "canonicalCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        int[] vagas = new int[3];\n        String[] nomes = new String[2];\n        System.out.println(Arrays.toString(vagas));\n        System.out.println(Arrays.toString(nomes));\n        System.out.println(Arrays.toString(new int[] {2, 4, 6}));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 9,
+                "startColumn": 1,
+                "endLineNumber": 9,
+                "endColumn": 66
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 9,
+                "startColumn": 1,
+                "endLineNumber": 9,
+                "endColumn": 66
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reservar-lugares",
+      "type": "PRACTICE",
+      "title": "Reserve posições para pedidos",
+      "message": "O atendimento precisa de um contador inteiro inicialmente zerado para cada pedido da lista.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Reserve três posições para três pedidos.",
+            "Reserve uma única posição.",
+            "O caso com zero pedidos gera um vetor vazio."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use `pedidos` como tamanho na criação."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "O valor inicial das posições de `int[]` já é zero."
+        }
+      ],
+      "practice": {
+        "id": "reservar-lugares",
+        "instruction": "Devolva um vetor com `pedidos` posições de inteiros. A quantidade recebida é sempre maior ou igual a zero. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "import java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(Arrays.toString(reservar(3)));\n        System.out.println(Arrays.toString(reservar(1)));\n        System.out.println(Arrays.toString(reservar(0)));\n    }\n\n    static int[] reservar(int pedidos) {\n        return new int[0];\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 11,
+            "startColumn": 1,
+            "endLineNumber": 11,
+            "endColumn": 27
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "[0, 0, 0]",
+            "[0]",
+            "[]"
+          ]
+        },
+        "feedback": {
+          "success": "O vetor recebeu a capacidade de cada pedido, inclusive zero."
+        }
+      }
+    }
+  ]
+}

@@ -9,12 +9,13 @@ officialDocs:
   label: API java.util.Arrays
   url: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html
 related:
+  - java/jdk/fundamentos/arrays
   - java/jdk/java.util/list
   - java/jdk/java.util/objects
   - java/jdk/java.util/stream
 ---
 
-> [!INFO] `Arrays` é a classe estática de apoio a **arrays**: ordenar, buscar, copiar, preencher, comparar e converter para `List`/`Stream`. A maioria dos métodos **altera o próprio array** (devolve `void`) e todos exigem o array ordenado quando fazem busca binária.
+> [!INFO] `java.util.Arrays` reúne métodos estáticos para ordenar, buscar, copiar e comparar arrays. `sort` e `fill` alteram o array recebido. `copyOf` cria outro array.
 
 ## Visão geral
 
@@ -27,7 +28,7 @@ List<String> l = Arrays.asList("a", "b");           // view de tamanho fixo
 Stream<Integer> s = Arrays.stream(new Integer[]{1, 2});  // Stream<Integer>
 ```
 
-Os primitivos têm sobrecargas próprias (`sort(int[])`, `binarySearch(int[], int)`) — mais rápidas que as genéricas.
+Os tipos primitivos têm sobrecargas próprias, como `sort(int[])` e `binarySearch(int[], int)`.
 
 ## Assinaturas
 
@@ -66,7 +67,7 @@ Arrays.sort(nomes, Comparator.reverseOrder());
 System.out.println(Arrays.toString(nomes));       // [bia, ana]
 ```
 
-Armadilha: `binarySearch` **só é válido em array ordenado** pelo mesmo critério — num array desordenado ele devolve um índice qualquer, sem sinal de erro.
+Ordene o array pelo mesmo critério antes de usar `binarySearch`. Em uma entrada desordenada, o resultado é indefinido. Quando há duplicatas, qualquer índice do valor procurado pode ser devolvido. Use o sinal negativo para reconhecer ausência e aplique `-resultado - 1` para recuperar o ponto de inserção.
 
 ## Copiar e preencher
 
@@ -84,9 +85,9 @@ System.out.println(Arrays.equals(new int[]{1, 2}, new int[]{1, 2}));   // true
 System.out.println(Arrays.toString(new int[]{1, 2}));                  // [1, 2]
 ```
 
-`copyOf` cria um **array novo** (cópia de verdade); o original não muda.
+`copyOf` cria um array novo. Para elementos de referência, as posições copiadas continuam apontando para os mesmos objetos.
 
-**Armadilha:** ao crescer, `copyOf` preenche com `0`/`null` — é valor padrão, não dado novo.
+Ao ampliar o array, `copyOf` preenche as posições adicionais com o valor padrão do tipo. Por exemplo, `int[]` usa `0`, `boolean[]` usa `false` e arrays de referências usam `null`.
 
 ## Converter entre array e coleção
 
@@ -127,7 +128,7 @@ System.out.println(l.size());          // 1
 ```java
 int[] a = {1, 2};
 int[] b = {1, 2};
-System.out.println(a == b);                 // false — compara endereço
+System.out.println(a == b);                 // false — compara referências
 System.out.println(Arrays.equals(a, b));    // true — compara conteúdo
 System.out.println(Arrays.deepEquals(new int[][]{{1}}, new int[][]{{1}})); // true
 ```
@@ -143,9 +144,9 @@ System.out.println(original);         // [3, 1, 2] (se era cópia independente)
 
 ## Profundidade
 
-**Algoritmos e complexidade:** arrays primitivos usam quicksort de pivô duplo (O(n log n) médio); objetos genéricos usam **TimSort**, estável, também O(n log n). `binarySearch` é O(log n) e depende do contrato de ordenação — inclusive do `Comparator` usado na hora de ordenar.
+**Ordenação e busca.** A API garante ordenação estável de arrays de objetos. A busca binária reduz o intervalo a cada comparação e usa o critério empregado na ordenação. Os algoritmos de ordenação usados por uma implementação do JDK aparecem nas notas da API.
 
-**`equals` profundo:** `Arrays.equals` compara elemento a elemento com `equals()` dos elementos — para `int[][]` ele compara as referências internas. `deepEquals`, `hashCode` e `toString` têm variantes "deep" que desmontam arrays aninhados recursivamente.
+**Igualdade, hash e texto em matrizes.** Em `int[][]`, `Arrays.equals` compara as referências das linhas. Use `deepEquals` para comparar elementos aninhados, `deepHashCode` para calcular o hash correspondente e `deepToString` para exibir seu conteúdo.
 
 **`asList` é view, não cópia:** o método é varargs, então recebe um array e devolve `List` que aponta para ele. Por isso `set` reflete no array e `add` é proibido — mudar o tamanho exigiria redimensionar o array de trás.
 

@@ -156,7 +156,7 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge, init
   const activeSplitResize = useRef<{ pointerId: number; splitPath: string; orientation: EditorGroupOrientation; bounds: DOMRect; separator: HTMLDivElement; pendingRatio: number | null; frame: number | null } | null>(null);
   const [activeSplitPath, setActiveSplitPath] = useState<string | null>(null);
   const [docsFullscreen, setDocsFullscreen] = useState(false);
-  const [lessonDocumentation, setLessonDocumentation] = useState<{ sessionId: string; page: DocumentationPage } | null>(null);
+  const [lessonDocumentation, setLessonDocumentation] = useState<{ sessionId?: string; page: DocumentationPage } | null>(null);
   const lessonDocumentationRequest = useRef(0);
   const shellWorkspace = useRef<HTMLDivElement>(null);
   const [editorSurfaceBounds, setEditorSurfaceBounds] = useState<EditorSurfaceBounds | null>(null);
@@ -228,7 +228,6 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge, init
 
   const openLessonDocumentation = useCallback(async (id: string) => {
     const sessionId = lessonSessionRef.current?.sessionId;
-    if (!sessionId) return;
     const request = ++lessonDocumentationRequest.current;
     const isCurrent = () => request === lessonDocumentationRequest.current && lessonSessionRef.current?.sessionId === sessionId;
     try {
@@ -241,10 +240,14 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge, init
     }
   }, [readDocumentationPage]);
 
-  function dismissLessonDocumentation() {
+  const dismissLessonDocumentation = useCallback(() => {
     lessonDocumentationRequest.current++;
     setLessonDocumentation(null);
-  }
+  }, []);
+
+  useEffect(() => {
+    if (mode !== 'LEARN') dismissLessonDocumentation();
+  }, [mode, dismissLessonDocumentation]);
 
   const loadChildren = useCallback((path: string, force = false): Promise<void> => {
     if (!force && childrenCache.current[path] !== undefined) return Promise.resolve();
@@ -801,6 +804,15 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge, init
     setMode('LEARN');
   }
 
+  function openLearnDocumentation() {
+    const topicId = learnNavigation.screen === 'TOPIC' ? learnNavigation.topicId : undefined;
+    const references = lessonSessionRef.current ? selectedLearnLesson?.documentationReferences
+      : lessonsCatalog?.categories.flatMap(category => category.topics).find(topic => topic.id === topicId)?.lessons
+        .flatMap(lesson => lesson.documentationReferences ?? []);
+    const articleId = references?.find(reference => reference.id)?.id ?? 'java/jdk/fundamentos/variables';
+    void openLessonDocumentation(articleId);
+  }
+
   async function returnToWelcome() {
     if (lessonControlsBusy) return;
     if (challenge) {
@@ -1021,7 +1033,7 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge, init
     ? undefined : activeDocument;
   const projectMode = mode === 'PROJECT';
   const docsFullscreenActive = docsFullscreen && !!guidePage;
-  const lessonGuidePage = lessonDocumentation && lessonDocumentation.sessionId === lessonSession?.sessionId
+  const lessonGuidePage = mode === 'LEARN' && lessonDocumentation && lessonDocumentation.sessionId === lessonSession?.sessionId
     ? lessonDocumentation.page : undefined;
   const fullscreenGuidePage = lessonGuidePage ?? (docsFullscreenActive ? guidePage : undefined);
   const openFullscreenDocumentation = lessonGuidePage ? openLessonDocumentation : openDocumentationPage;
@@ -1062,6 +1074,7 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge, init
 
   const toolbar = <TopToolbar learnMode={learnMode} projectName={projectMode || challenge ? workspace.project?.name : undefined} projectPath={projectMode ? workspace.project?.path : undefined} recentProjects={workspace.recentProjects} runState={runState} runAvailable={runAvailable}
     lessonMainClass={learnMode ? lessonMainClass : undefined}
+    onOpenLearnDocumentation={openLearnDocumentation}
     onNewProject={() => setNewProjectOpen(true)} onOpenProject={() => void openProject()} onNewFile={() => void newDocument()}
     onOpenRecentProject={path => void openProject(path)} onRemoveRecentProject={path => void removeRecentProject(path)}
     onWelcome={mode === 'WELCOME' ? undefined : () => void returnToWelcome()}
@@ -1375,7 +1388,7 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge, init
           onToggleFullscreen={closeFullscreenDocumentation} />
       </section>
       <button type="button" className="docs-immersive-exit" onClick={closeFullscreenDocumentation} autoFocus={!!lessonGuidePage}>
-        {lessonGuidePage ? 'Voltar à aula' : 'Sair da tela cheia'}
+        {lessonGuidePage ? lessonSession ? 'Voltar à aula' : 'Voltar às aulas' : 'Sair da tela cheia'}
       </button>
     </section>}
   </main>;

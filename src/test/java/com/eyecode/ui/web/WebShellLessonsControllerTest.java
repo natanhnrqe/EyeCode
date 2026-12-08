@@ -15,6 +15,19 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WebShellLessonsControllerTest {
+    @Test void linksTheRunnableArrayLessonsAndOptionalStockChallenge() {
+        var payload = WebShellLessonsController.catalogPayload(new ResourceLearningCatalog());
+        var java = maps(payload.get("categories")).getFirst();
+        var arrays = maps(java.get("topics")).stream().filter(topic -> "java.arrays".equals(topic.get("id")))
+                .findFirst().orElseThrow();
+        var lessons = maps(arrays.get("lessons"));
+        assertEquals(10, lessons.size());
+        assertTrue(lessons.stream().allMatch(lesson -> Boolean.TRUE.equals(lesson.get("executable"))));
+        assertEquals(List.of(Map.of("title", "Arrays em Java", "id", "java/jdk/fundamentos/arrays")),
+                lessons.getFirst().get("documentationReferences"));
+        assertEquals(List.of("estoque-por-corredores"), maps(arrays.get("challenges")).stream().map(item -> item.get("id")).toList());
+    }
+
     @Test void serializesCategoriesTopicsAndLessonDescriptors() {
         Map<String, Object> payload = WebShellLessonsController.catalogPayload(new ResourceLearningCatalog());
         List<Map<String, Object>> categories = maps(payload.get("categories"));

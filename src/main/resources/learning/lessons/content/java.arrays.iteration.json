@@ -1,0 +1,157 @@
+{
+  "id": "java.arrays.iteration",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Iteração em Arrays",
+  "steps": [
+    {
+      "id": "percorrer-indices",
+      "type": "DEMO",
+      "title": "Use o índice na leitura",
+      "message": "Quais pares de posição e valor aparecem na saída?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "O `for` começa com `i = 0`, executa enquanto `i < pontos.length` e incrementa `i` ao fim de cada passagem. A combinação `i` e `pontos[i]` dá posição e valor."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "for (int i = 0; i < pontos.length; i++) {\nSystem.out.println(i + \"=\" + pontos[i]);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "percorrer-indices",
+          "guide": [
+            "Siga `i` a partir da primeira posição.",
+            "Execute e veja os valores na ordem dos índices."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        int[] pontos = {4, 6, 9};\n        for (int i = 0; i < pontos.length; i++) {\n            System.out.println(i + \"=\" + pontos[i]);\n        }\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 53
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 53
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "percorrer-elementos",
+      "type": "DEMO",
+      "title": "Leia diretamente cada elemento",
+      "message": "O que a segunda passagem imprime quando recebe diretamente os valores?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "O `for-each` entrega os elementos em ordem. Em um `int[]`, a variável da passagem recebe uma cópia do inteiro. Para atualizar posições do vetor, use o índice."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "for (int ponto : pontos) {\nSystem.out.println(\"Valor \" + ponto);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "percorrer-elementos",
+          "guide": [
+            "Acompanhe `ponto` recebendo um valor por passagem.",
+            "Execute e compare a saída dos dois laços."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        int[] pontos = {4, 6, 9};\n        for (int i = 0; i < pontos.length; i++) {\n            System.out.println(i + \"=\" + pontos[i]);\n        }\n        for (int ponto : pontos) {\n            System.out.println(\"Valor \" + ponto);\n        }\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 50
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 50
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rotular-pontos",
+      "type": "PRACTICE",
+      "title": "Rotule cada medida pela posição",
+      "message": "O relatório precisa exibir a posição original de cada medida, começando no zero.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Preserve a ordem e os valores repetidos.",
+            "Conserve a posição zero com um valor negativo.",
+            "A lista vazia deixa apenas o título."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use o `for` por índice, pois cada rótulo inclui a posição."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Acrescente os fragmentos ao `StringBuilder` que já está no arquivo."
+        }
+      ],
+      "practice": {
+        "id": "rotular-pontos",
+        "instruction": "Antes de devolver o relatório, percorra as posições e acrescente um espaço e o par `índice=valor` para cada elemento. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(rotular(new int[] {4, 9, 4}));\n        System.out.println(rotular(new int[] {-2}));\n        System.out.println(rotular(new int[0]));\n    }\n\n    static String rotular(int[] pontos) {\n        StringBuilder linha = new StringBuilder(\"Pontos\");\n        return linha.toString();\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 9,
+            "startColumn": 1,
+            "endLineNumber": 10,
+            "endColumn": 33
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "Pontos 0=4 1=9 2=4",
+            "Pontos 0=-2",
+            "Pontos"
+          ]
+        },
+        "feedback": {
+          "success": "O relatório exibiu cada posição com seu valor em ordem."
+        }
+      }
+    }
+  ]
+}

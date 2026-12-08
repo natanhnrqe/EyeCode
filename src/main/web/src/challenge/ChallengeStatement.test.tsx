@@ -156,7 +156,7 @@ test('algorithms and data structures topics are covered by challenges with instr
   const dataStructures = CHALLENGE_CATALOG.filter(item => item.trackId === 'algorithms-data-structures');
   const track = CHALLENGE_TRACKS.find(item => item.id === 'algorithms-data-structures');
   expect(track).toBeDefined();
-  expect(dataStructures.length).toBe(12);
+  expect(dataStructures.length).toBe(13);
   for (const topic of track!.topics) {
     expect(dataStructures.some(item => item.topicId === topic.id), `${topic.title} has a challenge`).toBe(true);
   }

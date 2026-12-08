@@ -1,4 +1,47 @@
 {
+  "estoque-por-corredores": {
+    "descriptionMarkdown": "# Estoque por corredores",
+    "statement": {
+      "instructions": "O depósito precisa de um relatório das caixas em suas prateleiras. Escreva o programa de console em **EstoquePorCorredores.java**. Os dados de entrada estão em **DadosDoEstoque.java**. `caixasPorCorredor` tem uma linha por corredor e cada posição interna guarda a quantidade de caixas de uma prateleira. `totalProcurado` indica o subtotal que a equipe quer localizar.\n\nUse **Conferir passos** para testar o relatório com outros estoques. Para ver o relatório com os dados iniciais, use **Executar classe principal** em **Opções do desafio**.",
+      "examples": [
+        {
+          "input": "Corredor 0: [4, 1, 3]\nCorredor 1: [2, 5]\nCorredor 2: []\nTotal procurado: 8",
+          "output": "Prateleiras: [3, 2, 0]\nTotais: [8, 7, 0]\nGeral: 15"
+        }
+      ],
+      "constraints": [
+        "Os índices de corredores começam em zero. Cada linha é um array válido e pode estar vazia.",
+        "O estoque pode ter zero corredores. As quantidades são não negativas e os totais dos casos cabem em int.",
+        "Exiba uma linha por rótulo. Para os vetores do relatório, use o formato [valor, valor] ou [] quando estiverem vazios."
+      ]
+    },
+    "steps": {
+      "countsShelves": {
+        "title": "Conte corredores e prateleiras",
+        "instruction": "Conte as linhas da matriz e registre o comprimento de cada linha na ordem em que ela aparece. Para o estoque inicial, exiba **Corredores: 3** e **Prateleiras: [3, 2, 0]**."
+      },
+      "totalsInventory": {
+        "title": "Some o estoque",
+        "instruction": "Produza um subtotal para cada corredor e um total geral. Um corredor sem prateleiras contribui com zero. Para o estoque inicial, mostre **Totais: [8, 7, 0]** e **Geral: 15**."
+      },
+      "findsFirstCorridor": {
+        "title": "Localize o primeiro corredor",
+        "instruction": "Procure `totalProcurado` nos subtotais em ordem de corredor. Use o primeiro índice correspondente ou `-1` para ausência. Para o estoque inicial, mostre **Primeiro corredor: 0**."
+      },
+      "findsLargestCorridor": {
+        "title": "Encontre o corredor com maior subtotal",
+        "instruction": "No empate, escolha o primeiro corredor. Use `-1` para o índice e `0` para o total quando o depósito estiver sem corredores. Para o estoque inicial, mostre **Maior corredor: 0** e **Maior total: 8**."
+      },
+      "sortsTotals": {
+        "title": "Ordene uma cópia dos subtotais",
+        "instruction": "Guarde a ordem original e ordene uma cópia em ordem crescente. Preserve os dados das prateleiras. Para o estoque inicial, mostre **Ordenados: [0, 7, 8]** e **Originais: [8, 7, 0]**."
+      },
+      "findsInOrderedTotals": {
+        "title": "Confira a presença na lista ordenada",
+        "instruction": "Faça uma busca binária por `totalProcurado` nos subtotais ordenados. Mostre **Existe ordenado: true** quando o valor existir e **Existe ordenado: false** nos demais casos. A presença basta quando houver repetição."
+      }
+    }
+  },
   "catalogo-do-clube": {
     "descriptionMarkdown": "# Catálogo do clube de leitura",
     "statement": {

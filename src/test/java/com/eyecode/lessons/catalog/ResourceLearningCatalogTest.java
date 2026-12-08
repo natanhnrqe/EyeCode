@@ -54,7 +54,7 @@ class ResourceLearningCatalogTest {
         var catalog = new ResourceLearningCatalog();
         var documentation = new DocumentationContentRepository();
         var publishedIds = documentation.catalogIdentifiers();
-        for (String topic : List.of("java.fundamentals", "java.strings")) {
+        for (String topic : List.of("java.fundamentals", "java.strings", "java.arrays")) {
             for (var lesson : catalog.lessonsForTopic(topic)) {
                 assertFalse(lesson.documentationReferences().isEmpty(), lesson.id());
                 for (var reference : lesson.documentationReferences()) {
@@ -71,6 +71,8 @@ class ResourceLearningCatalogTest {
         var unicode = catalog.lesson("java.strings.unicode").orElseThrow().documentationReferences();
         assertEquals("java/jdk/java.lang/string", unicode.getFirst().id());
         assertTrue(unicode.stream().anyMatch(reference -> reference.url().endsWith("/Normalizer.html")));
+        var arrays = catalog.lesson("java.arrays.creation").orElseThrow().documentationReferences();
+        assertEquals("java/jdk/fundamentos/arrays", arrays.getFirst().id());
     }
 
     @Test void rejectsDuplicateCategoryIds() {

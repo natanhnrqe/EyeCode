@@ -246,6 +246,42 @@ class WebShellLessonRunDiagnosticsIntegrationTest {
         }
     }
 
+    @Test
+    void verifiesJaggedMatrixTotalsThroughTheLessonRuntime() throws Exception {
+        var surface = new CapturingSurface();
+        var controller = WebShellWorkspaceComposition.create(surface, target -> { }, WebShellNativeUi.unavailable());
+        try {
+            var session = lessonRequest(surface, "session/start", Map.of("lessonId", "java.arrays.matrices"));
+            String sessionId = (String) session.payload().get("sessionId");
+            for (int index = 0; index < 3; index++) {
+                assertEquals(true, session.payload().get("canRunExample"));
+                session = lessonRequest(surface, "session/next", Map.of("sessionId", sessionId));
+            }
+            assertEquals("PRACTICE", session.payload().get("phase"));
+            var practice = (Map<?, ?>) session.payload().get("practice");
+            assertEquals("somar-corredores", practice.get("id"));
+            var file = (Map<?, ?>) ((List<?>) practice.get("files")).getFirst();
+            String source = ((String) file.get("starterCode")).replace("return new int[estoque.length];", """
+                    int[] totais = new int[estoque.length];
+                    for (int linha = 0; linha < estoque.length; linha++) {
+                        for (int caixas : estoque[linha]) totais[linha] += caixas;
+                    }
+                    return totais;
+                    """);
+            var attempt = practiceAttempt(sessionId, "somar-corredores", source);
+            assertEquals("RUN_REQUIRED", verificationStatus(surface, attempt));
+            var run = WebShellEnvelope.request("run", "run", "arrays-jagged-matrix", attempt);
+            assertEquals(true, surface.handler("run", "run").handle(run).payload().get("started"));
+            assertTrue(surface.finishedLatch.await(30, TimeUnit.SECONDS));
+            assertEquals("SUCCESS", verificationStatus(surface, attempt));
+            assertEquals(4, lessonRequest(surface, "session/practiceGuide", attempt).payload().get("completedSteps"));
+            var next = lessonRequest(surface, "session/next", Map.of("sessionId", sessionId));
+            assertEquals("conferir-matrizes", ((Map<?, ?>) next.payload().get("practice")).get("id"));
+        } finally {
+            controller.close();
+        }
+    }
+
     private static Map<String, Object> practiceAttempt(String sessionId, String practiceId, String source) {
         var payload = new LinkedHashMap<>(request("snapshot", source).payload());
         payload.put("sessionId", sessionId);

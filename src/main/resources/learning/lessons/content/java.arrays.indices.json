@@ -1,0 +1,161 @@
+{
+  "id": "java.arrays.indices",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Índices e comprimento",
+  "steps": [
+    {
+      "id": "ler-tamanho",
+      "type": "DEMO",
+      "title": "Conte as posições",
+      "message": "Qual setor está no índice zero? Quantas posições o vetor tem?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A primeira posição é `0`. A propriedade `length` dá a quantidade de posições do vetor. Os índices válidos vão de zero até `length - 1`."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "System.out.println(setores[0]);\nSystem.out.println(setores.length);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "ler-tamanho",
+          "guide": [
+            "Localize o primeiro elemento no inicializador.",
+            "Execute e compare o conteúdo com o tamanho exibido."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String[] setores = {\"Entrada\", \"Fundo\", \"Saída\"};\n        System.out.println(setores[0]);\n        System.out.println(setores.length);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 44
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 44
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trocar-posicao",
+      "type": "DEMO",
+      "title": "Atualize a última posição",
+      "message": "Que valor aparece ao ler a última posição depois da atribuição?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Atribuir a `setores[setores.length - 1]` atualiza aquele elemento. O vetor mantém seu tamanho. Em um vetor vazio, a leitura de qualquer posição produziria `ArrayIndexOutOfBoundsException`."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "setores[setores.length - 1] = \"Pátio\";\nSystem.out.println(setores[setores.length - 1]);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "trocar-posicao",
+          "guide": [
+            "Calcule `length - 1` para o vetor de três elementos.",
+            "Execute e leia o setor que ocupou essa posição."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        String[] setores = {\"Entrada\", \"Fundo\", \"Saída\"};\n        System.out.println(setores[0]);\n        System.out.println(setores.length);\n        setores[setores.length - 1] = \"Pátio\";\n        System.out.println(setores[setores.length - 1]);\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 57
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 57
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "consultar-setor",
+      "type": "PRACTICE",
+      "title": "Consulte a posição na lista de setores",
+      "message": "O painel pode receber um índice negativo ou um índice acima dos limites. Nesses casos, ele informa que a posição está fora do intervalo.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Leia o último setor de uma lista de três posições.",
+            "Leia a primeira posição de uma lista com apenas um setor.",
+            "Use a resposta prevista para índice negativo.",
+            "Trate o índice igual ao tamanho.",
+            "Uma lista vazia também pode chegar ao painel."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "A condição de erro combina `indice < 0` e `indice >= setores.length` com `||`."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Quando a condição dá falso, a posição pode ser lida com colchetes."
+        }
+      ],
+      "practice": {
+        "id": "consultar-setor",
+        "instruction": "Devolva o setor da posição solicitada quando o índice for válido. Em qualquer outro caso, devolva `fora do intervalo`. Execute e use **Conferir saída**.",
+        "file": {
+          "id": "main",
+          "name": "Main.java",
+          "language": "java",
+          "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(consultar(new String[] {\"A\", \"B\", \"C\"}, 2));\n        System.out.println(consultar(new String[] {\"Passeio\"}, 0));\n        System.out.println(consultar(new String[] {\"A\"}, -1));\n        System.out.println(consultar(new String[] {\"A\"}, 1));\n        System.out.println(consultar(new String[0], 0));\n    }\n\n    static String consultar(String[] setores, int indice) {\n        return \"fora do intervalo\";\n    }\n}\n",
+          "readOnly": false,
+          "editableRange": {
+            "startLineNumber": 11,
+            "startColumn": 1,
+            "endLineNumber": 11,
+            "endColumn": 36
+          }
+        },
+        "expectedOutput": {
+          "requiredLines": [
+            "C",
+            "Passeio",
+            "fora do intervalo",
+            "fora do intervalo",
+            "fora do intervalo"
+          ]
+        },
+        "feedback": {
+          "success": "A consulta tratou os limites e leu as posições válidas."
+        }
+      }
+    }
+  ]
+}
