@@ -23,6 +23,7 @@ export type LearningTopic = {
   categoryId: string;
   roadmapSections: LearningRoadmapSection[];
   lessons: LessonDescriptor[];
+  challenges?: { id: string; title: string; summary: string; estimatedMinutes: number }[];
 };
 export type LearningCategory = { id: string; title: string; description: string; topics: LearningTopic[] };
 export type LessonsCatalog = { categories: LearningCategory[] };

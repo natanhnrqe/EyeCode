@@ -6,11 +6,16 @@ import type { ChallengeWorkspaceData } from './types';
 
 type Props = {
   challengeId: string;
+  backLabel?: string;
+  completedLessonIds?: ReadonlySet<string>;
+  onLessonCompleted?(id: string): void;
+  onOpenChallenges?(): void;
   onBack(): void;
   onWelcome(): void;
 };
 
-export function ChallengeArena({ challengeId, onBack, onWelcome }: Props): React.ReactElement {
+export function ChallengeArena({ challengeId, backLabel, onBack, onWelcome, onOpenChallenges = onBack,
+  completedLessonIds, onLessonCompleted }: Props): React.ReactElement {
   const [environment, setEnvironment] = useState<ChallengeWorkspaceData | null>(null);
   const [error, setError] = useState('');
   const [left, setLeft] = useState(false);
@@ -38,21 +43,26 @@ export function ChallengeArena({ challengeId, onBack, onWelcome }: Props): React
     () => (environment ? {
       ...environment,
       id: challengeId,
+      backLabel,
       onExit: onBack,
       onWelcome,
       onLeave: () => setLeft(true)
     } : null),
-    [challengeId, environment, onBack, onWelcome]);
+    [challengeId, environment, backLabel, onBack, onWelcome]);
 
+  const goBack = <button type="button" className="quiet-action" onClick={onBack}>{backLabel ?? 'Voltar aos desafios'}</button>;
   if (error) return <main className="challenge-arena-gate">
     <p role="alert">{error}</p>
     <button type="button" className="quiet-action" onClick={() => setAttempt(value => value + 1)}>Tentar novamente</button>
-    <button type="button" className="quiet-action" onClick={onBack}>Voltar aos desafios</button>
+    {goBack}
   </main>;
-  if (left) return <Workspace key={challengeId} challenge={null} onOpenChallenges={onBack} onReturnToWelcome={onWelcome} />;
+  if (left) return <Workspace key={challengeId} challenge={null} onOpenChallenges={onOpenChallenges}
+    onReturnToWelcome={onWelcome} completedLessonIds={completedLessonIds} onLessonCompleted={onLessonCompleted} />;
   if (!context) return <main className="challenge-arena-gate" aria-busy="true">
     <span className="challenge-spinner" aria-hidden="true" />
     <p>Preparando o ambiente do desafio...</p>
+    {goBack}
   </main>;
-  return <Workspace key={challengeId} challenge={context} onOpenChallenges={onBack} />;
+  return <Workspace key={challengeId} challenge={context} onOpenChallenges={onOpenChallenges}
+    completedLessonIds={completedLessonIds} onLessonCompleted={onLessonCompleted} />;
 }

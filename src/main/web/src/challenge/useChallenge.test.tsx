@@ -4,6 +4,7 @@ import { act, createElement } from 'react';
 import type React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { bridge } from '../bridge/EyeCodeBridge';
+import { ChallengeRightPanel } from './ChallengeRightPanel';
 import { useChallenge } from './useChallenge';
 import type { ChallengeWorkspaceData } from './types';
 
@@ -103,4 +104,39 @@ test('cancels the running suite and displays the Java cancellation response', as
   expect(bridge.request).toHaveBeenCalledWith('challenges', 'stop', { id: 'ano-bissexto' });
   expect(view.querySelector('[data-testid="operation"]')?.textContent).toBe('');
   expect(view.querySelector('[data-testid="report"]')?.textContent).toContain('interrompida');
+});
+
+test('guided steps show the individual results from the challenge runner', async () => {
+  const guided: ChallengeWorkspaceData = {
+    ...environment,
+    challenge: { id: 'painel-da-oficina', title: 'Painel da oficina', descriptionMarkdown: '' },
+    tests: [
+      { id: 'OfficeTest#printsOpening', name: 'Abra o painel', instruction: 'Mostre o título no console.' },
+      { id: 'OfficeTest#buildsBadge', name: 'Monte o crachá', instruction: 'Use a letra da turma e o nome.' }
+    ]
+  };
+  const save = vi.fn(async () => true);
+  vi.mocked(bridge.request).mockResolvedValue({
+    tests: [{ ...guided.tests[0], status: 'success' }, { ...guided.tests[1], status: 'failure' }]
+  } as never);
+  function GuidedChallenge() {
+    const controller = useChallenge(guided, save)!;
+    return <ChallengeRightPanel controller={controller} runBlocked={false} onRun={() => void controller.submitChallenge()}
+      onCollapse={() => {}} onOpenDocumentation={() => {}} />;
+  }
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+  act(() => root!.render(<GuidedChallenge />));
+
+  const guide = container.querySelector('[aria-label="Passos do desafio"]')!;
+  expect(guide.querySelectorAll('[aria-label="Pendente"]')).toHaveLength(2);
+  expect(guide.textContent).toContain(guided.tests[1].instruction);
+  await act(async () => { guide.querySelector('button')?.click(); });
+  expect(save).toHaveBeenCalledOnce();
+  expect(bridge.request).toHaveBeenCalledWith('challenges', 'run', { id: 'painel-da-oficina' }, { timeoutMs: 190000 });
+  const rows = guide.querySelectorAll('li');
+  expect(rows[0].querySelector('[aria-label="Aprovado"]')).not.toBeNull();
+  expect(rows[1].querySelector('[aria-label="Falhou"]')).not.toBeNull();
+  expect(guide.querySelector('[role="status"]')?.textContent).toContain('1 de 2');
 });

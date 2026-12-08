@@ -7,6 +7,7 @@ export type ChallengeTestCase = {
   name: string;
   input?: string;
   expectedOutput?: string;
+  instruction?: string;
 };
 
 export type TestResult = ChallengeTestCase & {

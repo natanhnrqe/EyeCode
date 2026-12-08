@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronRight, Circle, CircleCheck, CircleMinus, CircleX, LoaderCircle, Play } from 'lucide-react';
+import { parseInline } from '../learning/Markdown';
 import { panelIdFor, tabIdFor, useAriaTabs } from '../workspace/ariaTabs';
 import { ChallengeStatement } from './ChallengeStatement';
 import type { ChallengeController, ChallengeTab, TestResult } from './types';
@@ -16,6 +17,9 @@ const TAB_IDS: ChallengeTab[] = ['statement', 'tests'];
 
 export function ChallengeRightPanel({ controller, onCollapse, onRun, runBlocked, onOpenDocumentation }: Props) {
   const { challenge, activeTab, error, operation, run, selectTab, summary, tests } = controller;
+  const steps = tests.filter(test => test.instruction);
+  const validationError = error || run?.errorMessage;
+  const runDisabled = runBlocked || !!operation || !tests.length;
   const tabs = useAriaTabs<ChallengeTab>({
     listId: TAB_LIST_ID,
     label: 'Seções do desafio',
@@ -47,7 +51,21 @@ export function ChallengeRightPanel({ controller, onCollapse, onRun, runBlocked,
       hidden={activeTab !== 'statement'}>
       <h2 className="challenge-statement-meta">{challenge.title}</h2>
       <ChallengeStatement challenge={challenge} onOpenDocumentation={onOpenDocumentation}
-        testCases={tests.length > 0 && <details className="challenge-case-preview" open>
+        testCases={steps.length > 0 ? <section className="challenge-statement-section challenge-guided-steps" aria-label="Passos do desafio">
+          <h3>Passos do desafio</h3>
+          <div className="challenge-tests-toolbar">
+            <button type="button" className="challenge-run-button" disabled={runDisabled} onClick={onRun}>
+              <Play size={13} aria-hidden /> Conferir passos
+            </button>
+            <p className="challenge-summary" role="status">
+              {steps.filter(step => step.status === 'success').length} de {steps.length} aprovados
+            </p>
+          </div>
+          {validationError && <p className="challenge-test-error" role="alert">{validationError}</p>}
+          <ol className="challenge-test-list">
+            {steps.map((step, index) => <ChallengeTestRow key={step.id} test={step} stepNumber={index + 1} />)}
+          </ol>
+        </section> : tests.length > 0 && <details className="challenge-case-preview" open>
           <summary>
             <span>Casos de teste</span>
             <span className="challenge-case-count">{summary.passed} / {summary.total}</span>
@@ -64,7 +82,7 @@ export function ChallengeRightPanel({ controller, onCollapse, onRun, runBlocked,
       id={panelIdFor(TAB_LIST_ID, 'tests')} aria-labelledby={tabIdFor(TAB_LIST_ID, 'tests')}
       hidden={activeTab !== 'tests'}>
       <div className="challenge-tests-toolbar">
-        <button type="button" className="challenge-run-button" disabled={runBlocked || !!operation || !tests.length}
+        <button type="button" className="challenge-run-button" disabled={runDisabled}
           onClick={onRun}>
           <Play size={13} aria-hidden />
           Executar testes
@@ -72,7 +90,7 @@ export function ChallengeRightPanel({ controller, onCollapse, onRun, runBlocked,
         <p className="challenge-summary">{summary.passed} de {summary.total} aprovados</p>
       </div>
       {tests.length === 0 && <p className="challenge-summary">A suíte JUnit deste desafio ainda está em preparação.</p>}
-      {(error || run?.errorMessage) && <p className="challenge-test-error" role="alert">{error || run?.errorMessage}</p>}
+      {validationError && <p className="challenge-test-error" role="alert">{validationError}</p>}
       <ul className="challenge-test-list">
         {tests.map(test => <ChallengeTestRow key={test.id} test={test} />)}
       </ul>
@@ -80,11 +98,12 @@ export function ChallengeRightPanel({ controller, onCollapse, onRun, runBlocked,
   </aside>;
 }
 
-function ChallengeTestRow({ test }: { test: TestResult }) {
+function ChallengeTestRow({ test, stepNumber }: { test: TestResult; stepNumber?: number }) {
   return <li className="challenge-test-row">
     <ChallengeTestStatus status={test.status} />
     <div className="challenge-test-copy">
-      <span className="challenge-test-name">{test.name}</span>
+      <span className="challenge-test-name">{stepNumber && stepNumber + '. '}{test.name}</span>
+      {stepNumber && test.instruction && <p>{parseInline(test.instruction)}</p>}
       {test.input && test.expectedOutput && <code>{test.input} → {test.expectedOutput}</code>}
       {test.status === 'failure' && (test.errorMessage || test.stackTrace) && <details className="challenge-stacktrace">
         <summary>{test.errorMessage || 'Detalhes da falha'}</summary>

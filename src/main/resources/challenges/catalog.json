@@ -260,6 +260,28 @@
   ],
   "challenges": [
     {
+      "id": "painel-da-oficina",
+      "title": "Painel da oficina",
+      "summary": "Monte um painel de console com crachá, inscrições, grupos, materiais e credenciamento.",
+      "tags": [
+        "Variáveis",
+        "Tipos",
+        "Operadores"
+      ],
+      "difficulty": "easy",
+      "trackId": "java-fundamentals",
+      "topicId": "types-variables",
+      "learningTopicId": "java.fundamentals",
+      "estimatedMinutes": 25,
+      "documentationReferences": [
+        {
+          "id": "java/jdk/fundamentos/variables",
+          "title": "Variáveis em Java",
+          "relevance": "Revise como declarar, ler e atualizar valores."
+        }
+      ]
+    },
+    {
       "id": "cnpj-validator",
       "title": "Validador de CNPJ",
       "summary": "Confira os dígitos verificadores e valide documentos com ou sem máscara.",

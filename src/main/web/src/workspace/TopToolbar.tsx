@@ -30,6 +30,7 @@ type Props = {
   challenge?: {
     className: string;
     operation: string | null;
+    backLabel?: string;
     canRun: boolean;
     saved: boolean;
     onRun(): void;
@@ -67,6 +68,7 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
   }, []);
   const otherRecentProjects = recentProjects.filter(project => project.path !== projectPath);
   const runClassName = challenge?.className ?? lessonMainClass;
+  const challengeBackLabel = challenge?.backLabel ?? 'Voltar aos desafios';
   const challengeExitDisabled = challenge?.operation === 'saving' || challenge?.operation === 'restoring' || challenge?.operation === 'leaving';
   const startDrag = (event: React.PointerEvent<HTMLElement>) => {
     if ((event.target as HTMLElement).closest('button,a,input,select,textarea,summary,[role="button"],[role="tab"]')) return;
@@ -92,7 +94,7 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
           <button type="button" onClick={() => { setMenuOpen(false); onNewProject(); }}>Novo Projeto</button>
           <button type="button" onClick={() => { setMenuOpen(false); onOpenProject(); }}>Abrir Projeto</button>
           <button type="button" onClick={() => { setMenuOpen(false); onNewFile(); }}>Novo Arquivo Java</button>
-          {challenge && <button type="button" disabled={challengeExitDisabled} onClick={() => { setMenuOpen(false); challenge.onBack(); }}>Voltar aos desafios</button>}
+          {challenge && <button type="button" disabled={challengeExitDisabled} onClick={() => { setMenuOpen(false); challenge.onBack(); }}>{challengeBackLabel}</button>}
           {onWelcome && <button type="button" disabled={welcomeDisabled} onClick={() => { setMenuOpen(false); onWelcome(); }}>Voltar à tela inicial</button>}
         </div>}
       </div>
@@ -118,7 +120,7 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
           <div className="project-switcher-actions">
             <button type="button" onClick={() => { setSwitcherOpen(false); onNewProject(); }}>Novo Projeto</button>
             <button type="button" onClick={() => { setSwitcherOpen(false); onOpenProject(); }}>Abrir Projeto</button>
-            {challenge && <button type="button" disabled={challengeExitDisabled} onClick={() => { setSwitcherOpen(false); challenge.onBack(); }}>Voltar aos desafios</button>}
+            {challenge && <button type="button" disabled={challengeExitDisabled} onClick={() => { setSwitcherOpen(false); challenge.onBack(); }}>{challengeBackLabel}</button>}
             {onWelcome && <button type="button" disabled={welcomeDisabled} onClick={() => { setSwitcherOpen(false); onWelcome(); }}>Voltar à tela inicial</button>}
           </div>
         </div>}
@@ -189,8 +191,8 @@ export function TopToolbar({ learnMode = false, projectName, projectPath, branch
         </span>
         {challenge.canRun && <kbd className="toolbar-challenge-shortcut">Shift F10</kbd>}
         <button type="button" className="toolbar-challenge-back" onClick={challenge.onBack}
-          disabled={challengeExitDisabled} title="Voltar aos desafios">
-          <ArrowLeft size={15} aria-hidden /><span>{challenge.operation === 'leaving' ? 'Voltando…' : 'Voltar aos desafios'}</span>
+          disabled={challengeExitDisabled} title={challengeBackLabel}>
+          <ArrowLeft size={15} aria-hidden /><span>{challenge.operation === 'leaving' ? 'Voltando…' : challengeBackLabel}</span>
         </button>
       </> : <>
         <button type="button" className="toolbar-icon" onClick={onOpenSearch} aria-label="Busca">

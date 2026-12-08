@@ -56,13 +56,21 @@ public final class WebShellChallengesController {
                     "fresh", result.fresh(),
                     "challenge", definition,
                     "javaRelease", ChallengeWorkspaceService.JAVA_RELEASE,
-                    "tests", challenges.testDefinitions(id).stream().map(test -> Map.of(
-                            "id", test.id(), "name", test.name(), "input", test.input(),
-                            "expectedOutput", test.expectedOutput())).toList()));
+                    "tests", challenges.testDefinitions(id).stream().map(test -> testPayload(id, test)).toList()));
         } catch (RuntimeException exception) {
             return message.error(new WebShellError("INVALID_CHALLENGE_REQUEST",
                     exception.getMessage() == null ? "Challenge workspace failed" : exception.getMessage(), true));
         }
+    }
+
+    private Map<String, Object> testPayload(String challengeId, ChallengeTestRun.TestDefinition test) {
+        String method = test.id().substring(test.id().lastIndexOf('#') + 1);
+        Map<String, Object> step = catalog.step(challengeId, method);
+        String name = step.get("title") instanceof String title ? title : test.name();
+        Map<String, Object> payload = new LinkedHashMap<>(Map.of("id", test.id(), "name", name,
+                "input", test.input(), "expectedOutput", test.expectedOutput()));
+        if (step.get("instruction") instanceof String instruction) payload.put("instruction", instruction);
+        return payload;
     }
 
     private WebShellEnvelope state(WebShellEnvelope message) {

@@ -1,4 +1,47 @@
 {
+  "painel-da-oficina": {
+    "descriptionMarkdown": "# Painel da oficina",
+    "statement": {
+      "instructions": "A oficina de Java precisa de um painel no console para organizar a chegada da turma. Escreva o programa em **PainelDaOficina.java** e use **Conferir passos** para testar o que já funcionou.\n\nOs dados iniciais estão em **DadosDaOficina.java**. Leia cada dado pelo nome da classe seguido de ponto e do nome do campo. A verificação usa os mesmos campos com valores diferentes.\n\nPara ver o painel com os dados iniciais, escolha **Executar classe principal** no menu **Opções do desafio**.",
+      "examples": [
+        {
+          "input": "Nota: 60\nCadastro ativo: sim\nBloqueado: não\nAutorização da equipe: não",
+          "output": "Entrada: true"
+        }
+      ],
+      "constraints": [
+        "Exiba uma linha por rótulo e use os nomes indicados nos passos.",
+        "O custo e a duração podem ter quantas casas decimais forem necessárias, com ponto como separador.",
+        "Os dados fornecidos sempre têm capacidade de grupo positiva."
+      ]
+    },
+    "steps": {
+      "printsOpening": {
+        "title": "Abra o painel",
+        "instruction": "Crie o ponto de entrada do programa e execute. Faça o console exibir a linha **Painel da oficina**."
+      },
+      "buildsBadge": {
+        "title": "Monte o crachá",
+        "instruction": "Guarde a letra da turma, o nome e o protocolo em variáveis. Escolha um tipo inteiro que comporte o protocolo acima de quatro bilhões. Para os dados iniciais, mostre **Crachá: B - Bia (#4000000021)**."
+      },
+      "updatesAttendance": {
+        "title": "Atualize as inscrições",
+        "instruction": "Parta das inscrições iniciais, acrescente as novas, retire as desistências e conte mais uma chegada de última hora. Mostre **Participantes: 20** para os dados iniciais."
+      },
+      "organizesGroups": {
+        "title": "Distribua a turma em grupos",
+        "instruction": "Use a capacidade informada para calcular quantos grupos completos cabem no total de participantes e quantas pessoas sobram. Para os dados iniciais, mostre **Grupos: 3** e **Sobras: 2** em linhas separadas."
+      },
+      "plansResources": {
+        "title": "Planeje materiais e duração",
+        "instruction": "Calcule o custo de um kit por participante e o tempo total dos grupos completos. Use os valores decimais de custo por kit e horas por grupo. Mostre **Materiais: 55.0** e **Horas: 4.5** em linhas separadas para os dados iniciais."
+      },
+      "checksAdmission": {
+        "title": "Confira o credenciamento",
+        "instruction": "Exija cadastro ativo e ausência de bloqueio. Além disso, a nota precisa atingir 60 ou a equipe precisa ter autorizado a entrada. Mostre **Entrada: true** quando a regra for atendida e **Entrada: false** nos demais casos."
+      }
+    }
+  },
   "cnpj-validator": {
     "descriptionMarkdown": "# Validador de CNPJ\n\nImplemente a validação de um CNPJ brasileiro.\n\n## Regras de negócio\n\n- Um CNPJ possui 14 dígitos.\n- Ignore pontos, barras e traços (`./-`) ao contar os dígitos.\n- Rejeite sequências de dígitos repetidos (ex.: `00000000000000`).\n- Calcule e valide os dois dígitos verificadores.\n\n## Entrada\n\n```java\nisValid(\"04.252.011/0001-10\")\n```\n\n## Saída\n\n```java\ntrue\n```",
     "statement": {

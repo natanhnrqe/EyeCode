@@ -4,12 +4,15 @@ import com.eyecode.challenge.ChallengeWorkspaceService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -42,6 +45,31 @@ class WebShellChallengesControllerTest {
         assertEquals(Boolean.TRUE, reset.payload().get("reset"));
 
         controller.dispose();
+    }
+
+    @Test
+    void opensFundamentalsWithSixDescribedChecksAndOnlyTheStarterClass() throws IOException {
+        Surface surface = new Surface();
+        var controller = new WebShellChallengesController(surface, new ChallengeWorkspaceService(temporary));
+        try {
+            var ensured = surface.handler("challenges", "ensure").handle(request("fundamentals",
+                    Map.of("id", "painel-da-oficina")));
+
+            assertEquals(null, ensured.error());
+            var steps = ((List<?>) ensured.payload().get("tests")).stream().map(Map.class::cast).toList();
+            assertEquals(List.of("Abra o painel", "Monte o crachá", "Atualize as inscrições", "Distribua a turma em grupos",
+                            "Planeje materiais e duração", "Confira o credenciamento"),
+                    steps.stream().map(step -> step.get("name")).toList());
+            for (var step : steps) {
+                assertTrue(step.get("id").toString().startsWith("br.com.eyecode.challenge.PainelDaOficinaTest#"));
+                assertFalse(step.get("instruction").toString().isBlank());
+            }
+            Path source = Path.of((String) ensured.payload().get("mainFilePath"));
+            assertTrue(Files.readString(source).matches("(?s).*public class PainelDaOficina\\s*\\{\\s*}\\s*"));
+            assertTrue(Files.isRegularFile(source.resolveSibling("DadosDaOficina.java")));
+        } finally {
+            controller.dispose();
+        }
     }
 
     @Test

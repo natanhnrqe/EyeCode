@@ -483,6 +483,18 @@
   font: 400 9px/1.5 var(--font-heading);
 }
 
+.challenge-guided-steps .challenge-tests-toolbar {
+  flex-wrap: wrap;
+}
+
+.challenge-guided-steps .challenge-test-name {
+  font-weight: 600;
+}
+
+.challenge-guided-steps .challenge-test-copy {
+  overflow-wrap: anywhere;
+}
+
 .challenge-hints {
   display: flex;
   gap: 8px;

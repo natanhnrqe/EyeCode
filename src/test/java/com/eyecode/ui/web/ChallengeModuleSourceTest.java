@@ -50,9 +50,9 @@ class ChallengeModuleSourceTest {
     void arenaDelegatesRenderingToTheStandardWorkspace() throws IOException {
         String arena = Files.readString(Path.of("src/main/web/src/challenge/ChallengeArena.tsx"));
 
-        assertTrue(arena.contains("<Workspace key={challengeId} challenge={context} onOpenChallenges={onBack} />"),
+        assertTrue(arena.contains("<Workspace key={challengeId} challenge={context} onOpenChallenges={onOpenChallenges}"),
                 "ChallengeArena must delegate the layout to the standard Workspace with a fresh instance per challenge");
-        assertTrue(arena.contains("<Workspace key={challengeId} challenge={null} onOpenChallenges={onBack} onReturnToWelcome={onWelcome} />"),
+        assertTrue(arena.contains("<Workspace key={challengeId} challenge={null} onOpenChallenges={onOpenChallenges}"),
                 "leaving the challenge must keep the same Workspace instance with the challenge context cleared");
         assertTrue(arena.contains("onLeave: () => setLeft(true)"),
                 "the challenge context must expose onLeave so openProject/createProject can clear it");

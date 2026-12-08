@@ -24,6 +24,7 @@ public final class ChallengeWorkspaceService {
     private static final Pattern TEST_METHOD = Pattern.compile("@Test\\s+void\\s+([\\w$]+)\\s*\\(");
     private static final String TEST_PACKAGE = "br.com.eyecode.challenge.";
     private static final String COMPLETION_FILE = ".eyecode/completed";
+    private static final String FUNDAMENTALS_CHALLENGE = "painel-da-oficina";
     private static final List<TemperatureCase> TEMPERATURE_CASES = List.of(
             new TemperatureCase("convertsFreezingPoint", "Ponto de congelamento", 0.0, 32.0),
             new TemperatureCase("convertsBoilingPoint", "Ponto de ebulição", 100.0, 212.0),
@@ -90,9 +91,7 @@ public final class ChallengeWorkspaceService {
 
     public synchronized void reset(String id) {
         Path directory = challengeDirectory(id);
-        String className = classNameOf(id);
-        write(directory.resolve(mainClassPath(className)), starterSource(id, className));
-        write(directory.resolve(testClassPath(className)), testSource(id, className));
+        writeSources(directory, id);
         refreshMavenTestPlugins(directory.resolve("pom.xml"), id);
         try {
             Files.deleteIfExists(directory.resolve(COMPLETION_FILE));
@@ -188,10 +187,17 @@ public final class ChallengeWorkspaceService {
     }
 
     private static void scaffold(Path directory, String id) {
-        String className = classNameOf(id);
         write(directory.resolve("pom.xml"), pomSource(id));
-        write(directory.resolve(mainClassPath(className)), starterSource(id, className));
+        writeSources(directory, id);
+    }
+
+    private static void writeSources(Path directory, String id) {
+        String className = classNameOf(id);
         write(directory.resolve(testClassPath(className)), testSource(id, className));
+        if (FUNDAMENTALS_CHALLENGE.equals(id)) {
+            write(directory.resolve(mainClassPath("DadosDaOficina")), fundamentalsSource("DadosDaOficina.java"));
+        }
+        write(directory.resolve(mainClassPath(className)), starterSource(id, className));
     }
 
     private static void refreshUnchangedStarter(Path directory, String id) {
@@ -392,6 +398,7 @@ public final class ChallengeWorkspaceService {
 
     static String starterSource(String id, String className) {
         return switch (id) {
+            case FUNDAMENTALS_CHALLENGE -> source(className, "");
             case "cnpj-validator" -> source(className, "public boolean isValid(String cnpj) {\n        return false;\n    }");
             case "fizzbuzz" -> source(className, "public java.util.List<String> fizzBuzz(int start, int end) {\n        return java.util.List.of();\n    }");
             case "conversor-temperatura" -> source(className, "public double toFahrenheit(double celsius) {\n        return 0.0;\n    }");
@@ -1074,6 +1081,7 @@ public final class ChallengeWorkspaceService {
     }
 
     static String testSource(String id, String className) {
+        if (FUNDAMENTALS_CHALLENGE.equals(id)) return fundamentalsSource("PainelDaOficinaTest.java");
         String tests = switch (id) {
             case "cnpj-validator" -> """
                     @Test void acceptsValidCnpj() { assertTrue(new %s().isValid("04.252.011/0001-10")); }
@@ -1298,6 +1306,16 @@ public final class ChallengeWorkspaceService {
             default -> "@Test void starterCompiles() { assertNotNull(new %s()); }".formatted(className);
         };
         return "package br.com.eyecode.challenge;\n\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass " + className + "Test {\n    " + tests.replace("\n", "\n    ") + "\n}\n";
+    }
+
+    private static String fundamentalsSource(String file) {
+        String resource = "/challenges/" + FUNDAMENTALS_CHALLENGE + "/" + file;
+        try (var input = ChallengeWorkspaceService.class.getResourceAsStream(resource)) {
+            if (input == null) throw new IllegalStateException("Recurso do desafio ausente: " + resource);
+            return new String(input.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException exception) {
+            throw new IllegalStateException("Não foi possível ler o recurso do desafio: " + resource, exception);
+        }
     }
 
     private static void write(Path file, String content) {

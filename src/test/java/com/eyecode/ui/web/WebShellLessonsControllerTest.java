@@ -37,6 +37,12 @@ class WebShellLessonsControllerTest {
         Map<String, Object> java = maps(payload.get("categories")).getFirst();
         Map<String, Object> fundamentals = maps(java.get("topics")).stream()
                 .filter(topic -> "java.fundamentals".equals(topic.get("id"))).findFirst().orElseThrow();
+        var topicChallenges = maps(fundamentals.get("challenges"));
+        assertEquals(1, topicChallenges.size());
+        assertEquals("painel-da-oficina", topicChallenges.getFirst().get("id"));
+        assertEquals("Painel da oficina", topicChallenges.getFirst().get("title"));
+        assertFalse(maps(fundamentals.get("lessons")).stream()
+                .anyMatch(lesson -> "painel-da-oficina".equals(lesson.get("id"))));
         Map<String, Object> primitiveTypes = maps(fundamentals.get("lessons")).stream()
                 .filter(lesson -> "java.fundamentals.variables.int".equals(lesson.get("id"))).findFirst().orElseThrow();
 

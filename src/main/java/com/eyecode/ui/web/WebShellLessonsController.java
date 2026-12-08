@@ -81,21 +81,24 @@ public final class WebShellLessonsController {
     }
 
     static Map<String, Object> catalogPayload(LearningCatalog catalog, LessonContentService contentService) {
+        var challenges = new WebShellChallengeCatalog();
         List<Map<String, Object>> categories = catalog.categories().stream()
-                .map(category -> categoryPayload(catalog, contentService, category))
+                .map(category -> categoryPayload(catalog, contentService, challenges, category))
                 .toList();
         return Map.of("categories", categories);
     }
 
-    private static Map<String, Object> categoryPayload(LearningCatalog catalog, LessonContentService contentService, LearningCategory category) {
+    private static Map<String, Object> categoryPayload(LearningCatalog catalog, LessonContentService contentService,
+                                                       WebShellChallengeCatalog challenges, LearningCategory category) {
         Map<String, Object> payload = basePayload(category.id(), category.title(), category.description());
         payload.put("topics", catalog.topicsForCategory(category.id()).stream()
-                .map(topic -> topicPayload(catalog, contentService, topic))
+                .map(topic -> topicPayload(catalog, contentService, challenges, topic))
                 .toList());
         return payload;
     }
 
-    private static Map<String, Object> topicPayload(LearningCatalog catalog, LessonContentService contentService, LearningTopic topic) {
+    private static Map<String, Object> topicPayload(LearningCatalog catalog, LessonContentService contentService,
+                                                    WebShellChallengeCatalog challenges, LearningTopic topic) {
         Map<String, Object> payload = basePayload(topic.id(), topic.title(), topic.description());
         payload.put("categoryId", topic.categoryId());
         payload.put("roadmapSections", topic.roadmapSections().stream()
@@ -104,6 +107,8 @@ public final class WebShellLessonsController {
         payload.put("lessons", catalog.lessonsForTopic(topic.id()).stream()
                 .map(lesson -> lessonPayload(contentService, lesson))
                 .toList());
+        var topicChallenges = challenges.challengesForLearningTopic(topic.id());
+        if (!topicChallenges.isEmpty()) payload.put("challenges", topicChallenges);
         return payload;
     }
 

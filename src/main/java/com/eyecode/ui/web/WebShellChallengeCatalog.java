@@ -26,6 +26,20 @@ final class WebShellChallengeCatalog {
         return List.copyOf(challenges.keySet());
     }
 
+    List<Map<String, Object>> challengesForLearningTopic(String topicId) {
+        return objects(catalog.get("challenges")).stream()
+                .filter(entry -> topicId.equals(entry.get("learningTopicId")))
+                .map(entry -> Map.of("id", entry.get("id"), "title", entry.get("title"),
+                        "summary", entry.get("summary"), "estimatedMinutes", entry.get("estimatedMinutes")))
+                .toList();
+    }
+
+    Map<String, Object> step(String challengeId, String method) {
+        Object steps = object(statements.get(challengeId)).get("steps");
+        return steps instanceof Map<?, ?> values && values.get(method) instanceof Map<?, ?> entry
+                ? object(entry) : Map.of();
+    }
+
     private Map<String, Map<String, Object>> loadChallenges(Map<String, Object> catalog) {
         List<Map<String, Object>> tracks = objects(catalog.get("tracks"));
         Map<String, Map<String, Object>> result = new LinkedHashMap<>();

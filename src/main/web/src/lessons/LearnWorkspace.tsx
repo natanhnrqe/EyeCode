@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCheck, ChevronRight, Clock3, Code2, Folder, FolderOpen, Layers, ListTree, LockKeyhole, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCheck, ChevronRight, Clock3, Code2, Folder, FolderOpen, Layers, ListTree, LockKeyhole, Search, Trophy } from 'lucide-react';
 import { EyeCodeIcon } from '../workspace/EyeCodeIcon';
 import type { LearningCategory, LearningTopic, LessonDescriptor, LessonFile, LessonsCatalog } from './protocol';
 import { availableLessons, buildLearnExplorer, filterLearnExplorer, findLessonLocation, learnExplorerTotals, learnLessonPath, nextAvailableLesson, withoutCompletedLessons, type LearnExplorerCategory, type LearnExplorerLesson, type LearnExplorerTopic } from './learnExplorerModel';
@@ -9,6 +9,8 @@ export type LearnNavigationState =
   | { screen: 'ROADMAP'; categoryId: string }
   | { screen: 'TOPIC'; categoryId: string; topicId: string }
   | { screen: 'LESSON' };
+
+export type LearnTopicNavigation = Extract<LearnNavigationState, { screen: 'TOPIC' }>;
 
 type LearnWorkspaceProps = {
   navigation: LearnNavigationState;
@@ -22,9 +24,10 @@ type LearnWorkspaceProps = {
   onOpenRoadmap(categoryId: string): void;
   onOpenTopic(categoryId: string, topicId: string): void;
   onOpenLesson(lesson: LessonDescriptor, path: string[]): void;
+  onOpenTopicChallenge?(challengeId: string, topic: LearnTopicNavigation): void;
 };
 
-export function LearnWorkspace({ navigation, catalog, error, actionError, busy, completedLessonIds, onRetry, onHome, onOpenRoadmap, onOpenTopic, onOpenLesson }: LearnWorkspaceProps) {
+export function LearnWorkspace({ navigation, catalog, error, actionError, busy, completedLessonIds, onRetry, onHome, onOpenRoadmap, onOpenTopic, onOpenLesson, onOpenTopicChallenge }: LearnWorkspaceProps) {
   if (error) return <main className="learn-navigation-page"><div className="shell-page-content learn-navigation-feedback">
     <p className="learn-navigation-error" role="alert">{error}</p><button type="button" className="quiet-action" onClick={onRetry}>Tentar novamente</button>
   </div></main>;
@@ -42,7 +45,8 @@ export function LearnWorkspace({ navigation, catalog, error, actionError, busy, 
     {navigation.screen === 'TOPIC' && (category
       ? topic
         ? <TopicPage category={category} topic={topic} completedLessonIds={completedLessonIds} actionError={actionError}
-          busy={busy} onBack={() => onOpenRoadmap(category.id)} onOpenLesson={onOpenLesson} />
+          busy={busy} onBack={() => onOpenRoadmap(category.id)} onOpenLesson={onOpenLesson}
+          onOpenChallenge={onOpenTopicChallenge && (id => onOpenTopicChallenge(id, navigation))} />
         : <Roadmap category={category} onHome={onHome} onOpenTopic={onOpenTopic} />
       : <MissingPage onHome={onHome} />)}
   </main>;
@@ -283,7 +287,10 @@ function Roadmap({ category, onHome, onOpenTopic }: { category: LearningCategory
   </div>;
 }
 
-function TopicPage({ category, topic, completedLessonIds, actionError, busy, onBack, onOpenLesson }: Pick<LearnWorkspaceProps, 'completedLessonIds' | 'actionError' | 'busy' | 'onOpenLesson'> & { category: LearningCategory; topic: LearningTopic; onBack(): void }) {
+function TopicPage({ category, topic, completedLessonIds, actionError, busy, onBack, onOpenLesson, onOpenChallenge }:
+  Pick<LearnWorkspaceProps, 'completedLessonIds' | 'actionError' | 'busy' | 'onOpenLesson'> & {
+    category: LearningCategory; topic: LearningTopic; onBack(): void; onOpenChallenge?(id: string): void;
+  }) {
   return <div className="shell-page-content">
     <button type="button" className="learn-back" onClick={onBack} disabled={busy}><ArrowLeft size={15} aria-hidden="true" /> {category.title}</button>
     <header className="learn-page-heading"><h1>{topic.title}</h1><p>{topic.description}</p></header>
@@ -293,6 +300,17 @@ function TopicPage({ category, topic, completedLessonIds, actionError, busy, onB
       {roadmapLessons(topic).map(lesson => <LessonItem key={lesson.id} lesson={lesson} completed={completedLessonIds.has(lesson.id)}
         busy={busy} onOpen={() => onOpenLesson(lesson, learnLessonPath(category, topic, lesson))} />)}
     </section>
+    {onOpenChallenge && !!topic.challenges?.length && <section className="learn-lesson-list learn-topic-challenges" aria-label="Desafios opcionais">
+      {topic.challenges.map(challenge => <button key={challenge.id} type="button" className="learn-lesson-item"
+        disabled={busy} onClick={() => onOpenChallenge(challenge.id)}>
+        <span className="learn-topic-marker"><Trophy size={17} aria-hidden="true" /></span>
+        <span className="learn-lesson-copy"><strong>{challenge.title}</strong><small>{challenge.summary}</small></span>
+        <span className="learn-lesson-meta">
+          <span className="learn-lesson-kind">Desafio opcional</span>
+          {challenge.estimatedMinutes > 0 && <small><Clock3 size={13} aria-hidden="true" /> {challenge.estimatedMinutes} min</small>}
+        </span>
+      </button>)}
+    </section>}
   </div>;
 }
 

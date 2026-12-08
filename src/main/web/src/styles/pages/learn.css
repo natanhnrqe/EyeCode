@@ -129,6 +129,14 @@
   background: var(--surface-editor);
 }
 
+.learn-topic-challenges {
+  margin-top: 16px;
+}
+
+.learn-topic-challenges :is(.learn-topic-marker, .learn-lesson-kind) {
+  color: var(--accent-bright);
+}
+
 .learn-topic-card,
 .learn-lesson-item {
   display: grid;
