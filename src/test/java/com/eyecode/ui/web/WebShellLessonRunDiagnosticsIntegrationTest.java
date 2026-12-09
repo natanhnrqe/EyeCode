@@ -282,6 +282,46 @@ class WebShellLessonRunDiagnosticsIntegrationTest {
         }
     }
 
+    @Test
+    void verifiesTheLoanUseCaseWithTwoAdaptersThroughTheLessonRuntime() throws Exception {
+        var surface = new CapturingSurface();
+        var controller = WebShellWorkspaceComposition.create(surface, target -> { }, WebShellNativeUi.unavailable());
+        try {
+            var session = lessonRequest(surface, "session/start", Map.of("lessonId", "java.object-oriented-programming.dependency-rule"));
+            String sessionId = (String) session.payload().get("sessionId");
+            for (int index = 0; index < 2; index++) {
+                assertEquals(true, session.payload().get("canRunExample"));
+                session = lessonRequest(surface, "session/next", Map.of("sessionId", sessionId));
+            }
+            assertEquals("PRACTICE", session.payload().get("phase"));
+            var practice = (Map<?, ?>) session.payload().get("practice");
+            assertEquals("configurar-fluxo-de-emprestimo", practice.get("id"));
+            assertEquals("oficina.Main", practice.get("mainClass"));
+            var files = ((List<?>) practice.get("files")).stream().map(Map.class::cast).toList();
+            assertEquals("SolicitarEmprestimo.java", files.getFirst().get("name"));
+            String source = ((String) files.getFirst().get("starterCode")).replace("return false;", """
+                    if (dias < 1 || dias > 7) return false;
+                    if (!ferramenta.emprestar()) return false;
+                    registro.registrar(ferramenta.codigo(), dias);
+                    return true;
+                    """);
+            var attempt = practiceAttempt(sessionId, "configurar-fluxo-de-emprestimo", source);
+            attempt.put("lessonWorkspace", Map.of("mainClass", practice.get("mainClass"), "files",
+                    files.stream().map(file -> Map.of(
+                            "name", file.get("name"),
+                            "source", "main".equals(file.get("id")) ? source : file.get("starterCode"),
+                            "uri", "lesson://oop/" + sessionId + "/" + file.get("id"))).toList()));
+            assertEquals("RUN_REQUIRED", verificationStatus(surface, attempt));
+            var run = WebShellEnvelope.request("run", "run", "oop-two-adapters", attempt);
+            assertEquals(true, surface.handler("run", "run").handle(run).payload().get("started"));
+            assertTrue(surface.finishedLatch.await(30, TimeUnit.SECONDS));
+            assertEquals("SUCCESS", verificationStatus(surface, attempt));
+            assertEquals(6, lessonRequest(surface, "session/practiceGuide", attempt).payload().get("completedSteps"));
+        } finally {
+            controller.close();
+        }
+    }
+
     private static Map<String, Object> practiceAttempt(String sessionId, String practiceId, String source) {
         var payload = new LinkedHashMap<>(request("snapshot", source).payload());
         payload.put("sessionId", sessionId);

@@ -164,7 +164,13 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge, init
   useEffect(() => () => service.dispose(), [service]);
 
   useEffect(() => {
-    lessonEditor.setPresentationReadyHandler(setLessonPresentationReady);
+    lessonEditor.setPresentationReadyHandler(ready => {
+      setLessonPresentationReady(ready);
+      if (ready) {
+        setActiveUri(lessonEditor.lessonUri());
+        setActiveLessonFileId(lessonEditor.activeFileId());
+      }
+    });
     return () => lessonEditor.setPresentationReadyHandler(null);
   }, [lessonEditor]);
 
@@ -1181,7 +1187,7 @@ export function Workspace({ onOpenChallenges, onReturnToWelcome, challenge, init
           </div>
           {learnMode && lessonSession?.phase === 'PRESENTATION' && lessonSession.workspace &&
             <LessonPresentationGuide session={lessonSession} ready={lessonPresentationReady} busy={lessonControlsBusy || runState.running}
-              onFocus={range => { lessonEditor.focusExample(range); syncLessonDocuments(); }}
+              onFocus={(range, fileId) => { lessonEditor.focusExample(range, fileId); syncLessonDocuments(); }}
               onReplay={() => { lessonEditor.replayPresentation(lessonSession); syncLessonDocuments(); }}
               onPrevious={() => void changeLessonStep('previous')} onNext={() => void changeLessonStep('next')} onFinish={finishLesson} />}
         </div>

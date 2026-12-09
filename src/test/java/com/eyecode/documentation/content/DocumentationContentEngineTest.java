@@ -19,7 +19,7 @@ class DocumentationContentEngineTest {
     void catalogExposesEveryPageWithItsBranch() {
         List<DocumentationCatalogEntry> catalog = engine.catalog();
 
-        assertEquals(68, catalog.size());
+        assertEquals(70, catalog.size());
         DocumentationCatalogEntry first = catalog.getFirst();
         assertEquals("java/jdk/fundamentos/variables", first.id());
         assertEquals("Variáveis em Java", first.title());
@@ -33,7 +33,7 @@ class DocumentationContentEngineTest {
     void everyCatalogPageRendersToHtml() {
         List<DocumentationCatalogEntry> catalog = engine.catalog();
 
-        assertEquals(68, catalog.size());
+        assertEquals(70, catalog.size());
         for (DocumentationCatalogEntry entry : catalog) {
             DocumentationPage page = engine.page(entry.id());
             assertTrue(page.html().contains("<h2 id="), () -> "sem seções: " + entry.id());
@@ -46,6 +46,17 @@ class DocumentationContentEngineTest {
                         () -> "related inexistente em " + entry.id() + ": " + related);
             }
         }
+    }
+
+    @Test
+    void exposesTheObjectDesignAndArchitectureReadings() {
+        String design = engine.page("java/jdk/fundamentos/object-design").html();
+        assertTrue(design.contains("9780201379433"));
+        assertTrue(design.contains("9780201633610"));
+        assertTrue(design.contains("9780134757599"));
+        String architecture = engine.page("java/jdk/fundamentos/dependency-rule").html();
+        assertTrue(architecture.contains("9780134494326"));
+        assertTrue(architecture.contains("the-clean-architecture.html"));
     }
 
     @Test

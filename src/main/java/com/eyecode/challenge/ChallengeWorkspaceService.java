@@ -25,10 +25,15 @@ public final class ChallengeWorkspaceService {
     private static final Pattern TEST_METHOD = Pattern.compile("@Test\\s+void\\s+([\\w$]+)\\s*\\(");
     private static final String TEST_PACKAGE = "br.com.eyecode.challenge.";
     private static final String COMPLETION_FILE = ".eyecode/completed";
-    private static final Map<String, String> CONSOLE_CHALLENGE_DATA = Map.of(
-            "painel-da-oficina", "DadosDaOficina",
-            "catalogo-do-clube", "DadosDoCatalogo",
-            "estoque-por-corredores", "DadosDoEstoque");
+    private static final String MAIN_SOURCE_ROOT = "src/main/java/br/com/eyecode/challenge/";
+    private static final String LOAN_CHALLENGE_ID = "emprestimo-na-oficina";
+    private static final Map<String, List<String>> CHALLENGE_SOURCE_FILES = Map.of(
+            "painel-da-oficina", List.of("DadosDaOficina.java"),
+            "catalogo-do-clube", List.of("DadosDoCatalogo.java"),
+            "estoque-por-corredores", List.of("DadosDoEstoque.java"),
+            LOAN_CHALLENGE_ID, List.of("oficina/dominio/Ferramenta.java", "oficina/aplicacao/RegraDePrazo.java",
+                    "oficina/aplicacao/PrazoLimitado.java", "oficina/aplicacao/RegistroEmprestimos.java",
+                    "oficina/aplicacao/SolicitarEmprestimo.java", "oficina/adaptadores/RegistroEmMemoria.java"));
     private static final List<TemperatureCase> TEMPERATURE_CASES = List.of(
             new TemperatureCase("convertsFreezingPoint", "Ponto de congelamento", 0.0, 32.0),
             new TemperatureCase("convertsBoilingPoint", "Ponto de ebulição", 100.0, 212.0),
@@ -198,9 +203,8 @@ public final class ChallengeWorkspaceService {
     private static void writeSources(Path directory, String id) {
         String className = classNameOf(id);
         write(directory.resolve(testClassPath(className)), testSource(id, className));
-        String dataClass = CONSOLE_CHALLENGE_DATA.get(id);
-        if (dataClass != null) {
-            write(directory.resolve(mainClassPath(dataClass)), challengeSource(id, dataClass + ".java"));
+        for (String file : CHALLENGE_SOURCE_FILES.getOrDefault(id, List.of())) {
+            write(directory.resolve(MAIN_SOURCE_ROOT + file), challengeSource(id, file));
         }
         write(directory.resolve(mainClassPath(className)), starterSource(id, className));
     }
@@ -252,7 +256,7 @@ public final class ChallengeWorkspaceService {
     }
 
     private static String mainClassPath(String className) {
-        return "src/main/java/br/com/eyecode/challenge/" + className + ".java";
+        return MAIN_SOURCE_ROOT + className + ".java";
     }
 
     private static void clearTestReports(Path reports) throws IOException {
@@ -402,7 +406,8 @@ public final class ChallengeWorkspaceService {
     }
 
     static String starterSource(String id, String className) {
-        if (CONSOLE_CHALLENGE_DATA.containsKey(id)) return source(className, "");
+        if (LOAN_CHALLENGE_ID.equals(id)) return challengeSource(id, className + ".java");
+        if (CHALLENGE_SOURCE_FILES.containsKey(id)) return source(className, "");
         return switch (id) {
             case "cnpj-validator" -> source(className, "public boolean isValid(String cnpj) {\n        return false;\n    }");
             case "fizzbuzz" -> source(className, "public java.util.List<String> fizzBuzz(int start, int end) {\n        return java.util.List.of();\n    }");
@@ -1086,7 +1091,7 @@ public final class ChallengeWorkspaceService {
     }
 
     static String testSource(String id, String className) {
-        if (CONSOLE_CHALLENGE_DATA.containsKey(id)) return challengeSource(id, className + "Test.java");
+        if (CHALLENGE_SOURCE_FILES.containsKey(id)) return challengeSource(id, className + "Test.java");
         String tests = switch (id) {
             case "cnpj-validator" -> """
                     @Test void acceptsValidCnpj() { assertTrue(new %s().isValid("04.252.011/0001-10")); }

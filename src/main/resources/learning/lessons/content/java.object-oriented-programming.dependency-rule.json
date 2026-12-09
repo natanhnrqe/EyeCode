@@ -1,0 +1,256 @@
+{
+  "id": "java.object-oriented-programming.dependency-rule",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Fronteiras e regra de dependência",
+  "workspace": {
+    "entryFileId": "main",
+    "mainClass": "oficina.Main",
+    "files": [
+      {
+        "id": "main",
+        "name": "SolicitarEmprestimo.java",
+        "language": "java",
+        "starterCode": "package oficina.aplicacao;\n\nimport oficina.dominio.Ferramenta;\n\npublic final class SolicitarEmprestimo {\n    private final RegistroEmprestimos registro;\n\n    public SolicitarEmprestimo(RegistroEmprestimos registro) {\n        this.registro = registro;\n    }\n\n    public boolean executar(Ferramenta ferramenta, int dias) {\n        if (dias < 1 || dias > 10) {\n            return false;\n        }\n        if (!ferramenta.emprestar()) {\n            return false;\n        }\n        return true;\n    }\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "domain",
+        "name": "Ferramenta.java",
+        "language": "java",
+        "readOnly": true,
+        "starterCode": "package oficina.dominio;\n\npublic final class Ferramenta {\n    private final String codigo;\n    private boolean disponivel = true;\n\n    public Ferramenta(String codigo) {\n        this.codigo = codigo;\n    }\n\n    public String codigo() {\n        return codigo;\n    }\n\n    public boolean emprestar() {\n        if (!disponivel) {\n            return false;\n        }\n        disponivel = false;\n        return true;\n    }\n}\n"
+      },
+      {
+        "id": "port",
+        "name": "RegistroEmprestimos.java",
+        "language": "java",
+        "readOnly": true,
+        "starterCode": "package oficina.aplicacao;\n\npublic interface RegistroEmprestimos {\n    void registrar(String codigo, int dias);\n}\n"
+      },
+      {
+        "id": "adapter",
+        "name": "RegistroEmMemoria.java",
+        "language": "java",
+        "readOnly": true,
+        "starterCode": "package oficina.adaptadores;\n\nimport oficina.aplicacao.RegistroEmprestimos;\n\npublic final class RegistroEmMemoria implements RegistroEmprestimos {\n    private int total;\n\n    @Override\n    public void registrar(String codigo, int dias) {\n        total++;\n    }\n\n    public int total() {\n        return total;\n    }\n}\n"
+      },
+      {
+        "id": "cases",
+        "name": "Main.java",
+        "language": "java",
+        "readOnly": true,
+        "starterCode": "package oficina;\n\nimport oficina.adaptadores.RegistroComIdentificador;\nimport oficina.adaptadores.RegistroEmMemoria;\nimport oficina.aplicacao.SolicitarEmprestimo;\nimport oficina.dominio.Ferramenta;\n\npublic class Main {\n    public static void main(String[] args) {\n        Ferramenta lima = new Ferramenta(\"LIMA\");\n        RegistroEmMemoria registro = new RegistroEmMemoria();\n        SolicitarEmprestimo caso = new SolicitarEmprestimo(registro);\n\n        System.out.println(caso.executar(lima, 8) + \"|\" + registro.total());\n        System.out.println(caso.executar(lima, 0) + \"|\" + registro.total());\n        System.out.println(caso.executar(lima, 7) + \"|\" + registro.total());\n        System.out.println(caso.executar(lima, 1) + \"|\" + registro.total());\n\n        RegistroComIdentificador comprovante = new RegistroComIdentificador();\n        SolicitarEmprestimo outroCaso = new SolicitarEmprestimo(comprovante);\n        System.out.println(outroCaso.executar(new Ferramenta(\"SER-2\"), 2) + \"|\" + comprovante.ultimo());\n    }\n}\n"
+      },
+      {
+        "id": "registro-com-identificador",
+        "name": "RegistroComIdentificador.java",
+        "language": "java",
+        "starterCode": "package oficina.adaptadores;\n\nimport oficina.aplicacao.RegistroEmprestimos;\n\npublic final class RegistroComIdentificador implements RegistroEmprestimos {\n    private String ultimo = \"vazio\";\n\n    @Override\n    public void registrar(String codigo, int dias) {\n        ultimo = codigo + \":\" + dias;\n    }\n\n    public String ultimo() {\n        return ultimo;\n    }\n}\n",
+        "readOnly": true
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "definir-fronteira",
+      "type": "DEMO",
+      "title": "A aplicação conhece as regras e o contrato do registro",
+      "message": "Quais decisões `SolicitarEmprestimo` toma antes de autorizar o pedido?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Robert C. Martin, em Arquitetura Limpa, propõe orientar as dependências do código para as políticas internas. Aqui, o caso de uso conhece a ferramenta e a interface de registro definida na aplicação. Abra os arquivos do exemplo para seguir os imports."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "package oficina.aplicacao;\n\npublic interface RegistroEmprestimos {\n    void registrar(String codigo, int dias);\n}"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "definir-fronteira",
+          "guide": [
+            "Observe a assinatura do registro em `RegistroEmprestimos.java`.",
+            "Em `SolicitarEmprestimo.java`, veja o caso de uso com o limite anterior de dez dias. Execute e confira a primeira aprovação."
+          ],
+          "canonicalCode": "package oficina.aplicacao;\n\nimport oficina.dominio.Ferramenta;\n\npublic final class SolicitarEmprestimo {\n    private final RegistroEmprestimos registro;\n\n    public SolicitarEmprestimo(RegistroEmprestimos registro) {\n        this.registro = registro;\n    }\n\n    public boolean executar(Ferramenta ferramenta, int dias) {\n        if (dias < 1 || dias > 10) {\n            return false;\n        }\n        if (!ferramenta.emprestar()) {\n            return false;\n        }\n        return true;\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "port",
+              "range": {
+                "startLineNumber": 1,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 2
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "port",
+              "range": {
+                "startLineNumber": 1,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atravessar-contrato",
+      "type": "DEMO",
+      "title": "Chame o adaptador por meio da porta interna",
+      "message": "O que muda nos registros dos dois adaptadores depois que a operação passa a emitir o evento?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A chamada em execução chega ao objeto adaptador. A referência de código da aplicação continua sendo `RegistroEmprestimos`, uma interface definida na fronteira interna. O adaptador importa essa interface e o arquivo `Main` escolhe qual implementação usar."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "registro.registrar(ferramenta.codigo(), dias);"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "atravessar-contrato",
+          "guide": [
+            "Em `SolicitarEmprestimo.java`, veja que o registro ocorre depois da aprovação da ferramenta.",
+            "Abra `RegistroEmMemoria.java` e `RegistroComIdentificador.java` para comparar os adaptadores. Execute os casos de `Main.java`."
+          ],
+          "canonicalCode": "package oficina.aplicacao;\n\nimport oficina.dominio.Ferramenta;\n\npublic final class SolicitarEmprestimo {\n    private final RegistroEmprestimos registro;\n\n    public SolicitarEmprestimo(RegistroEmprestimos registro) {\n        this.registro = registro;\n    }\n\n    public boolean executar(Ferramenta ferramenta, int dias) {\n        if (dias < 1 || dias > 10) {\n            return false;\n        }\n        if (!ferramenta.emprestar()) {\n            return false;\n        }\n        registro.registrar(ferramenta.codigo(), dias);\n        return true;\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "main",
+              "range": {
+                "startLineNumber": 19,
+                "startColumn": 1,
+                "endLineNumber": 19,
+                "endColumn": 55
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "main",
+              "range": {
+                "startLineNumber": 19,
+                "startColumn": 1,
+                "endLineNumber": 19,
+                "endColumn": 55
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "configurar-fluxo-de-emprestimo",
+      "type": "PRACTICE",
+      "title": "Realize o empréstimo conforme a nova política",
+      "message": "A oficina agora permite até sete dias. O caso de uso precisa aplicar a regra, usar a ferramenta, e registrar somente operações aprovadas.",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Os arquivos de apoio oferecem a ferramenta, a interface, um adaptador e o programa de conferência. `SolicitarEmprestimo.java` contém a operação que você vai completar."
+        },
+        {
+          "type": "LIST",
+          "items": [
+            "Oito dias excedem o novo limite. A ferramenta fica disponível e o registro fica vazio.",
+            "Zero também é recusado.",
+            "Sete dias são aceitos e geram um registro.",
+            "A ferramenta já emprestada recusa outro pedido e mantém o contador.",
+            "O mesmo caso de uso funciona com outro adaptador e entrega o código e os dias."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Recuse uma duração inválida antes de chamar `ferramenta.emprestar()`."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use `registro`, o colaborador já recebido no construtor, após a ferramenta aceitar."
+        }
+      ],
+      "practice": {
+        "id": "configurar-fluxo-de-emprestimo",
+        "instruction": "Em `SolicitarEmprestimo.java`, aplique o intervalo de um a sete dias antes de pedir o empréstimo à ferramenta. Registre o código e a duração depois da aprovação. Execute e confira os dois adaptadores.",
+        "files": [
+          {
+            "id": "main",
+            "name": "SolicitarEmprestimo.java",
+            "language": "java",
+            "starterCode": "package oficina.aplicacao;\n\nimport oficina.dominio.Ferramenta;\n\npublic final class SolicitarEmprestimo {\n    private final RegistroEmprestimos registro;\n\n    public SolicitarEmprestimo(RegistroEmprestimos registro) {\n        this.registro = registro;\n    }\n\n    public boolean executar(Ferramenta ferramenta, int dias) {\n        return false;\n    }\n}\n",
+            "readOnly": false,
+            "editableRange": {
+              "startLineNumber": 13,
+              "startColumn": 1,
+              "endLineNumber": 13,
+              "endColumn": 22
+            }
+          },
+          {
+            "id": "domain",
+            "name": "Ferramenta.java",
+            "language": "java",
+            "readOnly": true,
+            "starterCode": "package oficina.dominio;\n\npublic final class Ferramenta {\n    private final String codigo;\n    private boolean disponivel = true;\n\n    public Ferramenta(String codigo) {\n        this.codigo = codigo;\n    }\n\n    public String codigo() {\n        return codigo;\n    }\n\n    public boolean emprestar() {\n        if (!disponivel) {\n            return false;\n        }\n        disponivel = false;\n        return true;\n    }\n}\n"
+          },
+          {
+            "id": "port",
+            "name": "RegistroEmprestimos.java",
+            "language": "java",
+            "readOnly": true,
+            "starterCode": "package oficina.aplicacao;\n\npublic interface RegistroEmprestimos {\n    void registrar(String codigo, int dias);\n}\n"
+          },
+          {
+            "id": "adapter",
+            "name": "RegistroEmMemoria.java",
+            "language": "java",
+            "readOnly": true,
+            "starterCode": "package oficina.adaptadores;\n\nimport oficina.aplicacao.RegistroEmprestimos;\n\npublic final class RegistroEmMemoria implements RegistroEmprestimos {\n    private int total;\n\n    @Override\n    public void registrar(String codigo, int dias) {\n        total++;\n    }\n\n    public int total() {\n        return total;\n    }\n}\n"
+          },
+          {
+            "id": "cases",
+            "name": "Main.java",
+            "language": "java",
+            "readOnly": true,
+            "starterCode": "package oficina;\n\nimport oficina.adaptadores.RegistroComIdentificador;\nimport oficina.adaptadores.RegistroEmMemoria;\nimport oficina.aplicacao.SolicitarEmprestimo;\nimport oficina.dominio.Ferramenta;\n\npublic class Main {\n    public static void main(String[] args) {\n        Ferramenta lima = new Ferramenta(\"LIMA\");\n        RegistroEmMemoria registro = new RegistroEmMemoria();\n        SolicitarEmprestimo caso = new SolicitarEmprestimo(registro);\n\n        System.out.println(caso.executar(lima, 8) + \"|\" + registro.total());\n        System.out.println(caso.executar(lima, 0) + \"|\" + registro.total());\n        System.out.println(caso.executar(lima, 7) + \"|\" + registro.total());\n        System.out.println(caso.executar(lima, 1) + \"|\" + registro.total());\n\n        RegistroComIdentificador comprovante = new RegistroComIdentificador();\n        SolicitarEmprestimo outroCaso = new SolicitarEmprestimo(comprovante);\n        System.out.println(outroCaso.executar(new Ferramenta(\"SER-2\"), 2) + \"|\" + comprovante.ultimo());\n    }\n}\n"
+          },
+          {
+            "id": "registro-com-identificador",
+            "name": "RegistroComIdentificador.java",
+            "language": "java",
+            "starterCode": "package oficina.adaptadores;\n\nimport oficina.aplicacao.RegistroEmprestimos;\n\npublic final class RegistroComIdentificador implements RegistroEmprestimos {\n    private String ultimo = \"vazio\";\n\n    @Override\n    public void registrar(String codigo, int dias) {\n        ultimo = codigo + \":\" + dias;\n    }\n\n    public String ultimo() {\n        return ultimo;\n    }\n}\n",
+            "readOnly": true
+          }
+        ],
+        "entryFileId": "main",
+        "mainClass": "oficina.Main",
+        "expectedOutput": {
+          "requiredLines": [
+            "false|0",
+            "false|0",
+            "true|1",
+            "false|1",
+            "true|SER-2:2"
+          ]
+        },
+        "feedback": {
+          "success": "A regra pôde ser executada com os dois adaptadores e os pedidos recusados mantiveram os registros."
+        }
+      }
+    }
+  ]
+}

@@ -5,6 +5,8 @@ java/jdk/fundamentos/variables
 java/jdk/fundamentos/arrays
 java/jdk/fundamentos/classes
 java/jdk/fundamentos/interfaces
+java/jdk/fundamentos/object-design
+java/jdk/fundamentos/dependency-rule
 java/jdk/fundamentos/records
 java/jdk/fundamentos/generics
 java/jdk/fundamentos/lambdas

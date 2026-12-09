@@ -1,7 +1,7 @@
 ---
 id: java/jdk/fundamentos/classes
 title: Classes e Objetos
-summary: O modelo do Java em uma página: classe como planta, objeto como construção, com atributos, métodos e o caminho completo do `new`.
+summary: Classes, instâncias, construtores e as responsabilidades que cada objeto realiza em Java.
 level: beginner
 duration: 10
 officialDocs:
@@ -10,13 +10,14 @@ officialDocs:
 related:
   - java/jdk/fundamentos/variables
   - java/jdk/java.lang/string
+  - java/jdk/fundamentos/object-design
 ---
 
-> [!INFO] **Classe** é a planta (projeto); **objeto** é a construção (a instância real na memória). Todo código Java existe dentro de uma classe — não existe função solta no topo do arquivo.
+> [!INFO] Uma classe define estado e operações de suas instâncias. Cada objeto tem identidade própria. Você pode chamar suas operações por meio de uma referência.
 
 ## Por que existe
 
-Variáveis isoladas não escalam: um cadastro com 1000 usuários exigiria 1000 variáveis soltas. Orientação a objetos resolve isso juntando **dados** (atributos) e **comportamentos** (métodos) numa unidade só — a classe. Você cria quantas instâncias quiser, cada uma com seu próprio estado, mas com o mesmo comportamento definido uma única vez.
+Agrupe estado e operações quando eles servem à mesma responsabilidade. Um objeto pode aplicar regras sobre os valores que guarda. Vários objetos da mesma classe usam a mesma definição de operações e mantêm seus próprios campos de instância.
 
 ## Anatomia da sintaxe
 
@@ -44,15 +45,11 @@ ana.seApresentar();          // 3) usar comportamento
 
 ## Como funciona
 
-`new Pessoa()` faz três coisas:
+`new Pessoa()` cria uma instância. Os campos recebem seus valores padrão antes da inicialização e da execução do construtor. Ao concluir, a expressão devolve uma referência para o objeto.
 
-1. **Aloca memória** para os atributos da classe (todos `nome`, `idade`... daquela instância);
-2. **Inicializa** os atributos com seus valores padrão (`null` para objetos, `0`/`false` para primitivos);
-3. **Devolve a referência** — o endereço do objeto — que guardamos em `ana`.
+`Pessoa b = a;` copia a referência guardada em `a`. Se ela aponta para um objeto, `b` passa a referenciar a mesma instância.
 
-`ana` não *é* o objeto: é um **ponteiro** para ele. Por isso `Pessoa b = a;` copia o ponteiro, não o objeto — `a` e `b` apontam para a mesma construção.
-
-O método `construtor` (constructor) roda exatamente no momento do `new`, permitindo exigir estado inicial:
+O construtor participa da criação e pode exigir o estado inicial:
 
 ```java
 public class Pessoa {
@@ -100,7 +97,7 @@ Pessoa b = new Pessoa("Bia", 31);
 
 ## Armadilhas comuns
 
-> [!WARNING] Acessar atributo sem `new`: `Pessoa p; p.nome = "Ana";` — `p` é `null`, isso estoura `NullPointerException`. Crie o objeto antes de usá-lo.
+> [!WARNING] Uma variável local declarada com `Pessoa p;` precisa receber um valor antes do uso. Se você atribuir `null` a `p`, acessar `p.nome` lança `NullPointerException`.
 
 **Esquecer `static` e tentar usar sem instanciar:**
 
@@ -127,12 +124,12 @@ a.equals(b);         // true — conteúdo igual (use este!)
 
 **`static` vs instância:** membros `static` pertencem à **classe** (existe um só, carregado junto com a classe); membros de instância pertencem a **cada objeto** (um por objeto). Campos `static final` em caixa alta são a convenção de constantes.
 
-**Encapsulamento:** `private` esconde o atributo do mundo externo e expõe regras via métodos públicos. Garante que estado inválido nunca exista (ex.: saldo negativo) e mantém a liberdade de mudar a implementação sem quebrar quem usa a classe.
+**Encapsulamento.** `private` restringe o acesso. O construtor estabelece as regras de estado e as operações precisam preservá-las ao mudar os campos.
 
 **Herança (`extends`):** uma classe pode herdar atributos e métodos de outra. `class Gato extends Animal` é um `Animal` — polimorfismo permite tratar Gato como Animal e chamar métodos sobrescritos (`@Override`). Regra Liskov: subtipo deve substituir supertipo sem quebrar o comportamento esperado.
 
-**Referência vs valor (JLS §4.3):** primitivos (`int`, `double`...) são armazenados **por valor** — a variável contém o dado. Objetos (`String`, `Pessoa`...) são armazenados **por referência** — a variável contém o endereço. É por isso que passar um `int` para um método copia o valor, mas passar um objeto passa o ponteiro.
+**Argumentos por valor (JLS §15.12.4.5).** O parâmetro recebe uma cópia do valor do argumento. Para um argumento de tipo de referência, a cópia ainda pode apontar para o mesmo objeto. Uma operação nesse objeto pode alterar seu estado.
 
-**Métodos equals e hashCode:** classes de domínio devem sobrescrever `equals` (quando é "igual") e `hashCode` (para funcionar em `HashMap`/`Set`) — o contrato exige: iguais ⇒ mesmo hash; e o hash estável enquanto o objeto estiver em coleção.
+**Métodos `equals` e `hashCode`.** Defina os dois juntos quando o tipo oferece igualdade por valor. Objetos iguais precisam ter o mesmo hash. Preserve os valores usados na igualdade enquanto o objeto servir de chave.
 
-**Records (Java 16+):** `record Ponto(int x, int y)` declara uma classe imutável com getters automáticos (`x()`, não `getX()`), `equals`/`hashCode`/`toString` prontos — ideal para portadores de dados sem comportamento mutável.
+**Records (Java 16+).** `record Ponto(int x, int y)` declara componentes finais com acessores como `x()` e métodos `equals`, `hashCode` e `toString`. Componentes de referência ainda podem apontar para objetos mutáveis.

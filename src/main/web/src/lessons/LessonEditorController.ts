@@ -136,8 +136,8 @@ export class LessonEditorController {
     this.play(program, session.commands, true);
   }
 
-  focusExample(range: LessonEditorRange): void {
-    const uri = this.entryUri;
+  focusExample(range: LessonEditorRange, fileId?: string): void {
+    const uri = fileId ? this.lessonUriFor(fileId) : this.entryUri;
     if (!uri || !this.activateLessonFile(uri)) return;
     this.service.setEphemeralDecorations(uri, [range]);
     this.service.revealEphemeralRange(uri, range);
@@ -167,17 +167,23 @@ export class LessonEditorController {
     });
     const generation = this.commandGeneration;
     void this.service.playPresentationProgram(uri, program).then(finished => {
-      if (!finished || generation !== this.commandGeneration || this.activeUri !== uri) return;
-      this.applyFocusCommands(uri, commands);
+      if (generation !== this.commandGeneration) return;
+      if (!finished) this.service.setEphemeralModelValue(uri, program.targetCode);
+      this.applyFocusCommands(uri, commands, this.activeUri === uri);
       this.presentationReadyHandler?.(true);
     });
   }
 
-  private applyFocusCommands(uri: string, commands: LessonEditorCommand[]): void {
+  private applyFocusCommands(uri: string, commands: LessonEditorCommand[], reveal = true): void {
+    this.documentsByUri.forEach(document => this.service.clearEphemeralDecorations(document.uri));
     for (const command of commands) {
-      if (command.type === 'HIGHLIGHT_RANGE' && command.range) this.service.setEphemeralDecorations(uri, [command.range]);
-      if (command.type === 'REVEAL_RANGE' && command.range) this.service.revealEphemeralRange(uri, command.range);
-      if (command.type === 'CLEAR_HIGHLIGHTS') this.service.clearEphemeralDecorations(uri);
+      const target = command.fileId ? this.lessonUriFor(command.fileId) : uri;
+      if (!target) continue;
+      if (command.type === 'HIGHLIGHT_RANGE' && command.range) this.service.setEphemeralDecorations(target, [command.range]);
+      if (reveal && command.type === 'REVEAL_RANGE' && command.range && this.activateLessonFile(target)) {
+        this.service.revealEphemeralRange(target, command.range);
+      }
+      if (command.type === 'CLEAR_HIGHLIGHTS') this.service.clearEphemeralDecorations(target);
     }
   }
 

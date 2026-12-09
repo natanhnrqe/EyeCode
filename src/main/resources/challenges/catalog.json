@@ -260,6 +260,33 @@
   ],
   "challenges": [
     {
+      "id": "emprestimo-na-oficina",
+      "title": "Empréstimo na oficina",
+      "summary": "Distribua as regras do empréstimo entre domínio, aplicação e registro para poder trocar a infraestrutura.",
+      "tags": [
+        "POO",
+        "Contratos",
+        "Arquitetura"
+      ],
+      "difficulty": "medium",
+      "trackId": "object-oriented-programming",
+      "topicId": "composition-design",
+      "learningTopicId": "java.object-oriented-programming",
+      "estimatedMinutes": 45,
+      "documentationReferences": [
+        {
+          "id": "java/jdk/fundamentos/object-design",
+          "title": "Design orientado a objetos",
+          "relevance": "Revise responsabilidades, invariantes e substituição de colaboradores."
+        },
+        {
+          "id": "java/jdk/fundamentos/dependency-rule",
+          "title": "Fronteiras e regra de dependência",
+          "relevance": "Siga a direção dos imports entre as regras e os adaptadores."
+        }
+      ]
+    },
+    {
       "id": "estoque-por-corredores",
       "title": "Estoque por corredores",
       "summary": "Some as prateleiras de cada corredor e produza um relatório com buscas e duas ordens de leitura.",

@@ -104,7 +104,48 @@
         }
       ]
     },
-    {"id":"java.object-oriented-programming","categoryId":"java","title":"Programação Orientada a Objetos","description":"Modele programas com objetos e contratos.","roadmapSections":[{"id":"oop","title":"Design de Objetos","items":[{"id":"classes","title":"Classes","description":""},{"id":"encapsulation","title":"Encapsulamento","description":""},{"id":"inheritance","title":"Herança","description":""},{"id":"polymorphism","title":"Polimorfismo","description":""},{"id":"interfaces","title":"Interfaces","description":""}]}]},
+    {
+      "id": "java.object-oriented-programming",
+      "categoryId": "java",
+      "title": "Programação Orientada a Objetos",
+      "description": "Modele responsabilidades, coordene objetos por contratos e organize dependências entre módulos.",
+      "roadmapSections": [
+        {
+          "id": "modeling",
+          "title": "Modelagem de objetos",
+          "items": [
+            {"id":"classes","title":"Classes","description":"Modele uma responsabilidade com estado e comportamento por instância."},
+            {"id":"encapsulation","title":"Encapsulamento","description":"Dê ao objeto operações que preservem suas regras de estado."},
+            {"id":"responsibilities","title":"Responsabilidades e colaboração","description":"Escolha quem decide a regra e quem apresenta o resultado."}
+          ]
+        },
+        {
+          "id": "collaboration",
+          "title": "Contratos e colaboração",
+          "items": [
+            {"id":"interfaces","title":"Interfaces","description":"Escreva uma assinatura comum e explicite suas garantias de comportamento."},
+            {"id":"polymorphism","title":"Polimorfismo","description":"Use o mesmo contrato para trabalhar com comportamentos escolhidos pelo objeto em execução."},
+            {"id":"composition","title":"Composição e delegação","description":"Monte um comportamento com colaboradores que podem variar sem alterar a classe consumidora."}
+          ]
+        },
+        {
+          "id": "contracts",
+          "title": "Especialização e substituição",
+          "items": [
+            {"id":"inheritance","title":"Herança","description":"Especialize um tipo mantendo a promessa feita pelo supertipo."},
+            {"id":"behavioral-contracts","title":"Contratos comportamentais","description":"Use testes do contrato comum para encontrar substituições que quebram expectativas."}
+          ]
+        },
+        {
+          "id": "architecture",
+          "title": "Refatoração e fronteiras",
+          "items": [
+            {"id":"refactoring","title":"Refatoração com testes","description":"Mova responsabilidades e execute os mesmos casos para conferir o comportamento."},
+            {"id":"dependency-rule","title":"Fronteiras e regra de dependência","description":"Implemente um caso de uso em arquivos separados com regras internas e um adaptador trocável."}
+          ]
+        }
+      ]
+    },
     {"id":"java.collections","categoryId":"java","title":"Coleções","description":"Use as coleções de dados padrão do Java.","roadmapSections":[{"id":"collections","title":"Coleções","items":[{"id":"list","title":"List","description":""},{"id":"set","title":"Set","description":""},{"id":"map","title":"Map","description":""},{"id":"hash-map","title":"HashMap","description":""}]}]},
     {"id":"java.exceptions","categoryId":"java","title":"Exceções","description":"Trate estados excepcionais do programa.","roadmapSections":[{"id":"exceptions","title":"Exceções","items":[{"id":"try-catch","title":"try/catch","description":""}]}]},
     {"id":"java.generics","categoryId":"java","title":"Genéricos","description":"Escreva APIs reutilizáveis e seguras em relação a tipos.","roadmapSections":[{"id":"generics","title":"Genéricos","items":[{"id":"type-parameters","title":"Parâmetros de tipo","description":""}]}]},
@@ -173,6 +214,16 @@
     {"id":"java.arrays.sorting","title":"Ordenação com Arrays.sort()","description":"Ordene inteiros em ordem crescente e guarde a sequência original.","categoryId":"java","topicId":"java.arrays","difficulty":"BEGINNER","estimatedMinutes":10,"kind":"PRACTICE","concepts":["Arrays.sort","ordem crescente","efeito no vetor","cópia"],"documentationReferences":[{"id":"java/jdk/java.util/arrays","title":"Arrays (java.util)"}]},
     {"id":"java.arrays.binary-search","title":"Busca binária","description":"Busque em vetores ordenados e interprete a posição de inserção quando o valor estiver ausente.","categoryId":"java","topicId":"java.arrays","difficulty":"INTERMEDIATE","estimatedMinutes":13,"kind":"PRACTICE","concepts":["Arrays.binarySearch","pré-condição de ordem","ponto de inserção","duplicatas"],"documentationReferences":[{"id":"java/jdk/java.util/arrays","title":"Arrays (java.util)"}]},
     {"id":"java.arrays.matrices","title":"Matrizes e linhas irregulares","description":"Percorra arrays de arrays, inclusive quando as linhas têm comprimentos distintos.","categoryId":"java","topicId":"java.arrays","difficulty":"INTERMEDIATE","estimatedMinutes":16,"kind":"PRACTICE","concepts":["int[][]","comprimento por linha","laços aninhados","deepToString","deepEquals"],"documentationReferences":[{"id":"java/jdk/fundamentos/arrays","title":"Arrays em Java"},{"id":"java/jdk/java.util/arrays","title":"Arrays (java.util)"}]},
+    {"id":"java.object-oriented-programming.classes","title":"Classes","description":"Modele uma responsabilidade com estado e comportamento por instância.","categoryId":"java","topicId":"java.object-oriented-programming","difficulty":"BEGINNER","estimatedMinutes":11,"kind":"PRACTICE","concepts":["classe","instância","estado","construtor","referência"],"documentationReferences":[{"id":"java/jdk/fundamentos/classes","title":"Classes e Objetos"},{"id":"java/jdk/fundamentos/object-design","title":"Design orientado a objetos"}]},
+    {"id":"java.object-oriented-programming.encapsulation","title":"Encapsulamento","description":"Dê ao objeto operações que preservem suas regras de estado.","categoryId":"java","topicId":"java.object-oriented-programming","difficulty":"BEGINNER","estimatedMinutes":14,"kind":"PRACTICE","concepts":["encapsulamento","invariante","private","estados válidos"],"documentationReferences":[{"id":"java/jdk/fundamentos/object-design","title":"Design orientado a objetos"},{"id":"java/jdk/fundamentos/classes","title":"Classes e Objetos"}]},
+    {"id":"java.object-oriented-programming.responsibilities","title":"Responsabilidades e colaboração","description":"Escolha quem decide a regra e quem apresenta o resultado.","categoryId":"java","topicId":"java.object-oriented-programming","difficulty":"BEGINNER","estimatedMinutes":13,"kind":"PRACTICE","concepts":["responsabilidade","colaboração","coesão","efeito observável"],"documentationReferences":[{"id":"java/jdk/fundamentos/object-design","title":"Design orientado a objetos"}]},
+    {"id":"java.object-oriented-programming.interfaces","title":"Interfaces","description":"Escreva uma assinatura comum e explicite suas garantias de comportamento.","categoryId":"java","topicId":"java.object-oriented-programming","difficulty":"BEGINNER","estimatedMinutes":12,"kind":"PRACTICE","concepts":["interface","implements","Override","contrato","visibilidade"],"documentationReferences":[{"id":"java/jdk/fundamentos/interfaces","title":"Interfaces"},{"id":"java/jdk/fundamentos/object-design","title":"Design orientado a objetos"}]},
+    {"id":"java.object-oriented-programming.polymorphism","title":"Polimorfismo","description":"Use o mesmo contrato para trabalhar com comportamentos escolhidos pelo objeto em execução.","categoryId":"java","topicId":"java.object-oriented-programming","difficulty":"BEGINNER","estimatedMinutes":12,"kind":"PRACTICE","concepts":["polimorfismo","despacho dinâmico","sobrescrita","tipo de referência"],"documentationReferences":[{"id":"java/jdk/fundamentos/interfaces","title":"Interfaces"},{"id":"java/jdk/fundamentos/object-design","title":"Design orientado a objetos"}]},
+    {"id":"java.object-oriented-programming.composition","title":"Composição e delegação","description":"Monte um comportamento com colaboradores que podem variar sem alterar a classe consumidora.","categoryId":"java","topicId":"java.object-oriented-programming","difficulty":"BEGINNER","estimatedMinutes":14,"kind":"PRACTICE","concepts":["composição","delegação","injeção por construtor","colaboradores"],"documentationReferences":[{"id":"java/jdk/fundamentos/object-design","title":"Design orientado a objetos"},{"id":"java/jdk/fundamentos/interfaces","title":"Interfaces"}]},
+    {"id":"java.object-oriented-programming.inheritance","title":"Herança","description":"Especialize um tipo mantendo a promessa feita pelo supertipo.","categoryId":"java","topicId":"java.object-oriented-programming","difficulty":"BEGINNER","estimatedMinutes":14,"kind":"PRACTICE","concepts":["extends","super","Override","supertipo","substituibilidade"],"documentationReferences":[{"id":"java/jdk/fundamentos/classes","title":"Classes e Objetos"},{"id":"java/jdk/fundamentos/object-design","title":"Design orientado a objetos"}]},
+    {"id":"java.object-oriented-programming.behavioral-contracts","title":"Contratos comportamentais","description":"Use testes do contrato comum para encontrar substituições que quebram expectativas.","categoryId":"java","topicId":"java.object-oriented-programming","difficulty":"INTERMEDIATE","estimatedMinutes":15,"kind":"PRACTICE","concepts":["contrato comportamental","substituibilidade de Liskov","pré-condições","garantias"],"documentationReferences":[{"id":"java/jdk/fundamentos/object-design","title":"Design orientado a objetos"},{"id":"java/jdk/fundamentos/interfaces","title":"Interfaces"}]},
+    {"id":"java.object-oriented-programming.refactoring","title":"Refatoração com testes","description":"Mova responsabilidades e execute os mesmos casos para conferir o comportamento.","categoryId":"java","topicId":"java.object-oriented-programming","difficulty":"INTERMEDIATE","estimatedMinutes":15,"kind":"PRACTICE","concepts":["refatoração","comportamento observável","regressão","delegação"],"documentationReferences":[{"id":"java/jdk/fundamentos/object-design","title":"Design orientado a objetos"},{"id":"java/jdk/fundamentos/dependency-rule","title":"Fronteiras e regra de dependência"}]},
+    {"id":"java.object-oriented-programming.dependency-rule","title":"Fronteiras e regra de dependência","description":"Implemente um caso de uso em arquivos separados com regras internas e um adaptador trocável.","categoryId":"java","topicId":"java.object-oriented-programming","difficulty":"INTERMEDIATE","estimatedMinutes":19,"kind":"PRACTICE","concepts":["regra de dependência","caso de uso","porta","adaptador","fluxo de execução"],"documentationReferences":[{"id":"java/jdk/fundamentos/dependency-rule","title":"Fronteiras e regra de dependência"},{"id":"java/jdk/fundamentos/object-design","title":"Design orientado a objetos"}]},
     {"id":"data-structures.hash-table.implementation","title":"Implemente uma Tabela Hash","description":"Construa uma pequena tabela hash e entenda colisões.","categoryId":"data-structures","topicId":"data-structures.hash-table","difficulty":"INTERMEDIATE","estimatedMinutes":35,"concepts":["funções hash","baldes","colisões"]},
     {"id":"java.deep-dive.process-builder","title":"ProcessBuilder","description":"Inicie e controle processos do sistema operacional com Java.","categoryId":"java","topicId":"java.deep-dive","difficulty":"ADVANCED","estimatedMinutes":30,"concepts":["ProcessBuilder","Process","redirectErrorStream"]},
     {"id":"java.collections.hashmap-basics","title":"Fundamentos de HashMap","description":"Armazene e recupere valores por chave.","categoryId":"java","topicId":"java.collections","difficulty":"BEGINNER","estimatedMinutes":20,"concepts":["Map","put","get"]}

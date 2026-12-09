@@ -48,7 +48,7 @@ class DocumentationContentRepositoryTest {
     void catalogListsAllDemoPagesIgnoringComments() {
         List<String> identifiers = repository.catalogIdentifiers();
 
-        assertEquals(68, identifiers.size());
+        assertEquals(70, identifiers.size());
         assertEquals("java/jdk/fundamentos/variables", identifiers.getFirst());
         assertTrue(identifiers.contains("java/spring/boot-basics"));
         assertTrue(identifiers.contains("java/junit/first-test"));
@@ -63,7 +63,8 @@ class DocumentationContentRepositoryTest {
         assertEquals("Classes e Objetos", metadata.title());
         assertEquals("beginner", metadata.level());
         assertTrue(metadata.duration() > 0);
-        assertEquals(List.of("java/jdk/fundamentos/variables", "java/jdk/java.lang/string"),
+        assertEquals(List.of("java/jdk/fundamentos/variables", "java/jdk/java.lang/string",
+                        "java/jdk/fundamentos/object-design"),
                 metadata.related());
     }
 }

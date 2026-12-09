@@ -8,7 +8,7 @@ type PresentationProps = {
   session: LessonSession;
   ready: boolean;
   busy: boolean;
-  onFocus(range: LessonEditorRange): void;
+  onFocus(range: LessonEditorRange, fileId?: string): void;
   onReplay(): void;
   onPrevious(): void;
   onNext(): void;
@@ -20,7 +20,10 @@ export function LessonPresentationGuide({ session, ready, busy, onFocus, onRepla
   const bodyId = useId();
   const total = session.totalPresentations ?? 1;
   const presentation = session.currentPresentation + 1;
-  const range = session.annotation?.range ?? session.commands.find(command => command.range)?.range;
+  const focusCommand = session.commands.find(command => command.range);
+  const range = session.annotation?.range ?? focusCommand?.range;
+  const focusFileId = session.annotation ? undefined : focusCommand?.fileId;
+  const focusFile = session.workspace?.files.find(file => file.id === focusFileId);
   const title = session.annotation?.title ?? session.title;
   const summary = session.annotation?.message ?? session.message;
   const replayable = session.presentationProgram?.operations.some(operation => operation.type !== 'MATERIALIZE');
@@ -48,7 +51,8 @@ export function LessonPresentationGuide({ session, ready, busy, onFocus, onRepla
           : summary && <p>{parseInline(summary)}</p>}
       </div>
       <div className="lesson-guide-actions">
-        {range && <button type="button" className="quiet-action" disabled={disabled} onClick={() => onFocus(range)}>
+        {range && <button type="button" className="quiet-action" disabled={disabled}
+          title={focusFile ? 'Ver trecho em ' + focusFile.name : undefined} onClick={() => onFocus(range, focusFileId)}>
           <LocateFixed size={14} aria-hidden="true" />Ver trecho
         </button>}
         {replayable && <button type="button" className="quiet-action" disabled={disabled} onClick={onReplay}>

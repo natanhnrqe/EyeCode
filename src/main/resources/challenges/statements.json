@@ -1,4 +1,47 @@
 {
+  "emprestimo-na-oficina": {
+    "descriptionMarkdown": "# Empréstimo na oficina",
+    "statement": {
+      "instructions": "A oficina empresta ferramentas por períodos controlados. Complete os arquivos de domínio, de aplicação e dos adaptadores indicados nos passos. A classe `EmprestimoNaOficina` já monta um cenário de console. Use **Conferir passos** para verificar cada responsabilidade com outros objetos, prazos e registros.",
+      "examples": [
+        {
+          "input": "Ferramenta LIMA disponível\nPrazo máximo: 7 dias\nPedido: 3 dias",
+          "output": "Empréstimo: true\nRegistros: 1"
+        }
+      ],
+      "constraints": [
+        "Os códigos recebidos são válidos e o limite de cada política é positivo.",
+        "Preserve os nomes, os pacotes e as assinaturas fornecidos para que os casos de teste encontrem os colaboradores.",
+        "A ferramenta mantém o próprio estado. O caso de uso recebe a política e o contrato de registro no construtor. Escolha o adaptador concreto na composição."
+      ]
+    },
+    "steps": {
+      "givesEachToolItsOwnState": {
+        "title": "Modele a ferramenta de cada empréstimo",
+        "instruction": "Em `Ferramenta`, guarde o código de cadastro e comece com disponibilidade. Emprestar uma ferramenta disponível altera apenas o estado daquela instância. Confira o código e a disponibilidade pelos métodos previstos."
+      },
+      "preservesAvailabilityRules": {
+        "title": "Proteja a transição de estado",
+        "instruction": "Em `Ferramenta`, devolva verdadeiro ao realizar um empréstimo ou uma devolução. Devolva falso se a ferramenta já estiver emprestada ao pedir empréstimo ou se já estiver disponível ao pedir devolução. Preserve o estado nas tentativas recusadas."
+      },
+      "checksTheConfiguredDeadline": {
+        "title": "Dê uma política ao contrato de prazo",
+        "instruction": "Em `PrazoLimitado`, use o limite recebido no construtor. O contrato permite de um dia até esse limite, inclusive. Zero, dias negativos e períodos acima do limite recebem recusa."
+      },
+      "coordinatesOnlyApprovedLoans": {
+        "title": "Coordene o empréstimo e o registro",
+        "instruction": "Em `SolicitarEmprestimo`, consulte a política recebida e depois peça o empréstimo à ferramenta. Se ambas as decisões aprovaram, envie o código e a duração ao registro recebido no construtor. Faça um registro por operação aprovada."
+      },
+      "keepsARecordInTheAdapter": {
+        "title": "Implemente o adaptador em memória",
+        "instruction": "Em `RegistroEmMemoria`, conte os registros e mantenha o código e os dias da chamada mais recente. Antes da primeira chamada, a contagem e os dias valem zero e o último código é vazio."
+      },
+      "keepsSourceDependenciesInward": {
+        "title": "Confira a direção das dependências",
+        "instruction": "Use outro registro através do mesmo contrato. O domínio deve compilar de forma isolada, e domínio e aplicação juntos devem compilar sem os arquivos de adaptadores. Mantenha a escolha concreta no ponto de composição."
+      }
+    }
+  },
   "estoque-por-corredores": {
     "descriptionMarkdown": "# Estoque por corredores",
     "statement": {

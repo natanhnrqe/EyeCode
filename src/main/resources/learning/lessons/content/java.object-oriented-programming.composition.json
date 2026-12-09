@@ -1,0 +1,222 @@
+{
+  "id": "java.object-oriented-programming.composition",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Composição e delegação",
+  "workspace": {
+    "entryFileId": "main",
+    "mainClass": "Main",
+    "files": [
+      {
+        "id": "main",
+        "name": "Main.java",
+        "language": "java",
+        "starterCode": "public class Main {\n    public static void main(String[] args) {\n        Balcao retiradaRapida = new Balcao(new PrazoConfigurado(2));\n        System.out.println(retiradaRapida.aceita(3));\n    }\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "balcao",
+        "name": "Balcao.java",
+        "language": "java",
+        "starterCode": "public final class Balcao {\n    private final RegraDePrazo regra;\n\n    public Balcao(RegraDePrazo regra) {\n        this.regra = regra;\n    }\n\n    public boolean aceita(int dias) {\n        return regra.permite(dias);\n    }\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "regra-de-prazo",
+        "name": "RegraDePrazo.java",
+        "language": "java",
+        "starterCode": "public interface RegraDePrazo {\n    boolean permite(int dias);\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "prazo-configurado",
+        "name": "PrazoConfigurado.java",
+        "language": "java",
+        "starterCode": "public final class PrazoConfigurado implements RegraDePrazo {\n    private final int limite;\n\n    public PrazoConfigurado(int limite) {\n        this.limite = limite;\n    }\n\n    @Override\n    public boolean permite(int dias) {\n        return dias >= 1 && dias <= limite;\n    }\n}\n",
+        "readOnly": true
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "receber-colaborador",
+      "type": "DEMO",
+      "title": "O balcão delega a decisão do prazo",
+      "message": "Quem define o limite do balcão de retirada rápida?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "O construtor recebe um colaborador e o balcão delega a decisão a ele. Receber a dependência no construtor é uma forma de injeção. Em Design Patterns, Gamma, Helm, Johnson e Vlissides discutem a composição para variar comportamentos."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "public Balcao(RegraDePrazo regra) {\n    this.regra = regra;\n}"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "receber-colaborador",
+          "guide": [
+            "Em `Balcao.java`, observe como o construtor guarda a regra.",
+            "Abra `Main.java` para conferir a política entregue ao balcão. Execute o pedido de três dias."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        Balcao retiradaRapida = new Balcao(new PrazoConfigurado(2));\n        System.out.println(retiradaRapida.aceita(3));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "balcao",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 6
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "balcao",
+              "range": {
+                "startLineNumber": 4,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compor-dois-balcoes",
+      "type": "DEMO",
+      "title": "Combine a mesma classe com outra regra",
+      "message": "O que o balcão de expedição decide para o mesmo período?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Cada balcão usa o colaborador que recebeu. O prazo de expedição permite sete dias. A classe `Balcao` continua oferecendo a mesma operação."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "Balcao expedicao = new Balcao(new PrazoConfigurado(7));\nSystem.out.println(expedicao.aceita(3));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "compor-dois-balcoes",
+          "guide": [
+            "Compare os limites passados às duas instâncias em `Main.java`.",
+            "Abra `Balcao.java` para ver a delegação a `regra.permite`. Execute e confira as decisões."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        Balcao retiradaRapida = new Balcao(new PrazoConfigurado(2));\n        System.out.println(retiradaRapida.aceita(3));\n        Balcao expedicao = new Balcao(new PrazoConfigurado(7));\n        System.out.println(expedicao.aceita(3));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "main",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 49
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "main",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 6,
+                "endColumn": 49
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delegar-prazo",
+      "type": "PRACTICE",
+      "title": "Faça o atendimento respeitar a política recebida",
+      "message": "Balcões com limites distintos precisam responder ao pedido usando a regra que chegou pelo construtor. Edite `Balcao.java` e execute os casos em `Main.java`.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "O balcão de dois dias recusa três.",
+            "O balcão de cinco dias aceita o mesmo pedido.",
+            "O limite inclusive também aprova.",
+            "A política recusa duração zero."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "O construtor já guarda o colaborador no campo `regra`."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Leia o resultado booleano da política e monte a resposta."
+        }
+      ],
+      "practice": {
+        "id": "delegar-prazo",
+        "instruction": "Use a `regra` guardada pelo balcão para decidir o retorno `aprovado` ou `recusado`. Confira os casos com regras diferentes.",
+        "expectedOutput": {
+          "requiredLines": [
+            "recusado",
+            "aprovado",
+            "aprovado",
+            "recusado"
+          ]
+        },
+        "feedback": {
+          "success": "Cada balcão respeitou a política recebida."
+        },
+        "files": [
+          {
+            "id": "balcao",
+            "name": "Balcao.java",
+            "language": "java",
+            "starterCode": "public final class Balcao {\n    private final RegraDePrazo regra;\n\n    public Balcao(RegraDePrazo regra) {\n        this.regra = regra;\n    }\n\n    public String responder(int dias) {\n        return \"recusado\";\n    }\n}\n",
+            "readOnly": false,
+            "editableRange": {
+              "startLineNumber": 9,
+              "startColumn": 1,
+              "endLineNumber": 9,
+              "endColumn": 27
+            }
+          },
+          {
+            "id": "main",
+            "name": "Main.java",
+            "language": "java",
+            "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(new Balcao(new PrazoConfigurado(2)).responder(3));\n        System.out.println(new Balcao(new PrazoConfigurado(5)).responder(3));\n        System.out.println(new Balcao(new PrazoConfigurado(1)).responder(1));\n        System.out.println(new Balcao(new PrazoConfigurado(7)).responder(0));\n    }\n}\n",
+            "readOnly": true
+          },
+          {
+            "id": "regra-de-prazo",
+            "name": "RegraDePrazo.java",
+            "language": "java",
+            "starterCode": "public interface RegraDePrazo {\n    boolean permite(int dias);\n}\n",
+            "readOnly": true
+          },
+          {
+            "id": "prazo-configurado",
+            "name": "PrazoConfigurado.java",
+            "language": "java",
+            "starterCode": "public final class PrazoConfigurado implements RegraDePrazo {\n    private final int limite;\n\n    public PrazoConfigurado(int limite) {\n        this.limite = limite;\n    }\n\n    @Override\n    public boolean permite(int dias) {\n        return dias >= 1 && dias <= limite;\n    }\n}\n",
+            "readOnly": true
+          }
+        ],
+        "entryFileId": "balcao",
+        "mainClass": "Main"
+      }
+    }
+  ]
+}

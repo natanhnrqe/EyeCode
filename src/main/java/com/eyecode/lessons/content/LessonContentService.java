@@ -42,7 +42,18 @@ public final class LessonContentService {
         catch (IllegalArgumentException exception) { throw new IllegalArgumentException("Tipo de aula inválido", exception); }
         String markdownResource = optional(root, "markdownResource");
         if (markdownResource != null) applyMarkdown(steps, markdownResource);
-        return new LessonContent(id, version, kind, required(root, "title"), compilePresentations(steps));
+        var presentations = compilePresentations(steps);
+        String title = required(root, "title");
+        return root.get("workspace") == null
+                ? new LessonContent(id, version, kind, title, presentations)
+                : new LessonContent(id, version, kind, title, presentations, workspace(object(root.get("workspace"), "workspace")));
+    }
+
+    private static LessonWorkspace workspace(Map<?, ?> object) {
+        var files = array(object, "files").stream().map(value -> file(object(value, "arquivo de apresentação"))).toList();
+        String entryFileId = required(object, "entryFileId");
+        String mainClass = optional(object, "mainClass");
+        return mainClass == null ? new LessonWorkspace(files, entryFileId) : new LessonWorkspace(files, entryFileId, mainClass);
     }
 
     private List<LessonStep> compilePresentations(List<LessonStep> steps) {
@@ -198,7 +209,7 @@ public final class LessonContentService {
         try { type = LessonEditorCommandType.valueOf(required(object, "type")); }
         catch (IllegalArgumentException exception) { throw new IllegalArgumentException("Tipo de comando inválido", exception); }
         LessonEditorRange range = object.get("range") == null ? null : range(object(object.get("range"), "intervalo"));
-        return new LessonEditorCommand(type, range);
+        return new LessonEditorCommand(type, range, optional(object, "fileId"));
     }
 
     private static LessonEditorRange range(Map<?, ?> object) {

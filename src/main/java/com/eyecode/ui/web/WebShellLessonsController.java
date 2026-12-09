@@ -290,6 +290,7 @@ public final class WebShellLessonsController {
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("type", command.type().name());
         if (command.range() != null) payload.put("range", rangePayload(command.range()));
+        if (command.fileId() != null) payload.put("fileId", command.fileId());
         return payload;
     }
 

@@ -15,6 +15,25 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WebShellLessonsControllerTest {
+    @Test void exposesTheObjectDesignRoadmapWithAnOptionalLoanChallenge() {
+        var catalog = WebShellLessonsController.catalogPayload(new ResourceLearningCatalog());
+        var java = maps(catalog.get("categories")).getFirst();
+        var oop = maps(java.get("topics")).stream().filter(topic -> "java.object-oriented-programming".equals(topic.get("id")))
+                .findFirst().orElseThrow();
+        var lessons = maps(oop.get("lessons"));
+        assertEquals(10, lessons.size());
+        assertTrue(lessons.stream().allMatch(lesson -> Boolean.TRUE.equals(lesson.get("executable"))));
+        var architecture = lessons.getLast();
+        assertEquals("java.object-oriented-programming.dependency-rule", architecture.get("id"));
+        assertEquals(List.of("SolicitarEmprestimo.java", "Ferramenta.java", "RegistroEmprestimos.java",
+                        "RegistroEmMemoria.java", "Main.java", "RegistroComIdentificador.java"),
+                maps(architecture.get("practiceFiles")).stream().map(file -> file.get("name")).toList());
+        assertEquals("java/jdk/fundamentos/dependency-rule",
+                maps(architecture.get("documentationReferences")).getFirst().get("id"));
+        assertEquals(List.of("emprestimo-na-oficina"),
+                maps(oop.get("challenges")).stream().map(item -> item.get("id")).toList());
+    }
+
     @Test void linksTheRunnableArrayLessonsAndOptionalStockChallenge() {
         var payload = WebShellLessonsController.catalogPayload(new ResourceLearningCatalog());
         var java = maps(payload.get("categories")).getFirst();
@@ -138,6 +157,33 @@ class WebShellLessonsControllerTest {
         Map<String, Object> workspace = map(payload.get("workspace"));
         assertEquals("tipos-primitivos", workspace.get("entryFileId"));
         assertEquals("Main.java", maps(workspace.get("files")).getFirst().get("name"));
+    }
+
+    @Test void serializesTheInheritanceDemoFilesAndShowsTheExerciseInItsOwnWorkspace() {
+        var sessions = new LessonSessionService(new LessonContentService());
+        var started = sessions.start("java.object-oriented-programming.inheritance");
+        var baseExample = WebShellLessonsController.sessionPayload(started);
+        var workspace = map(baseExample.get("workspace"));
+        assertEquals("main", workspace.get("entryFileId"));
+        assertEquals("Main", workspace.get("mainClass"));
+        assertEquals(List.of("Main.java", "Etiqueta.java", "EtiquetaDeKit.java"),
+                maps(workspace.get("files")).stream().map(file -> file.get("name")).toList());
+        assertEquals(List.of("etiqueta", "etiqueta"),
+                maps(baseExample.get("commands")).stream().map(command -> command.get("fileId")).toList());
+
+        var subclassExample = WebShellLessonsController.sessionPayload(sessions.next(started.sessionId()));
+        assertEquals(List.of("etiqueta-de-kit", "etiqueta-de-kit"),
+                maps(subclassExample.get("commands")).stream().map(command -> command.get("fileId")).toList());
+        assertTrue(((String) subclassExample.get("canonicalCode")).contains("new EtiquetaDeKit("));
+
+        var exercise = WebShellLessonsController.sessionPayload(sessions.next(started.sessionId()));
+        var practice = map(exercise.get("practice"));
+        assertEquals("placa-de-oficina", practice.get("entryFileId"));
+        assertEquals("Main", practice.get("mainClass"));
+        var files = maps(practice.get("files"));
+        assertEquals(List.of("PlacaDeOficina.java", "Main.java", "Placa.java"),
+                files.stream().map(file -> file.get("name")).toList());
+        assertEquals(List.of(false, true, true), files.stream().map(file -> file.get("readOnly")).toList());
     }
 
     @Test void serializesTheorySessionPayloadWithoutCommandsOrPractice() {

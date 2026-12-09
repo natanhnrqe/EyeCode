@@ -1,0 +1,213 @@
+{
+  "id": "java.object-oriented-programming.responsibilities",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Responsabilidades e colaboração",
+  "workspace": {
+    "entryFileId": "main",
+    "mainClass": "Main",
+    "files": [
+      {
+        "id": "main",
+        "name": "Main.java",
+        "language": "java",
+        "starterCode": "public class Main {\n    public static void main(String[] args) {\n        Prateleira prateleira = new Prateleira(4);\n        boolean reservou = prateleira.reservar(3);\n        System.out.println(Relatorio.descrever(reservou, prateleira.unidades()));\n    }\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "prateleira",
+        "name": "Prateleira.java",
+        "language": "java",
+        "starterCode": "public final class Prateleira {\n    private int unidades;\n\n    public Prateleira(int unidades) {\n        this.unidades = unidades;\n    }\n\n    public int unidades() {\n        return unidades;\n    }\n\n    public boolean reservar(int quantidade) {\n        if (quantidade <= 0 || quantidade > unidades) {\n            return false;\n        }\n        unidades -= quantidade;\n        return true;\n    }\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "relatorio",
+        "name": "Relatorio.java",
+        "language": "java",
+        "starterCode": "public final class Relatorio {\n    public static String descrever(boolean aceito, int saldo) {\n        String status = aceito ? \"Reservado\" : \"Indisponível\";\n        return status + \" (\" + saldo + \")\";\n    }\n}\n",
+        "readOnly": true
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "decidir-e-descrever",
+      "type": "DEMO",
+      "title": "A decisão pertence a quem conhece o estoque",
+      "message": "Qual objeto decide a reserva e qual parte produz a mensagem?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A prateleira conhece o saldo e decide a reserva. O relatório recebe a decisão e formata a mensagem. Separar esses papéis permite trocar o texto sem reescrever a regra que atualiza o estoque."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "public boolean reservar(int quantidade) {\n    if (quantidade <= 0 || quantidade > unidades) {\n        return false;\n    }\n    unidades -= quantidade;\n    return true;\n}"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "decidir-e-descrever",
+          "guide": [
+            "Leia em `Prateleira.java` como o saldo determina a decisão.",
+            "Em `Main.java`, acompanhe a decisão até a chamada de `Relatorio.descrever`. Execute e confira o saldo."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        Prateleira prateleira = new Prateleira(4);\n        boolean reservou = prateleira.reservar(3);\n        System.out.println(Relatorio.descrever(reservou, prateleira.unidades()));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "prateleira",
+              "range": {
+                "startLineNumber": 12,
+                "startColumn": 1,
+                "endLineNumber": 18,
+                "endColumn": 6
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "prateleira",
+              "range": {
+                "startLineNumber": 12,
+                "startColumn": 1,
+                "endLineNumber": 18,
+                "endColumn": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "colaborar-na-recusa",
+      "type": "DEMO",
+      "title": "A mesma colaboração serve para a recusa",
+      "message": "O segundo pedido pode ser atendido com a quantidade restante?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "O relatório trabalha sobre o resultado recebido nos dois casos. Em Object Design, Wirfs-Brock e McKean tratam a colaboração como a troca necessária para os objetos cumprirem seus papéis."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "public static String descrever(boolean aceito, int saldo) {\n    String status = aceito ? \"Reservado\" : \"Indisponível\";\n    return status + \" (\" + saldo + \")\";\n}"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "colaborar-na-recusa",
+          "guide": [
+            "Veja em `Relatorio.java` como a decisão recebida vira mensagem.",
+            "Em `Main.java`, acompanhe a segunda solicitação à mesma prateleira. Execute e confira a recusa e o saldo."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        Prateleira prateleira = new Prateleira(4);\n        boolean reservou = prateleira.reservar(3);\n        System.out.println(Relatorio.descrever(reservou, prateleira.unidades()));\n        boolean segundo = prateleira.reservar(2);\n        System.out.println(Relatorio.descrever(segundo, prateleira.unidades()));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "relatorio",
+              "range": {
+                "startLineNumber": 2,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 6
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "relatorio",
+              "range": {
+                "startLineNumber": 2,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "colaborar-no-atendimento",
+      "type": "PRACTICE",
+      "title": "Conecte a decisão à mensagem",
+      "message": "O atendimento precisa usar a operação da prateleira e o formatador de relatórios. O primeiro pedido pode mudar o saldo do seguinte. Edite `Atendimento.java` e execute os casos em `Main.java`.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Uma reserva aprovada reduz o saldo da tentativa seguinte.",
+            "Uma recusa conserva o saldo para uma nova tentativa.",
+            "Um estoque vazio continua sem unidades."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Chame `reservar` antes de consultar o saldo para a mensagem."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use o resultado booleano do método `reservar` no formatador."
+        }
+      ],
+      "practice": {
+        "id": "colaborar-no-atendimento",
+        "instruction": "No método `solicitar`, peça a reserva à prateleira e passe a decisão e o saldo atual ao relatório. Execute e use **Conferir saída**.",
+        "expectedOutput": {
+          "requiredLines": [
+            "Reservado (1) / Indisponível (1)",
+            "Indisponível (2) / Reservado (0)",
+            "Indisponível (0) / Indisponível (0)"
+          ]
+        },
+        "feedback": {
+          "success": "As mensagens refletiram as decisões e a evolução do saldo nos casos."
+        },
+        "files": [
+          {
+            "id": "atendimento",
+            "name": "Atendimento.java",
+            "language": "java",
+            "starterCode": "public final class Atendimento {\n    public String solicitar(Prateleira prateleira, int pedido) {\n        return Relatorio.descrever(false, prateleira.unidades());\n    }\n}\n",
+            "readOnly": false,
+            "editableRange": {
+              "startLineNumber": 3,
+              "startColumn": 1,
+              "endLineNumber": 3,
+              "endColumn": 66
+            }
+          },
+          {
+            "id": "main",
+            "name": "Main.java",
+            "language": "java",
+            "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(atender(4, 3, 2));\n        System.out.println(atender(2, 3, 2));\n        System.out.println(atender(0, 1, 1));\n    }\n\n    static String atender(int unidades, int primeiro, int segundo) {\n        Prateleira prateleira = new Prateleira(unidades);\n        Atendimento atendimento = new Atendimento();\n        return atendimento.solicitar(prateleira, primeiro) + \" / \" + atendimento.solicitar(prateleira, segundo);\n    }\n}\n",
+            "readOnly": true
+          },
+          {
+            "id": "prateleira",
+            "name": "Prateleira.java",
+            "language": "java",
+            "starterCode": "public final class Prateleira {\n    private int unidades;\n\n    public Prateleira(int unidades) {\n        this.unidades = unidades;\n    }\n\n    public int unidades() {\n        return unidades;\n    }\n\n    public boolean reservar(int quantidade) {\n        if (quantidade <= 0 || quantidade > unidades) {\n            return false;\n        }\n        unidades -= quantidade;\n        return true;\n    }\n}\n",
+            "readOnly": true
+          },
+          {
+            "id": "relatorio",
+            "name": "Relatorio.java",
+            "language": "java",
+            "starterCode": "public final class Relatorio {\n    public static String descrever(boolean aceito, int saldo) {\n        return (aceito ? \"Reservado\" : \"Indisponível\") + \" (\" + saldo + \")\";\n    }\n}\n",
+            "readOnly": true
+          }
+        ],
+        "entryFileId": "atendimento",
+        "mainClass": "Main"
+      }
+    }
+  ]
+}

@@ -24,6 +24,17 @@ public record LessonContent(String id, int version, LessonKind kind, String titl
         if (kind == LessonKind.THEORY && workspace != null) {
             throw new IllegalArgumentException("Aula teórica não pode possuir workspace");
         }
+        var files = new HashSet<String>();
+        if (workspace != null) workspace.files().forEach(file -> files.add(file.id()));
+        for (var step : steps) {
+            for (var presentation : step.presentations()) {
+                for (var command : presentation.commands()) {
+                    if (command.fileId() != null && !files.contains(command.fileId())) {
+                        throw new IllegalArgumentException("Arquivo de apresentação desconhecido: " + command.fileId());
+                    }
+                }
+            }
+        }
         var precedingPractices = new HashSet<String>();
         for (LessonStep step : steps) {
             LessonPractice practice = step.practice();

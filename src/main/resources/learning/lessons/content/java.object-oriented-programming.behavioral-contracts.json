@@ -1,0 +1,217 @@
+{
+  "id": "java.object-oriented-programming.behavioral-contracts",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Contratos comportamentais",
+  "workspace": {
+    "entryFileId": "prazo-curto",
+    "mainClass": "Main",
+    "files": [
+      {
+        "id": "main",
+        "name": "Main.java",
+        "language": "java",
+        "starterCode": "public class Main {\n    public static void main(String[] args) {\n        RegraDePrazo padrao = new PrazoPadrao();\n        RegraDePrazo curto = new PrazoCurto();\n        System.out.println(padrao.permite(0));\n        System.out.println(curto.permite(0));\n    }\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "regra-de-prazo",
+        "name": "RegraDePrazo.java",
+        "language": "java",
+        "starterCode": "public interface RegraDePrazo {\n    boolean permite(int dias);\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "prazo-padrao",
+        "name": "PrazoPadrao.java",
+        "language": "java",
+        "starterCode": "public final class PrazoPadrao implements RegraDePrazo {\n    @Override\n    public boolean permite(int dias) {\n        return dias >= 1 && dias <= 7;\n    }\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "prazo-curto",
+        "name": "PrazoCurto.java",
+        "language": "java",
+        "starterCode": "public final class PrazoCurto implements RegraDePrazo {\n    @Override\n    public boolean permite(int dias) {\n        return dias <= 2;\n    }\n}\n",
+        "readOnly": true
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "contrato-quebrado",
+      "type": "DEMO",
+      "title": "A assinatura confere e a regra falha",
+      "message": "O consumidor espera que qualquer política recuse duração zero. As duas fazem isso?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "O contrato comum aceita receber qualquer inteiro e garante recusa para dias menores que um. Aqui a regra curta deixa zero passar. Liskov e Wing descrevem a substituição pelas propriedades que os consumidores podem esperar do supertipo."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "@Override\npublic boolean permite(int dias) {\n    return dias <= 2;\n}"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "contrato-quebrado",
+          "guide": [
+            "Leia em `PrazoCurto.java` a condição que aceita zero.",
+            "Em `Main.java`, veja a comparação com `PrazoPadrao`. Execute para observar a quebra do contrato."
+          ],
+          "canonicalCode": "public final class PrazoCurto implements RegraDePrazo {\n    @Override\n    public boolean permite(int dias) {\n        return dias <= 2;\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "prazo-curto",
+              "range": {
+                "startLineNumber": 2,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 6
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "prazo-curto",
+              "range": {
+                "startLineNumber": 2,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corrigir-garantia",
+      "type": "DEMO",
+      "title": "Preserve a garantia em todas as implementações",
+      "message": "Qual resposta muda após exigir pelo menos um dia na política curta?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Depois da correção, as duas políticas recusam o período inválido. Seus limites máximos continuam distintos porque o contrato comum permite que cada política defina o próprio limite."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "@Override\npublic boolean permite(int dias) {\n    return dias >= 1 && dias <= 2;\n}"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "corrigir-garantia",
+          "guide": [
+            "Siga em `PrazoCurto.java` a nova condição mínima.",
+            "Execute os mesmos casos de `Main.java` com as duas implementações."
+          ],
+          "canonicalCode": "public final class PrazoCurto implements RegraDePrazo {\n    @Override\n    public boolean permite(int dias) {\n        return dias >= 1 && dias <= 2;\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "prazo-curto",
+              "range": {
+                "startLineNumber": 2,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 6
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "prazo-curto",
+              "range": {
+                "startLineNumber": 2,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "validar-contrato-visitante",
+      "type": "PRACTICE",
+      "title": "Corrija a política de visitante",
+      "message": "O consumidor chama `permite` pelo contrato comum. O prazo de visitante admite de um a quatro dias. Edite `PrazoVisitante.java` e execute os casos em `Main.java`.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "O consumidor pode perguntar por um período negativo e receber uma recusa.",
+            "Duração zero também tem resposta de recusa.",
+            "O primeiro dia é válido.",
+            "O limite de visitante é inclusive.",
+            "O período acima do limite é recusado."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Trate a duração mínima junto do limite máximo."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Confira zero e um para verificar a borda inferior."
+        }
+      ],
+      "practice": {
+        "id": "validar-contrato-visitante",
+        "instruction": "Corrija `PrazoVisitante.permite`. Mantenha a resposta booleana para qualquer entrada e aprove apenas os dias permitidos.",
+        "expectedOutput": {
+          "requiredLines": [
+            "false",
+            "false",
+            "true",
+            "true",
+            "false"
+          ]
+        },
+        "feedback": {
+          "success": "A política respeitou a garantia comum e o limite de visitante."
+        },
+        "files": [
+          {
+            "id": "prazo-visitante",
+            "name": "PrazoVisitante.java",
+            "language": "java",
+            "starterCode": "public final class PrazoVisitante implements RegraDePrazo {\n    @Override\n    public boolean permite(int dias) {\n        return dias <= 4;\n    }\n}\n",
+            "readOnly": false,
+            "editableRange": {
+              "startLineNumber": 4,
+              "startColumn": 1,
+              "endLineNumber": 4,
+              "endColumn": 26
+            }
+          },
+          {
+            "id": "main",
+            "name": "Main.java",
+            "language": "java",
+            "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(testar(-1));\n        System.out.println(testar(0));\n        System.out.println(testar(1));\n        System.out.println(testar(4));\n        System.out.println(testar(5));\n    }\n\n    static boolean testar(int dias) {\n        RegraDePrazo regra = new PrazoVisitante();\n        return regra.permite(dias);\n    }\n}\n",
+            "readOnly": true
+          },
+          {
+            "id": "regra-de-prazo",
+            "name": "RegraDePrazo.java",
+            "language": "java",
+            "starterCode": "public interface RegraDePrazo {\n    boolean permite(int dias);\n}\n",
+            "readOnly": true
+          }
+        ],
+        "entryFileId": "prazo-visitante",
+        "mainClass": "Main"
+      }
+    }
+  ]
+}

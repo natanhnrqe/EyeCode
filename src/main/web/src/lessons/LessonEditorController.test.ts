@@ -13,12 +13,29 @@ const initial: LessonSession = {
   workspace: { files: [file], entryFileId: file.id, mainClass: 'Main' },
   title: 'Observe', message: '', contentBlocks: [], canPrevious: false, canNext: true, commands: []
 };
+const label: LessonFile = { id: 'label', name: 'Label.java', language: 'java', starterCode: 'class Label {}', readOnly: true };
+const kit: LessonFile = { id: 'kit', name: 'Kit.java', language: 'java', starterCode: 'class Kit extends Label {}', readOnly: true };
+const range = { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 9 };
+const multiFile: LessonSession = {
+  ...initial,
+  workspace: { files: [file, label, kit], entryFileId: file.id, mainClass: 'Main' },
+  commands: [{ type: 'REVEAL_RANGE', fileId: label.id, range }]
+};
+const subclassExample: LessonSession = {
+  ...multiFile, currentStep: 1, navigationDirection: 'FORWARD', canonicalCode: 'sample2',
+  presentationProgram: {
+    sourceCode: 'sample', targetCode: 'sample2', operations: [
+      { type: 'TYPE_TEXT', startOffset: 6, endOffset: 6, prefix: '', text: '2', suffix: '' }
+    ]
+  },
+  commands: [{ type: 'HIGHLIGHT_RANGE', fileId: kit.id, range }, { type: 'REVEAL_RANGE', fileId: kit.id, range }]
+};
 
 function practiceStep(practice: LessonPractice, currentStep: number): LessonSession {
   return { ...initial, currentStep, phase: 'PRACTICE', canonicalCode: undefined, practice, canPrevious: true, canNext: false };
 }
 
-function editorFixture() {
+function editorFixture(session = initial) {
   const models = new Map<string, string>();
   const readOnly = new Map<string, boolean>();
   const playPresentationProgram = vi.fn(async (uri: string, program: NonNullable<LessonSession['presentationProgram']>) => {
@@ -26,6 +43,8 @@ function editorFixture() {
     models.set(uri, program.targetCode);
     return true;
   });
+  const setEphemeralDecorations = vi.fn();
+  const revealEphemeralRange = vi.fn();
   const service = {
     activeModelUri: () => null,
     registerLessonFile: (uri: string, content: string) => models.set(uri, content),
@@ -37,15 +56,59 @@ function editorFixture() {
     activateLessonFile: () => true,
     cancelLessonTyping: () => {},
     clearEphemeralDecorations: () => {},
+    setEphemeralDecorations,
+    revealEphemeralRange,
     setLessonPracticeIntelligence: () => {},
     playPresentationProgram,
     focus: () => {}
   } as unknown as MonacoWorkspaceService;
   const controller = new LessonEditorController(service);
-  controller.openWorkspace(initial);
-  controller.applySession(initial);
-  return { controller, models, readOnly, playPresentationProgram };
+  controller.openWorkspace(session);
+  controller.applySession(session);
+  return { controller, models, readOnly, playPresentationProgram, setEphemeralDecorations, revealEphemeralRange };
 }
+
+describe('lesson presentation files', () => {
+  it('animates the entry file and then focuses the file named by the guide', async () => {
+    const { controller, models, playPresentationProgram, setEphemeralDecorations, revealEphemeralRange } = editorFixture(multiFile);
+    const entryUri = controller.lessonUriFor(file.id)!;
+    const kitUri = controller.lessonUriFor(kit.id)!;
+    expect(controller.activeFileId()).toBe(label.id);
+    expect(revealEphemeralRange).toHaveBeenLastCalledWith(controller.lessonUriFor(label.id), range);
+
+    controller.applySession(subclassExample);
+    expect(playPresentationProgram).toHaveBeenCalledWith(entryUri, subclassExample.presentationProgram);
+    await playPresentationProgram.mock.results[0].value;
+
+    expect(models.get(entryUri)).toBe(subclassExample.canonicalCode);
+    expect(models.get(kitUri)).toBe(kit.starterCode);
+    expect(controller.activeFileId()).toBe(kit.id);
+    expect(setEphemeralDecorations).toHaveBeenLastCalledWith(kitUri, [range]);
+    expect(revealEphemeralRange).toHaveBeenLastCalledWith(kitUri, range);
+  });
+
+  it('finishes the entry source after switching tabs during the animation', async () => {
+    const { controller, models, playPresentationProgram, revealEphemeralRange } = editorFixture(multiFile);
+    const entryUri = controller.lessonUriFor(file.id)!;
+    const ready = vi.fn();
+    controller.setPresentationReadyHandler(ready);
+    revealEphemeralRange.mockClear();
+    playPresentationProgram.mockResolvedValueOnce(false);
+
+    controller.applySession(subclassExample);
+    controller.activateFile(label.id);
+    await playPresentationProgram.mock.results[0].value;
+
+    expect(models.get(entryUri)).toBe(subclassExample.canonicalCode);
+    expect(controller.activeFileId()).toBe(label.id);
+    expect(revealEphemeralRange).not.toHaveBeenCalled();
+    expect(ready).toHaveBeenLastCalledWith(true);
+
+    controller.focusExample(range, kit.id);
+    expect(controller.activeFileId()).toBe(kit.id);
+    expect(revealEphemeralRange).toHaveBeenLastCalledWith(controller.lessonUriFor(kit.id), range);
+  });
+});
 
 describe('lesson drafts', () => {
   it('replays the authored transition from its source and leaves practice edits alone', async () => {

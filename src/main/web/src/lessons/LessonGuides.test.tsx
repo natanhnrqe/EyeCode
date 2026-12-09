@@ -39,13 +39,18 @@ test('visual guide renders the authored instructions and can replay, advance and
   roots.push(() => { act(() => root.unmount()); element.remove(); });
   const replay = vi.fn();
   const next = vi.fn();
-  act(() => root.render(<LessonPresentationGuide session={presentation} ready busy={false}
-    onFocus={() => {}} onReplay={replay} onPrevious={() => {}} onNext={next} onFinish={() => {}} />));
+  const focus = vi.fn();
+  const range = { startLineNumber: 2, startColumn: 1, endLineNumber: 2, endColumn: 8 };
+  const session: LessonSession = { ...presentation, commands: [{ type: 'REVEAL_RANGE', fileId: 'helper', range }] };
+  act(() => root.render(<LessonPresentationGuide session={session} ready busy={false}
+    onFocus={focus} onReplay={replay} onPrevious={() => {}} onNext={next} onFinish={() => {}} />));
   expect(element.textContent).toContain('Exemplo 1 de 2');
   expect(element.querySelector('ol code')?.textContent).toBe('int');
   const buttons = [...element.querySelectorAll('button')];
+  act(() => buttons.find(button => button.textContent === 'Ver trecho')!.click());
   act(() => buttons.find(button => button.textContent === 'Rever digitação')!.click());
   act(() => buttons.find(button => button.textContent === 'Próximo')!.click());
+  expect(focus).toHaveBeenCalledWith(range, 'helper');
   expect(replay).toHaveBeenCalledOnce();
   expect(next).toHaveBeenCalledOnce();
   act(() => element.querySelector<HTMLButtonElement>('.lesson-guide-toggle')!.click());

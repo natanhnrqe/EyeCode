@@ -1,0 +1,206 @@
+{
+  "id": "java.object-oriented-programming.refactoring",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Refatoração com testes",
+  "workspace": {
+    "entryFileId": "aviso",
+    "mainClass": "Main",
+    "files": [
+      {
+        "id": "main",
+        "name": "Main.java",
+        "language": "java",
+        "starterCode": "public class Main {\n    public static void main(String[] args) {\n        Aviso retirada = new Aviso();\n        System.out.println(retirada.gerar(true, \"LIMA\"));\n        System.out.println(retirada.gerar(false, \"C-12\"));\n    }\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "aviso",
+        "name": "Aviso.java",
+        "language": "java",
+        "starterCode": "public final class Aviso {\n    public String gerar(boolean aprovado, String codigo) {\n        return (aprovado ? \"Liberado\" : \"Recusado\") + \" \" + codigo;\n    }\n}\n",
+        "readOnly": true
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "registrar-comportamento",
+      "type": "DEMO",
+      "title": "Observe o comportamento antes da mudança",
+      "message": "Quais mensagens a versão atual produz para liberação e recusa?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Em Refactoring, Martin Fowler descreve mudanças na estrutura interna que preservam o comportamento observável. Registre primeiro os resultados que o chamador usa, incluindo a recusa."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "public String gerar(boolean aprovado, String codigo) {\n    return (aprovado ? \"Liberado\" : \"Recusado\") + \" \" + codigo;\n}"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "registrar-comportamento",
+          "guide": [
+            "Leia em `Aviso.java` como o método monta o rótulo e o código.",
+            "Execute os dois casos de `Main.java` para guardar as mensagens de referência."
+          ],
+          "canonicalCode": "public final class Aviso {\n    public String gerar(boolean aprovado, String codigo) {\n        return (aprovado ? \"Liberado\" : \"Recusado\") + \" \" + codigo;\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "aviso",
+              "range": {
+                "startLineNumber": 2,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 6
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "aviso",
+              "range": {
+                "startLineNumber": 2,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extrair-formatacao",
+      "type": "DEMO",
+      "title": "Mude a estrutura e repita os mesmos casos",
+      "message": "Como a extração do rótulo afeta as mensagens?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A decisão de texto foi extraída para `status`. Os mesmos casos executam a nova estrutura e verificam os resultados que o cliente observa."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "private String status(boolean aprovado) {\n    return aprovado ? \"Liberado\" : \"Recusado\";\n}"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "extrair-formatacao",
+          "guide": [
+            "Localize em `Aviso.java` o método extraído que escolhe o rótulo.",
+            "Execute os mesmos casos de `Main.java` e confira as mensagens."
+          ],
+          "canonicalCode": "public final class Aviso {\n    public String gerar(boolean aprovado, String codigo) {\n        return status(aprovado) + \" \" + codigo;\n    }\n\n    private String status(boolean aprovado) {\n        return aprovado ? \"Liberado\" : \"Recusado\";\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "aviso",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 6
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "aviso",
+              "range": {
+                "startLineNumber": 6,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delegar-mensagem",
+      "type": "PRACTICE",
+      "title": "Migre o relatório para o novo formatador",
+      "message": "A primeira parte de cada linha vem da versão anterior. A segunda vem da classe refatorada. Edite `RelatoNovo.java` e execute os casos em `Main.java`.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Mantenha a aprovação com saldo positivo.",
+            "Preserve a recusa e o saldo observado.",
+            "Confira também uma aprovação cujo saldo final é zero."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "O formatador já reúne a regra de apresentação."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Encaminhe tanto a decisão como o saldo recebido."
+        }
+      ],
+      "practice": {
+        "id": "delegar-mensagem",
+        "instruction": "Use `Formatador.apresentar` na versão nova. As duas partes de cada linha devem continuar iguais. Execute e use **Conferir saída**.",
+        "expectedOutput": {
+          "requiredLines": [
+            "Aprovado: 2 | Aprovado: 2",
+            "Recusado: 5 | Recusado: 5",
+            "Aprovado: 0 | Aprovado: 0"
+          ]
+        },
+        "feedback": {
+          "success": "Os casos observáveis continuam iguais na versão refatorada."
+        },
+        "files": [
+          {
+            "id": "relato-novo",
+            "name": "RelatoNovo.java",
+            "language": "java",
+            "starterCode": "public final class RelatoNovo {\n    public String gerar(boolean aprovado, int saldo) {\n        return \"\";\n    }\n}\n",
+            "readOnly": false,
+            "editableRange": {
+              "startLineNumber": 3,
+              "startColumn": 1,
+              "endLineNumber": 3,
+              "endColumn": 19
+            }
+          },
+          {
+            "id": "main",
+            "name": "Main.java",
+            "language": "java",
+            "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(comparar(true, 2));\n        System.out.println(comparar(false, 5));\n        System.out.println(comparar(true, 0));\n    }\n\n    static String comparar(boolean aprovado, int saldo) {\n        return new RelatoAntigo().gerar(aprovado, saldo) + \" | \" + new RelatoNovo().gerar(aprovado, saldo);\n    }\n}\n",
+            "readOnly": true
+          },
+          {
+            "id": "relato-antigo",
+            "name": "RelatoAntigo.java",
+            "language": "java",
+            "starterCode": "public final class RelatoAntigo {\n    public String gerar(boolean aprovado, int saldo) {\n        return (aprovado ? \"Aprovado\" : \"Recusado\") + \": \" + saldo;\n    }\n}\n",
+            "readOnly": true
+          },
+          {
+            "id": "formatador",
+            "name": "Formatador.java",
+            "language": "java",
+            "starterCode": "public final class Formatador {\n    public static String apresentar(boolean aprovado, int saldo) {\n        return (aprovado ? \"Aprovado\" : \"Recusado\") + \": \" + saldo;\n    }\n}\n",
+            "readOnly": true
+          }
+        ],
+        "entryFileId": "relato-novo",
+        "mainClass": "Main"
+      }
+    }
+  ]
+}

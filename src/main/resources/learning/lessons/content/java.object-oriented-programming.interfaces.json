@@ -1,0 +1,208 @@
+{
+  "id": "java.object-oriented-programming.interfaces",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Interfaces",
+  "workspace": {
+    "entryFileId": "main",
+    "mainClass": "Main",
+    "files": [
+      {
+        "id": "main",
+        "name": "Main.java",
+        "language": "java",
+        "starterCode": "public class Main {\n    public static void main(String[] args) {\n        RegraDePrazo regra = new PrazoCurto();\n        System.out.println(regra.permite(2));\n    }\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "regra-de-prazo",
+        "name": "RegraDePrazo.java",
+        "language": "java",
+        "starterCode": "public interface RegraDePrazo {\n    boolean permite(int dias);\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "prazo-curto",
+        "name": "PrazoCurto.java",
+        "language": "java",
+        "starterCode": "public final class PrazoCurto implements RegraDePrazo {\n    @Override\n    public boolean permite(int dias) {\n        return dias >= 1 && dias <= 2;\n    }\n}\n",
+        "readOnly": true
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "invocar-contrato",
+      "type": "DEMO",
+      "title": "Chame a operação pelo contrato",
+      "message": "A regra de prazo curto permite um empréstimo de dois dias?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A interface declara a operação disponível para o chamador. O contrato em linguagem comum também define a regra dos dados. Nesta implementação, o período permitido vai de um a dois dias, inclusive."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "public interface RegraDePrazo {\n    boolean permite(int dias);\n}"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "invocar-contrato",
+          "guide": [
+            "Em `RegraDePrazo.java`, leia a operação que uma implementação precisa oferecer.",
+            "Abra `Main.java` para ver o tipo da variável e a classe criada. Execute o pedido de dois dias."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        RegraDePrazo regra = new PrazoCurto();\n        System.out.println(regra.permite(2));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "regra-de-prazo",
+              "range": {
+                "startLineNumber": 1,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 2
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "regra-de-prazo",
+              "range": {
+                "startLineNumber": 1,
+                "startColumn": 1,
+                "endLineNumber": 3,
+                "endColumn": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "checar-condicoes",
+      "type": "DEMO",
+      "title": "Explicite os limites do comportamento",
+      "message": "Quais valores booleanos aparecem para três dias e para zero dias?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A assinatura informa que o retorno é booleano. A regra documentada explica quando ele deve ser verdadeiro. A implementação declara `public`, a mesma visibilidade da operação na interface."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "@Override\npublic boolean permite(int dias) {\n    return dias >= 1 && dias <= 2;\n}"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "checar-condicoes",
+          "guide": [
+            "Confira os limites em `PrazoCurto.java` e observe `@Override` junto da implementação.",
+            "Execute os novos casos de `Main.java` e confira as recusas."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        RegraDePrazo regra = new PrazoCurto();\n        System.out.println(regra.permite(2));\n        System.out.println(regra.permite(3));\n        System.out.println(regra.permite(0));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "prazo-curto",
+              "range": {
+                "startLineNumber": 2,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 6
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "prazo-curto",
+              "range": {
+                "startLineNumber": 2,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "implementar-prazo-padrao",
+      "type": "PRACTICE",
+      "title": "Adote o prazo padrão da oficina",
+      "message": "O prazo padrão permite períodos de um a sete dias. Períodos fora desse intervalo recebem uma recusa. Edite `PrazoPadrao.java` e execute os casos em `Main.java`.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Aceite o primeiro dia do intervalo.",
+            "Aceite o último dia do intervalo.",
+            "Recuse o período acima do limite.",
+            "Recuse duração zero."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Retorne a combinação dos dois limites."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Mantenha a assinatura pública já declarada."
+        }
+      ],
+      "practice": {
+        "id": "implementar-prazo-padrao",
+        "instruction": "Complete `PrazoPadrao.permite` de acordo com o intervalo de um a sete dias, inclusive. Execute e use **Conferir saída**.",
+        "expectedOutput": {
+          "requiredLines": [
+            "true",
+            "true",
+            "false",
+            "false"
+          ]
+        },
+        "feedback": {
+          "success": "A implementação cumpriu o contrato para os limites e os casos recusados."
+        },
+        "files": [
+          {
+            "id": "prazo-padrao",
+            "name": "PrazoPadrao.java",
+            "language": "java",
+            "starterCode": "public final class PrazoPadrao implements RegraDePrazo {\n    @Override\n    public boolean permite(int dias) {\n        return false;\n    }\n}\n",
+            "readOnly": false,
+            "editableRange": {
+              "startLineNumber": 4,
+              "startColumn": 1,
+              "endLineNumber": 4,
+              "endColumn": 22
+            }
+          },
+          {
+            "id": "main",
+            "name": "Main.java",
+            "language": "java",
+            "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(testar(1));\n        System.out.println(testar(7));\n        System.out.println(testar(8));\n        System.out.println(testar(0));\n    }\n\n    static boolean testar(int dias) {\n        RegraDePrazo regra = new PrazoPadrao();\n        return regra.permite(dias);\n    }\n}\n",
+            "readOnly": true
+          },
+          {
+            "id": "regra-de-prazo",
+            "name": "RegraDePrazo.java",
+            "language": "java",
+            "starterCode": "public interface RegraDePrazo {\n    boolean permite(int dias);\n}\n",
+            "readOnly": true
+          }
+        ],
+        "entryFileId": "prazo-padrao",
+        "mainClass": "Main"
+      }
+    }
+  ]
+}

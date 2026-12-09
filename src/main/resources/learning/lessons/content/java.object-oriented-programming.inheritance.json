@@ -1,0 +1,206 @@
+{
+  "id": "java.object-oriented-programming.inheritance",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Herança",
+  "workspace": {
+    "entryFileId": "main",
+    "mainClass": "Main",
+    "files": [
+      {
+        "id": "main",
+        "name": "Main.java",
+        "language": "java",
+        "starterCode": "public class Main {\n    public static void main(String[] args) {\n        Etiqueta comum = new Etiqueta(\"LIMA\");\n        System.out.println(comum.texto());\n    }\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "etiqueta",
+        "name": "Etiqueta.java",
+        "language": "java",
+        "starterCode": "public class Etiqueta {\n    private final String codigo;\n\n    public Etiqueta(String codigo) {\n        this.codigo = codigo;\n    }\n\n    public String texto() {\n        return codigo;\n    }\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "etiqueta-de-kit",
+        "name": "EtiquetaDeKit.java",
+        "language": "java",
+        "starterCode": "public final class EtiquetaDeKit extends Etiqueta {\n    public EtiquetaDeKit(String codigo) {\n        super(codigo);\n    }\n\n    @Override\n    public String texto() {\n        return \"Kit \" + super.texto();\n    }\n}\n",
+        "readOnly": true
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "promessa-da-etiqueta",
+      "type": "DEMO",
+      "title": "Identifique a promessa do tipo base",
+      "message": "Que parte da etiqueta deve ser preservada ao especializar sua apresentação?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Neste desenho, `Etiqueta.texto()` promete uma descrição que termina com seu código. O chamador pode depender desse formato. A classe base guarda o código e fornece a forma mais simples da descrição."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "public String texto() {\n    return codigo;\n}"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "promessa-da-etiqueta",
+          "guide": [
+            "Leia em `Etiqueta.java` a descrição que o tipo base oferece.",
+            "Em `Main.java`, veja como o chamador cria a etiqueta comum. Execute e confira o código apresentado."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        Etiqueta comum = new Etiqueta(\"LIMA\");\n        System.out.println(comum.texto());\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "etiqueta",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 10,
+                "endColumn": 6
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "etiqueta",
+              "range": {
+                "startLineNumber": 8,
+                "startColumn": 1,
+                "endLineNumber": 10,
+                "endColumn": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "especializar-formato",
+      "type": "DEMO",
+      "title": "Especialize e preserve a garantia",
+      "message": "Que texto a nova instância produz quando usada como `Etiqueta`?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "`extends` estabelece o subtipo e `super(codigo)` chama o construtor da base. A sobrescrita acrescenta o prefixo e reaproveita a descrição da base, preservando o código no fim."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "public final class EtiquetaDeKit extends Etiqueta {\n    public EtiquetaDeKit(String codigo) {\n        super(codigo);\n    }\n\n    @Override\n    public String texto() {\n        return \"Kit \" + super.texto();\n    }\n}"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "especializar-formato",
+          "guide": [
+            "Em `EtiquetaDeKit.java`, leia a chamada a `super(codigo)` e a sobrescrita de `texto()`.",
+            "Abra `Main.java` para ver a etiqueta de kit usada como `Etiqueta`. Execute e confira o texto e seu sufixo."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        Etiqueta comum = new Etiqueta(\"LIMA\");\n        System.out.println(comum.texto());\n        Etiqueta kit = new EtiquetaDeKit(\"M8\");\n        System.out.println(kit.texto());\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "etiqueta-de-kit",
+              "range": {
+                "startLineNumber": 1,
+                "startColumn": 1,
+                "endLineNumber": 10,
+                "endColumn": 2
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "etiqueta-de-kit",
+              "range": {
+                "startLineNumber": 1,
+                "startColumn": 1,
+                "endLineNumber": 10,
+                "endColumn": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "especializar-placa",
+      "type": "PRACTICE",
+      "title": "Identifique placas da oficina",
+      "message": "A descrição de uma placa usa o código de cadastro como sufixo. A variante da oficina precisa acrescentar `Oficina: ` antes dele. Edite `PlacaDeOficina.java` e execute os casos em `Main.java`.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Acrescente o prefixo ao código M8.",
+            "Preserve o código todo ao especializar a placa.",
+            "A placa comum continua seguindo sua descrição."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use `super.texto()` para obter o texto que a classe base fornece."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Mantenha o código completo no final da descrição."
+        }
+      ],
+      "practice": {
+        "id": "especializar-placa",
+        "instruction": "Sobrescreva `PlacaDeOficina.texto()` para apresentar o prefixo seguido da descrição da classe base. Execute e confira as duas formas de placa.",
+        "expectedOutput": {
+          "requiredLines": [
+            "Oficina: M8",
+            "Oficina: ESTANTE-4",
+            "BANCADA"
+          ]
+        },
+        "feedback": {
+          "success": "A variante acrescentou o prefixo e preservou a garantia do supertipo."
+        },
+        "files": [
+          {
+            "id": "placa-de-oficina",
+            "name": "PlacaDeOficina.java",
+            "language": "java",
+            "starterCode": "public final class PlacaDeOficina extends Placa {\n    public PlacaDeOficina(String codigo) {\n        super(codigo);\n    }\n\n    @Override\n    public String texto() {\n        return super.texto();\n    }\n}\n",
+            "readOnly": false,
+            "editableRange": {
+              "startLineNumber": 8,
+              "startColumn": 1,
+              "endLineNumber": 8,
+              "endColumn": 30
+            }
+          },
+          {
+            "id": "main",
+            "name": "Main.java",
+            "language": "java",
+            "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(descrever(new PlacaDeOficina(\"M8\")));\n        System.out.println(descrever(new PlacaDeOficina(\"ESTANTE-4\")));\n        System.out.println(descrever(new Placa(\"BANCADA\")));\n    }\n\n    static String descrever(Placa placa) {\n        return placa.texto();\n    }\n}\n",
+            "readOnly": true
+          },
+          {
+            "id": "placa",
+            "name": "Placa.java",
+            "language": "java",
+            "starterCode": "public class Placa {\n    private final String codigo;\n\n    public Placa(String codigo) {\n        this.codigo = codigo;\n    }\n\n    public String texto() {\n        return codigo;\n    }\n}\n",
+            "readOnly": true
+          }
+        ],
+        "entryFileId": "placa-de-oficina",
+        "mainClass": "Main"
+      }
+    }
+  ]
+}

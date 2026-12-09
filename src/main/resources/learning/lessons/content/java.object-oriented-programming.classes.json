@@ -1,0 +1,192 @@
+{
+  "id": "java.object-oriented-programming.classes",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Classes",
+  "workspace": {
+    "entryFileId": "main",
+    "mainClass": "Main",
+    "files": [
+      {
+        "id": "main",
+        "name": "Main.java",
+        "language": "java",
+        "starterCode": "public class Main {\n    public static void main(String[] args) {\n        Ferramenta bancada = new Ferramenta(\"LIMA\");\n        Ferramenta deposito = new Ferramenta(\"LIMA\");\n        bancada.registrarUso();\n        System.out.println(bancada.usos() + \"|\" + deposito.usos());\n    }\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "ferramenta",
+        "name": "Ferramenta.java",
+        "language": "java",
+        "starterCode": "public final class Ferramenta {\n    private final String codigo;\n    private int usos;\n\n    public Ferramenta(String codigo) {\n        this.codigo = codigo;\n    }\n\n    public void registrarUso() {\n        usos++;\n    }\n\n    public int usos() {\n        return usos;\n    }\n}\n",
+        "readOnly": true
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "estados-separados",
+      "type": "DEMO",
+      "title": "Uma classe, objetos com estado próprio",
+      "message": "Duas ferramentas têm o mesmo código no exemplo. Qual contador muda quando uma delas é usada?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "Cada instância tem seu estado. A classe define as operações de cada ferramenta e o construtor recebe seu código. Em Object Design, Rebecca Wirfs-Brock e Alan McKean propõem pensar no papel e nas responsabilidades de cada objeto."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "public Ferramenta(String codigo) {\n    this.codigo = codigo;\n}"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "estados-separados",
+          "guide": [
+            "Leia o construtor em `Ferramenta.java` e observe onde o código fica guardado.",
+            "Abra `Main.java` para ver as duas criações com `new`. Execute e compare os contadores."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        Ferramenta bancada = new Ferramenta(\"LIMA\");\n        Ferramenta deposito = new Ferramenta(\"LIMA\");\n        bancada.registrarUso();\n        System.out.println(bancada.usos() + \"|\" + deposito.usos());\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "ferramenta",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 6
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "ferramenta",
+              "range": {
+                "startLineNumber": 5,
+                "startColumn": 1,
+                "endLineNumber": 7,
+                "endColumn": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "referencia-compartilhada",
+      "type": "DEMO",
+      "title": "Duas referências podem chegar à mesma instância",
+      "message": "Qual contador aparece quando `emprestada` registra outro uso?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A atribuição copia a referência. `emprestada` e `bancada` chegam ao mesmo objeto. A identidade e o estado de `deposito` continuam próprios daquela instância."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "Ferramenta emprestada = bancada;\nemprestada.registrarUso();"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "referencia-compartilhada",
+          "guide": [
+            "Em `Main.java`, veja que a nova atribuição usa a referência de `bancada`.",
+            "Execute e compare os dois momentos da saída."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        Ferramenta bancada = new Ferramenta(\"LIMA\");\n        Ferramenta deposito = new Ferramenta(\"LIMA\");\n        bancada.registrarUso();\n        System.out.println(bancada.usos() + \"|\" + deposito.usos());\n        Ferramenta emprestada = bancada;\n        emprestada.registrarUso();\n        System.out.println(bancada.usos() + \"|\" + deposito.usos());\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "main",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 35
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "main",
+              "range": {
+                "startLineNumber": 7,
+                "startColumn": 1,
+                "endLineNumber": 8,
+                "endColumn": 35
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "registro-por-objeto",
+      "type": "PRACTICE",
+      "title": "Registre usos por instrumento",
+      "message": "A oficina guarda um contador para cada medidor. Um uso registrado precisa atualizar o próprio medidor. Edite `Medidor.java` e execute os casos em `Main.java`.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "Registre um uso apenas no primeiro medidor.",
+            "Verifique três usos no segundo medidor.",
+            "Confira os dois contadores com a mesma quantidade."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Cada `Medidor` guarda seu próprio campo `usos`."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Atualize o campo dentro do método de instância."
+        }
+      ],
+      "practice": {
+        "id": "registro-por-objeto",
+        "instruction": "Complete `Medidor.registrarUso` para aumentar em um o contador de quem recebeu a chamada. Execute e use **Conferir saída**.",
+        "expectedOutput": {
+          "requiredLines": [
+            "1|0",
+            "0|3",
+            "2|2"
+          ]
+        },
+        "feedback": {
+          "success": "As medições foram registradas separadamente para cada objeto."
+        },
+        "files": [
+          {
+            "id": "medidor",
+            "name": "Medidor.java",
+            "language": "java",
+            "starterCode": "public final class Medidor {\n    private int usos;\n\n    public int usos() {\n        return usos;\n    }\n\n    public void registrarUso() {\n        return;\n    }\n}\n",
+            "readOnly": false,
+            "editableRange": {
+              "startLineNumber": 9,
+              "startColumn": 1,
+              "endLineNumber": 9,
+              "endColumn": 16
+            }
+          },
+          {
+            "id": "main",
+            "name": "Main.java",
+            "language": "java",
+            "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(contar(1, 0));\n        System.out.println(contar(0, 3));\n        System.out.println(contar(2, 2));\n    }\n\n    static String contar(int esquerda, int direita) {\n        Medidor primeiro = new Medidor();\n        Medidor segundo = new Medidor();\n        for (int i = 0; i < esquerda; i++) {\n            primeiro.registrarUso();\n        }\n        for (int i = 0; i < direita; i++) {\n            segundo.registrarUso();\n        }\n        return primeiro.usos() + \"|\" + segundo.usos();\n    }\n}\n",
+            "readOnly": true
+          }
+        ],
+        "entryFileId": "medidor",
+        "mainClass": "Main"
+      }
+    }
+  ]
+}

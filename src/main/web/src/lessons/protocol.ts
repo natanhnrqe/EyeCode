@@ -48,6 +48,7 @@ export type PracticeVerificationResult = { status: PracticeVerificationStatus; m
 export type LessonEditorCommand = {
   type: 'HIGHLIGHT_RANGE' | 'REVEAL_RANGE' | 'CLEAR_HIGHLIGHTS';
   range?: LessonEditorRange;
+  fileId?: string;
 };
 export type PresentationOperation = {
   type: 'TYPE_TEXT' | 'DELETE_TEXT' | 'REPLACE_TEXT' | 'MATERIALIZE';

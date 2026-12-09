@@ -118,6 +118,30 @@ class WebShellChallengesControllerTest {
     }
 
     @Test
+    void scaffoldsTheLoanChallengeInSeparatePackagesAndRestoresTheStarters() throws IOException {
+        var surface = new Surface();
+        var controller = new WebShellChallengesController(surface, new ChallengeWorkspaceService(temporary));
+        try {
+            var resource = Map.<String, Object>of("id", "emprestimo-na-oficina");
+            var response = surface.handler("challenges", "ensure").handle(request("oop", resource));
+            assertEquals(null, response.error());
+            var tests = ((List<?>) response.payload().get("tests")).stream().map(Map.class::cast).toList();
+            assertEquals(6, tests.size());
+            assertEquals("Confira a direção das dependências", tests.getLast().get("name"));
+            Path sources = Path.of((String) response.payload().get("mainFilePath")).getParent();
+            assertTrue(Files.isRegularFile(sources.resolve("oficina/dominio/Ferramenta.java")));
+            assertTrue(Files.isRegularFile(sources.resolve("oficina/adaptadores/RegistroEmMemoria.java")));
+            Path useCase = sources.resolve("oficina/aplicacao/SolicitarEmprestimo.java");
+            String starter = Files.readString(useCase);
+            Files.writeString(useCase, "alteração na solução");
+            assertEquals(null, surface.handler("challenges", "reset").handle(request("oop-reset", resource)).error());
+            assertEquals(starter, Files.readString(useCase));
+        } finally {
+            controller.dispose();
+        }
+    }
+
+    @Test
     void exposesTheTemperatureStatementAndJUnitCasesFromJava() {
         Surface surface = new Surface();
         WebShellChallengesController controller = new WebShellChallengesController(surface,

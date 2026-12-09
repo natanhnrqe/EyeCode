@@ -98,7 +98,7 @@ class LessonContentServiceTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"java.strings,17", "java.arrays,10"})
+    @CsvSource({"java.strings,17", "java.arrays,10", "java.object-oriented-programming,10"})
     void publishesCompleteRoadmapsWithRunnableExamplesAndOutputChecks(String topicId, int expectedLessons) {
         var catalog = new ResourceLearningCatalog();
         var descriptors = catalog.lessonsForTopic(topicId);
@@ -111,7 +111,7 @@ class LessonContentServiceTest {
         for (var descriptor : descriptors) {
             var lesson = service.load(descriptor.id());
             assertEquals(descriptor.title(), lesson.title());
-            assertEquals("Main", lesson.workspace().mainClass());
+            assertTrue(lesson.workspace().mainClass().matches("(?:[a-z]+\\.)*Main"), lesson.id());
             var demos = lesson.steps().stream().filter(step -> step.type() == LessonStepType.DEMO)
                     .flatMap(step -> step.presentations().stream()).toList();
             assertTrue(demos.size() >= 2, lesson.id());

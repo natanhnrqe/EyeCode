@@ -1,0 +1,222 @@
+{
+  "id": "java.object-oriented-programming.polymorphism",
+  "version": 1,
+  "kind": "PRACTICE",
+  "title": "Polimorfismo",
+  "workspace": {
+    "entryFileId": "main",
+    "mainClass": "Main",
+    "files": [
+      {
+        "id": "main",
+        "name": "Main.java",
+        "language": "java",
+        "starterCode": "public class Main {\n    public static void main(String[] args) {\n        RegraDePrazo regra = new PrazoCurto();\n        System.out.println(regra.permite(3));\n    }\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "regra-de-prazo",
+        "name": "RegraDePrazo.java",
+        "language": "java",
+        "starterCode": "public interface RegraDePrazo {\n    boolean permite(int dias);\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "prazo-curto",
+        "name": "PrazoCurto.java",
+        "language": "java",
+        "starterCode": "public final class PrazoCurto implements RegraDePrazo {\n    @Override\n    public boolean permite(int dias) {\n        return dias >= 1 && dias <= 2;\n    }\n}\n",
+        "readOnly": true
+      },
+      {
+        "id": "prazo-amplo",
+        "name": "PrazoAmplo.java",
+        "language": "java",
+        "starterCode": "public final class PrazoAmplo implements RegraDePrazo {\n    @Override\n    public boolean permite(int dias) {\n        return dias >= 1 && dias <= 7;\n    }\n}\n",
+        "readOnly": true
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "chamar-prazo-curto",
+      "type": "DEMO",
+      "title": "A chamada usa a implementação do objeto",
+      "message": "A variável tem tipo RegraDePrazo. Qual classe executa `permite`?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "O tipo da referência oferece a operação. Em uma chamada a um método de instância sobrescrito, a implementação é selecionada pelo objeto em execução. O prazo curto recusa três dias."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "RegraDePrazo regra = new PrazoCurto();\nSystem.out.println(regra.permite(3));"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "chamar-prazo-curto",
+          "guide": [
+            "Siga de `Main.java` até a implementação em `PrazoCurto.java`.",
+            "Execute e leia a decisão da primeira instância."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        RegraDePrazo regra = new PrazoCurto();\n        System.out.println(regra.permite(3));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "main",
+              "range": {
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 46
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "main",
+              "range": {
+                "startLineNumber": 3,
+                "startColumn": 1,
+                "endLineNumber": 4,
+                "endColumn": 46
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trocar-instancia",
+      "type": "DEMO",
+      "title": "Uma chamada atende políticas diferentes",
+      "message": "Qual decisão aparece quando o objeto muda e o pedido continua com três dias?",
+      "contentBlocks": [
+        {
+          "type": "PARAGRAPH",
+          "text": "A variável passa a apontar para `PrazoAmplo`. A mesma assinatura chama outro comportamento. A seleção entre sobrecargas de assinaturas diferentes é outra etapa e acontece na compilação."
+        },
+        {
+          "type": "CODE",
+          "language": "java",
+          "code": "@Override\npublic boolean permite(int dias) {\n    return dias >= 1 && dias <= 7;\n}"
+        }
+      ],
+      "presentations": [
+        {
+          "id": "trocar-instancia",
+          "guide": [
+            "Confira o limite de `PrazoAmplo.java`.",
+            "Em `Main.java`, veja a nova atribuição à mesma variável. Execute e compare as decisões."
+          ],
+          "canonicalCode": "public class Main {\n    public static void main(String[] args) {\n        RegraDePrazo regra = new PrazoCurto();\n        System.out.println(regra.permite(3));\n        regra = new PrazoAmplo();\n        System.out.println(regra.permite(3));\n    }\n}\n",
+          "runnable": true,
+          "commands": [
+            {
+              "type": "HIGHLIGHT_RANGE",
+              "fileId": "prazo-amplo",
+              "range": {
+                "startLineNumber": 2,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 6
+              }
+            },
+            {
+              "type": "REVEAL_RANGE",
+              "fileId": "prazo-amplo",
+              "range": {
+                "startLineNumber": 2,
+                "startColumn": 1,
+                "endLineNumber": 5,
+                "endColumn": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contar-regras-aprovadoras",
+      "type": "PRACTICE",
+      "title": "Conte as políticas que aceitam a solicitação",
+      "message": "O avaliador recebe um array de políticas. O total deve refletir as decisões dos objetos que chegaram. Edite `Main.java` e execute os casos em `Main.java`.",
+      "contentBlocks": [
+        {
+          "type": "LIST",
+          "items": [
+            "As duas políticas aceitam um dia.",
+            "Somente uma política aceita três dias, mesmo com a ordem invertida.",
+            "Aplique o pedido a cada instância da lista.",
+            "O array vazio gera zero aprovações."
+          ]
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Use a chamada `regra.permite(dias)` em cada iteração."
+        },
+        {
+          "type": "CALLOUT",
+          "title": "Dica",
+          "text": "Acrescente um ao contador quando a operação devolver verdadeiro."
+        }
+      ],
+      "practice": {
+        "id": "contar-regras-aprovadoras",
+        "instruction": "Percorra `regras` e conte quantas permitem `dias` por meio do contrato `RegraDePrazo`. Use **Conferir saída** após executar.",
+        "expectedOutput": {
+          "requiredLines": [
+            "2",
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "feedback": {
+          "success": "O avaliador contou as decisões dos objetos fornecidos."
+        },
+        "files": [
+          {
+            "id": "main",
+            "name": "Main.java",
+            "language": "java",
+            "starterCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(contarAceites(new RegraDePrazo[] {new PrazoCurto(), new PrazoAmplo()}, 1));\n        System.out.println(contarAceites(new RegraDePrazo[] {new PrazoAmplo(), new PrazoCurto()}, 3));\n        System.out.println(contarAceites(new RegraDePrazo[] {new PrazoAmplo(), new PrazoAmplo()}, 8));\n        System.out.println(contarAceites(new RegraDePrazo[0], 2));\n    }\n\n    static int contarAceites(RegraDePrazo[] regras, int dias) {\n        return 0;\n    }\n}\n",
+            "readOnly": false,
+            "editableRange": {
+              "startLineNumber": 10,
+              "startColumn": 1,
+              "endLineNumber": 10,
+              "endColumn": 18
+            }
+          },
+          {
+            "id": "regra-de-prazo",
+            "name": "RegraDePrazo.java",
+            "language": "java",
+            "starterCode": "public interface RegraDePrazo {\n    boolean permite(int dias);\n}\n",
+            "readOnly": true
+          },
+          {
+            "id": "prazo-curto",
+            "name": "PrazoCurto.java",
+            "language": "java",
+            "starterCode": "public final class PrazoCurto implements RegraDePrazo {\n    @Override\n    public boolean permite(int dias) {\n        return dias >= 1 && dias <= 2;\n    }\n}\n",
+            "readOnly": true
+          },
+          {
+            "id": "prazo-amplo",
+            "name": "PrazoAmplo.java",
+            "language": "java",
+            "starterCode": "public final class PrazoAmplo implements RegraDePrazo {\n    @Override\n    public boolean permite(int dias) {\n        return dias >= 1 && dias <= 7;\n    }\n}\n",
+            "readOnly": true
+          }
+        ],
+        "entryFileId": "main",
+        "mainClass": "Main"
+      }
+    }
+  ]
+}

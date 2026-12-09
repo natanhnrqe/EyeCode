@@ -2,7 +2,7 @@
 id: java/jdk/fundamentos/interfaces
 title: Interfaces
 type: concept
-summary: Contrato puro de comportamento — métodos abstratos, default methods, interfaces marcadoras e a herança múltipla de tipo que só elas permitem.
+summary: Tipos de referência, contratos de comportamento e formas de implementação de interfaces em Java.
 level: beginner
 duration: 8
 officialDocs:
@@ -10,6 +10,7 @@ officialDocs:
   url: https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html
 related:
   - java/jdk/fundamentos/classes
+  - java/jdk/fundamentos/object-design
   - java/jdk/fundamentos/lambdas
   - java/jdk/java.lang/comparable
   - java/jdk/java.util/function
@@ -21,7 +22,7 @@ related:
 
 Herança de classe só permite uma: se `Relatorio extends Documento`, não dá para estender também `Auditavel`. Mas o código real pede capacidades combinadas — um objeto pode ser imprimível **e** serializável **e** comparável sem que isso faça parte da identidade dele.
 
-A interface separa as duas ideias: **classe diz o que o objeto é; interface diz o que ele sabe fazer**. E o contrato destrava o principal benefício do desacoplamento: você programa contra `List`, não contra `ArrayList` — trocar a implementação não quebra quem usa.
+A interface dá ao chamador um tipo comum. O contrato em linguagem natural completa as assinaturas com regras sobre entradas, resultados e efeitos. Um consumidor que depende de `List` pode usar outra implementação quando ela respeita as operações e garantias que ele precisa.
 
 ## Anatomia da sintaxe
 
@@ -35,10 +36,14 @@ interface Pagavel {
 
 class Boleto implements Pagavel {          // a classe assina o contrato
     private final double valor;
-    Boleto(double valor) { this.valor = valor; }
+    private final boolean quitado;
+    Boleto(double valor, boolean quitado) {
+        this.valor = valor;
+        this.quitado = quitado;
+    }
 
     public double valor() { return valor; }     // implementação obrigatória
-    public boolean pago() { return true; }
+    public boolean pago() { return quitado; }
 }
 ```
 
@@ -56,13 +61,13 @@ class Boleto implements Pagavel {          // a classe assina o contrato
 Uma interface define um **tipo** — então uma variável declarada com ela aponta para qualquer implementação:
 
 ```java
-Pagavel p = new Boleto(80.0);   // a referência só conhece o contrato
+Pagavel p = new Boleto(80.0, false);   // a referência só conhece o contrato
 double total = p.valor();       // polimorfismo: roda o método do Boleto
 ```
 
 O compilador exige que a classe implemente **todos** os métodos abstratos (ou que ela própria seja `abstract`). Uma classe pode implementar várias interfaces de uma vez, separadas por vírgula — a única herança múltipla que Java aceita: vários **tipos**, nunca vários estados.
 
-`default` resolve evolução: adicionar método abstrato em interface antiga quebraria todas as classes que já a implementam; com corpo pronto, todo mundo herda sem mexer em nada.
+`default` oferece uma implementação padrão que pode ser herdada. Ao evoluir uma interface, verifique se as implementações mantêm o contrato e se há conflitos com outros métodos herdados.
 
 ## Exemplos
 
@@ -77,8 +82,9 @@ class Relatorio implements Imprimivel, Serializavel {
     public byte[] serializar() { return new byte[0]; }
 }
 
-Imprimivel a = new Relatorio();   // o mesmo objeto, visto por dois contratos
-Serializavel b = new Relatorio();
+Relatorio relatorio = new Relatorio();
+Imprimivel a = relatorio;
+Serializavel b = relatorio;
 ```
 
 `default` estendendo o contrato sem quebrar as classes existentes:
@@ -136,7 +142,7 @@ Métodos de interface são implicitamente `public`; a implementação precisa ma
 
 **Diamante resolvido em compilação:** Java proíbe herança múltipla de *estado*, mas permite de *tipo*. Quando dois `default` idênticos colidem, a JLS §9.4.1 exige override explícito na classe — a ambiguidade nunca chega em runtime.
 
-**Interface funcional (SAM):** uma interface com exatamente **um** método abstrato pode receber uma expressão lambda direto — é assim que `Runnable`, `Comparator` e `Function` funcionam. `@FunctionalInterface` pede ao compilador que verifique a regra.
+**Interface funcional (SAM).** Uma interface funcional oferece um contrato abstrato efetivo compatível com uma expressão lambda. A regra desconsidera métodos abstratos que correspondem a métodos públicos de `Object`. `@FunctionalInterface` pede ao compilador que verifique a declaração.
 
 **`default` nasceu para evoluir APIs:** o exemplo canônico é `Collection.stream()` (Java 8) — um `default` que deu poder de stream a todas as coleções existentes sem recompilar nenhuma implementação.
 
