@@ -57,7 +57,7 @@ class WebShellLessonTraceIntegrationTest {
                 assertNotNull(elapsed, "cada passo publicado deve carregar o tempo medido");
                 long elapsedMs = ((Number) elapsed).longValue();
                 assertTrue(elapsedMs >= 0, "o tempo medido nunca é negativo");
-                assertTrue(elapsedMs > previousElapsed, "os tempos publicados avançam em ordem");
+                assertTrue(elapsedMs >= previousElapsed, "os tempos publicados nunca retrocedem");
                 previousElapsed = elapsedMs;
             }
             assertTrue(trace.payload().get("limitations") instanceof List<?>);

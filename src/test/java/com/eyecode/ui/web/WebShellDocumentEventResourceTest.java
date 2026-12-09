@@ -36,8 +36,8 @@ class WebShellDocumentEventResourceTest {
         String bundle = bundle();
 
         assertTrue(bundle.contains("session/verify"));
-        assertTrue(bundle.contains("Verificar"));
-        assertTrue(bundle.contains("Verificando..."));
+        assertTrue(bundle.contains("Verificar resposta"));
+        assertTrue(bundle.contains("Verificando"));
     }
 
     private String bundle() throws IOException {

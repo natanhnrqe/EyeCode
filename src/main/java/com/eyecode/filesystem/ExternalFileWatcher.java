@@ -27,6 +27,7 @@ public final class ExternalFileWatcher implements AutoCloseable {
     private final ExecutorService executor;
     private final Map<WatchKey, Path> keys = new ConcurrentHashMap<>();
     private final Set<Path> roots = ConcurrentHashMap.newKeySet();
+    private final Set<Path> registered = ConcurrentHashMap.newKeySet();
     private final Set<Path> watchedFiles = ConcurrentHashMap.newKeySet();
     private final Set<Path> pending = ConcurrentHashMap.newKeySet();
     private final Map<Path, Long> lastDelivered = new ConcurrentHashMap<>();
@@ -58,7 +59,7 @@ public final class ExternalFileWatcher implements AutoCloseable {
     public synchronized void watchRoot(Path root) throws IOException {
         if (closed || root == null || !Files.isDirectory(root)) return;
         Path normalized = root.toAbsolutePath().normalize();
-        roots.add(normalized);
+        if (!roots.add(normalized)) return;
         Files.walkFileTree(normalized, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attrs) throws IOException {
@@ -83,15 +84,20 @@ public final class ExternalFileWatcher implements AutoCloseable {
             key.cancel();
         }
         keys.clear();
+        registered.clear();
     }
 
     private void register(Path directory) throws IOException {
-        if (!keys.containsValue(directory)) {
+        if (!registered.add(directory)) return;
+        try {
             WatchKey key = directory.register(watchService,
                     StandardWatchEventKinds.ENTRY_CREATE,
                     StandardWatchEventKinds.ENTRY_DELETE,
                     StandardWatchEventKinds.ENTRY_MODIFY);
             keys.put(key, directory);
+        } catch (IOException exception) {
+            registered.remove(directory);
+            throw exception;
         }
     }
 
@@ -123,7 +129,10 @@ public final class ExternalFileWatcher implements AutoCloseable {
                     }
                 }
             }
-            if (!key.reset()) keys.remove(key);
+            if (!key.reset()) {
+                Path removed = keys.remove(key);
+                if (removed != null) registered.remove(removed);
+            }
             flushPending();
         }
     }
@@ -157,6 +166,7 @@ public final class ExternalFileWatcher implements AutoCloseable {
         }
         executor.shutdownNow();
         keys.clear();
+        registered.clear();
         roots.clear();
         watchedFiles.clear();
         pending.clear();

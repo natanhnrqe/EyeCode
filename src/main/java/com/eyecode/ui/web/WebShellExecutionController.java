@@ -90,7 +90,9 @@ final class WebShellExecutionController implements AutoCloseable {
                     lessonReachedExecution = true;
                 }
                 outputCoalescer.flush();
-                sendRunState();
+                if (phase != com.eyecode.runtime.RunPhase.IDLE) {
+                    sendRunState();
+                }
             }
             @Override public void onStarted(com.eyecode.runtime.RunRequest request) { sendRunState(); }
             @Override public void onOutput(String text, boolean error) {
